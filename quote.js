@@ -263,7 +263,7 @@ async function save(chosen){
   const x=await sb.from('hz_quote_requests').insert(body).select('id,req_no').single();
   if(x.error)throw x.error;
   Q.ok=1;Q.sent=1;
-  const reqNo=x.data.req_no;
+  const reqNo=x.data.req_no;try{const pr=(r.res||[]).find(z=>z.id===chosen);window.HZ_LAST_REQ={no:reqNo,sec:Q.sec,city:Q.city||'',prov:pr?pr.name:'',provs:(r.res||[]).slice(0,5).map(z=>z.name)}}catch(_){}
   const media=Array.isArray(window.HZ_PENDING_MEDIA)?window.HZ_PENDING_MEDIA.slice(0,6):[];
   let mediaError=false;
   for(let i=0;i<media.length;i++){

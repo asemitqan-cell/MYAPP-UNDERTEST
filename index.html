@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://zxeykzxoxylfsdnaimwk.supabase.co wss://zxeykzxoxylfsdnaimwk.supabase.co https://api.alquran.cloud https://api.aladhan.com https://api.quran.com https://open.er-api.com; worker-src 'self' blob:; manifest-src 'self'"><script>try{document.documentElement.dataset.theme=localStorage.getItem("fv_theme")||"light"}catch(e){}</script><style>html{background:#071C20}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>أفق · Horizon | On the horizon.. No limits</title><meta name="description" content="Horizon — one global market for products, services and consulting: furniture, UPVC, glass, shutters and more."><meta name="theme-color" content="#071C20"><link rel="manifest" href="manifest.webmanifest?v=10"><link rel="icon" href="icon.svg?v=10"><link rel="apple-touch-icon" href="hz-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Horizon"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@500;600;700&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}:root{--bg:#F7F4EE;--card:#fff;--ink:#0B2A2E;--mut:#5B647E;--p:#0F766E;--p2:#155E75;--g:#B45309;--line:#E4E7F2}
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://zxeykzxoxylfsdnaimwk.supabase.co wss://zxeykzxoxylfsdnaimwk.supabase.co https://api.alquran.cloud https://api.aladhan.com https://api.quran.com https://open.er-api.com; worker-src 'self' blob:; manifest-src 'self'"><script>try{document.documentElement.dataset.theme=localStorage.getItem("fv_theme")||"light"}catch(e){}</script><style>html{background:#071C20}</style><script>try{var _c=JSON.parse(localStorage.getItem("hz_vis_v1")||"null");if(_c&&_c.css&&!_c.ownAll){var _s=document.createElement("style");_s.id="hzVisCss";_s.textContent=_c.css;document.head.appendChild(_s);document.documentElement.setAttribute("data-hzv","1")}if(sessionStorage.getItem("hz_upd"))document.documentElement.setAttribute("data-upd","1")}catch(e){}</script><style>@keyframes hzSpin{to{transform:rotate(360deg)}}html[data-upd] #splash>*{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>أفق · Horizon | On the horizon.. No limits</title><meta name="description" content="Horizon — one global market for products, services and consulting: furniture, UPVC, glass, shutters and more."><meta name="theme-color" content="#071C20"><link rel="manifest" href="manifest.webmanifest?v=10"><link rel="icon" href="icon.svg?v=10"><link rel="apple-touch-icon" href="hz-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Horizon"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@500;600;700&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}:root{--bg:#F7F4EE;--card:#fff;--ink:#0B2A2E;--mut:#5B647E;--p:#0F766E;--p2:#155E75;--g:#B45309;--line:#E4E7F2}
 html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif;line-height:1.5;padding-bottom:84px;-webkit-tap-highlight-color:transparent}body.ar{font-family:Cairo,Inter,sans-serif}
 button,input,textarea{font:inherit;color:inherit}a{color:inherit;text-decoration:none}
 .top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(247,244,238,.92);backdrop-filter:blur(10px)}
@@ -326,7 +326,28 @@ let dp;const ios=/iphone|ipad/i.test(navigator.userAgent);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;instUI()});
 addEventListener('appinstalled',()=>{try{localStorage.setItem('fv_inst','1')}catch(_){}instUI()});
 $('#installBtn').onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;if(r.outcome==='accepted'){try{localStorage.setItem('fv_inst','1')}catch(_){}$('#hero').hidden=true}dp=null;instUI()}else if(ios)toast(L('Tap Share, then Add to Home Screen.','دوس على Share وبعدين Add to Home Screen.'))};
-if('serviceWorker' in navigator)addEventListener('load',()=>{const had=!!navigator.serviceWorker.controller;let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=1;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>{try{r.update()}catch(_){}};up();const sig=async()=>{try{const x=await Promise.all(['index.html','sw.js'].map(f=>fetch(f+'?_hz='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():'')));const s=x.join('|');let k=0;for(let i=0;i<s.length;i++)k=(k*31+s.charCodeAt(i))|0;return k}catch(_){return null}};let base=null;sig().then(k=>{base=k});const chk=async()=>{if(document.hidden||base===null)return;const k=await sig();if(k===null||k===base)return;up();if(document.querySelector('.modal:not([hidden])'))return;location.reload()};document.addEventListener('visibilitychange',()=>{if(!document.hidden){up();chk()}});addEventListener('pageshow',e=>{if(e.persisted)chk()});setInterval(()=>{up();chk()},300000)}).catch(()=>{})});
+/* v50 مدير التحديث: مفيش إعادة تحميل ظاهرة قدام المستخدم.
+   - مفيش reload عند تغيّر الـservice worker (الصفحة أصلًا بتتحمّل من الشبكة أولًا، فهي الجديدة).
+   - لو فيه نسخة جديدة وإنت جوه التطبيق: بتتأجّل لحد ما تطلع منه (وهو مخفي) فترجع تلاقي الجديد.
+   - لو رجعت للتطبيق بعد غياب: غطاء كامل فورًا (مفيش شكل قديم يلمع)، بنتأكد من النسخة، وإما نكمل أو نحمّل الجديد تحت الغطاء.
+   - بعد التحديث: الشاشة بتفضل مغطّاة بدون أنيميشن لحد ما الجديد يجهز. */
+(function(){if(!('serviceWorker' in navigator))return;const S=window.sessionStorage;let base=null,pend=false,hid=Date.now(),cv=null;
+const sig=async()=>{try{const x=await Promise.all(['index.html','sw.js'].map(f=>fetch(f+'?_hz='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():'')));if(x.some(t=>!t))return null;const s=x.join('|');let k=0;for(let i=0;i<s.length;i++)k=(k*31+s.charCodeAt(i))|0;return k}catch(_){return null}};
+const changed=async()=>{if(base===null)return false;const k=await sig();return k!==null&&k!==base};
+const timed=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(false),ms))]);
+const cover=()=>{if(cv)return;cv=document.createElement('div');cv.id='hzUpdCv';cv.style.cssText='position:fixed;inset:0;z-index:2147483000;background:radial-gradient(120% 90% at 50% 38%,#0F3E42,#071C20 72%);display:grid;place-items:center';cv.innerHTML='<div style="width:34px;height:34px;border-radius:50%;border:3px solid rgba(230,255,251,.25);border-top-color:#E6FFFB;animation:hzSpin .8s linear infinite"></div>';(document.body||document.documentElement).appendChild(cv)};
+const uncover=()=>{if(!cv)return;const c=cv;cv=null;c.style.transition='opacity .18s';c.style.opacity='0';setTimeout(()=>c.remove(),220)};
+const go=()=>{try{S.setItem('hz_upd','1')}catch(_){}location.reload()};
+const busy=()=>{if(document.querySelector('.modal:not([hidden])'))return true;const c=document.getElementById('chat');return !!(c&&!c.hidden&&!c.classList.contains('min'))};
+addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>{try{r.update()}catch(_){}};up();sig().then(k=>{base=k});
+document.addEventListener('visibilitychange',async()=>{
+ if(document.hidden){hid=Date.now();if(pend){go();return}if(await changed()){pend=true;if(document.hidden)go()}return}
+ up();const away=Date.now()-hid;
+ if(pend){cover();go();return}
+ if(away>20000){cover();if(await timed(changed(),1800))go();else uncover();return}
+ if(await changed()){if(busy())pend=true;else{cover();go()}}});
+addEventListener('pageshow',async e=>{if(!e.persisted)return;cover();if(await timed(changed(),1800))go();else uncover()});
+setInterval(async()=>{up();if(document.hidden||pend)return;if(await changed())pend=true},300000)}).catch(()=>{})})})();
 let nOn=(()=>{try{return localStorage.getItem('fv_notif')!=='0'}catch(_){return true}})(),att=null;
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('fv_theme',t)}catch(_){}document.querySelector('meta[name=theme-color]').content=t==='dark'?'#0B1416':'#0F766E';if(window.syncUI)syncUI()}
 function setLang(l){lang=l;try{localStorage.setItem('fv_lang',l)}catch(_){}$('#langMenu').hidden=true;applyLang();if(window.syncUI)syncUI()}
@@ -494,7 +515,12 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-fav]');if(
 const z=e.target.closest('[data-zk]');if(z){const n=Math.max(0,+z.dataset.n-1);z.dataset.n=n;z.querySelector('.zc').textContent=n;z.classList.toggle('done',n===0);return}
 const r=e.target.closest('[data-rel]');if(r){const v=r.dataset.rel;if(v==='compass'){relCompass();return}if(v===''){relV=null;render();return}relGo(v)}});
 document.addEventListener('click',e=>{const c=e.target.closest('#chips [data-c]');if(c&&c.dataset.c!=='religion')relV=null},true);
-setTimeout(()=>$('#splash').classList.add('out'),3700);setTimeout(()=>$('#chips').classList.remove('intro'),3000);
+(function(){const R=document.documentElement,fast=R.hasAttribute('data-upd'),min=fast?500:3700;
+const done=()=>{$('#splash').classList.add('out');try{sessionStorage.removeItem('hz_upd')}catch(_){}R.removeAttribute('data-upd')};
+const loaded=new Promise(r=>{const f=()=>setTimeout(r,fast?900:700);document.readyState==='complete'?f():addEventListener('load',f)});
+const timer=new Promise(r=>setTimeout(r,min));
+Promise.all([timer,loaded]).then(()=>Promise.race([Promise.all((window.__hzGate||[]).map(p=>Promise.resolve(p).catch(()=>0))),new Promise(r=>setTimeout(r,2500))])).then(done,done);
+setTimeout(done,9000)})();setTimeout(()=>$('#chips').classList.remove('intro'),3000);
 setInterval(()=>{const s=$('#slides');if(!s||$('#trendw').hidden||!s.children.length)return;const w=s.children[0].offsetWidth+12,max=s.scrollWidth-s.clientWidth,cur=Math.abs(s.scrollLeft);s.scrollTo({left:(cur+w>max+2?0:cur+w)*(lang==='ar'?-1:1),behavior:'smooth'})},3500);
 /* ===== My Store: listings, review flow, chat ===== */
 const O=s=>s.split(',').map(x=>x.split(':'));
@@ -1462,9 +1488,9 @@ window.hz3dSubmit=async(attrs,fm,usr,sbc)=>{const m=D3.m;
 syncUI();
 })();
 </script>
-<script src="hz-avail.js?v=2"></script>
+<script src="hz-avail.js?v=3"></script>
 <script src="prices.js?v=8"></script>
-<script src="sec-quotes.js?v=4"></script><script src="quote.js?v=24"></script><script src="taxonomy.js?v=20"></script><script src="hz-core.js?v=10"></script><script src="hz-focus.js?v=2"></script><script src="hz-share.js?v=3"></script><script src="sec-designer.js?v=4"></script><script src="sec-designer2.js?v=3"></script><script src="sec-hub.js?v=10"></script><script src="hz-home.js?v=11"></script><script src="hz-v2.js?v=11"></script><script src="hz-v3.js?v=8"></script><script src="hz-supplier.js?v=1"></script><script src="sec-quran.js?v=1"></script>
+<script src="sec-quotes.js?v=4"></script><script src="quote.js?v=24"></script><script src="taxonomy.js?v=20"></script><script src="hz-core.js?v=10"></script><script src="hz-focus.js?v=2"></script><script src="hz-share.js?v=3"></script><script src="sec-designer.js?v=4"></script><script src="sec-designer2.js?v=3"></script><script src="sec-hub.js?v=10"></script><script src="hz-home.js?v=11"></script><script src="hz-v2.js?v=11"></script><script src="hz-v3.js?v=8"></script><script src="hz-supplier.js?v=3"></script><script src="sec-quran.js?v=1"></script>
 <script>
 /* ===== v15: phone back button = one step back inside the app (sections, kids/sports screens, popups, chat).
    Works alongside hz-core.js (hzDeeper) and sec-*.js: any pushState made by them is tracked too. ===== */
@@ -1516,8 +1542,8 @@ new MutationObserver(ms=>{let add=false;ms.forEach(m=>m.addedNodes.forEach(n=>{i
 const _r=render;render=function(){const r=_r.apply(this,arguments);queue();return r};
 })();
 </script>
-<script src="marketplace.js?v=6"></script><script src="hz-edit.js?v=1"></script>
-<script src="horizon-section-photos.js?v=1"></script>
+<script src="marketplace.js?v=6"></script><script src="hz-edit.js?v=2"></script>
+<script src="horizon-section-photos.js?v=1"></script><script src="hz-vis.js?v=1"></script>
 <style>
 body.hzlock{position:fixed!important;left:0;right:0;width:100%;overflow:hidden!important}
 .sheet,#chat .cb,#cB{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}

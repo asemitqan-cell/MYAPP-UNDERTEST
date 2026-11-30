@@ -11,12 +11,16 @@ const USER=()=>{try{return typeof user!=='undefined'?user:null}catch(_){return n
 const isOwner=()=>{try{const u=USER();return !!(u&&typeof OWNER_EMAILS!=='undefined'&&OWNER_EMAILS.includes((u.email||'').toLowerCase()))}catch(_){return false}};
 const Tt=(en,ar)=>typeof L==='function'?L(en,ar):ar;
 const TXT=new Map(),IMG=new Map();let editing=false,loaded=false;
+/* منع الوميض: التعديلات المحفوظة بتتطبق من كاش الجهاز فورًا، والـsplash بيستنى تحميل الجديد (مهلة قصيرة) */
+let gateRes=()=>{};(window.__hzGate=window.__hzGate||[]).push(new Promise(r=>{gateRes=r;setTimeout(r,3000)}));
+try{const c=JSON.parse(localStorage.getItem('hz_edits_v1')||'null');if(Array.isArray(c))c.forEach(x=>{if(x&&x.orig&&x.value)(x.kind==='img'?IMG:TXT).set(x.orig,x.value)})}catch(_){}
 const SKIP='script,style,textarea,input,select,noscript,#hzEdBar,#hzEdDlg,svg,code';
 
 /* ---------- تحميل التعديلات وتطبيقها ---------- */
 async function load(){const s=SB();if(!s)return;
  try{const r=await s.from('hz_site_edits').select('key,kind,orig,value').limit(2000);if(r.error||!r.data)return;
-  TXT.clear();IMG.clear();r.data.forEach(x=>(x.kind==='img'?IMG:TXT).set(x.orig,x.value));loaded=true;applyAll()}catch(_){}}
+  TXT.clear();IMG.clear();r.data.forEach(x=>(x.kind==='img'?IMG:TXT).set(x.orig,x.value));loaded=true;applyAll();
+  try{localStorage.setItem('hz_edits_v1',JSON.stringify(r.data.map(x=>({kind:x.kind,orig:x.orig,value:x.value}))))}catch(_){}}catch(_){}}
 function applyText(root){
  if(!TXT.size)return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest(SKIP))return NodeFilter.FILTER_REJECT;return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
@@ -106,7 +110,8 @@ window.hzEditMode=function(on){
 window.hzIsOwner=isOwner;
 
 /* ---------- تشغيل ---------- */
-function boot(){load();mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+function boot(){load().then(()=>gateRes()).catch(()=>gateRes());mo.observe(document.body,{childList:true,subtree:true,characterData:true});
  try{const s=SB();if(s&&s.auth&&s.auth.onAuthStateChange)s.auth.onAuthStateChange(()=>{setTimeout(()=>{if(!isOwner()&&editing)window.hzEditMode(false)},50)})}catch(_){}}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,300));else setTimeout(boot,300);
+const early=()=>{try{if(TXT.size||IMG.size){applyAll();mo.observe(document.body,{childList:true,subtree:true,characterData:true})}}catch(_){}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{early();setTimeout(boot,300)});else{early();setTimeout(boot,300)}
 })();

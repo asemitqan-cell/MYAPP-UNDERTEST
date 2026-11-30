@@ -24,9 +24,11 @@ const A={
  isContainer:id=>CONTAINERS.indexOf(id)>-1,
  isMixed:id=>MIXED.indexOf(id)>-1,
  /* هل الصفحة نفسها تتفتح؟ (id فاضي = مسموح) */
- open:id=>!id||TRADE.indexOf(id)>-1||FULL.indexOf(id)>-1||CONTAINERS.indexOf(id)>-1||MIXED.indexOf(id)>-1,
+ baseOpen:id=>!id||TRADE.indexOf(id)>-1||FULL.indexOf(id)>-1||CONTAINERS.indexOf(id)>-1||MIXED.indexOf(id)>-1,
+ /* المالك (لو شغّل «شوف كل الأقسام») بيفتح أي قسم. القسم المخفي مقفول عند الناس حتى لو الرابط محفوظ (hz-vis.js) */
+ open:id=>{if(!id)return true;const v=window.HZ_VIS;if(v){if(v.owner())return true;if(v.hidden(id))return false}return A.baseOpen(id)},
  /* هل ينفع نبعت طلب/سعر/عرض/إعلان في القسم ده؟ */
- canTrade:id=>!id||A.trade(id),
+ canTrade:id=>{if(!id)return true;const v=window.HZ_VIS;if(v){if(v.owner())return true;if(v.hidden(id))return false}return A.trade(id)},
  say:()=>{try{toast(T('Coming soon. This needs registered suppliers or service providers. Available now: UPVC, furniture and all the general tools.','قريبًا. الوظيفة دي محتاجة موردين ومقدمي خدمة معتمدين. المتاح دلوقتي: UPVC والموبيليا وكل الأدوات والمعلومات العامة.'))}catch(_){}}
 };
 A.toast=toast;

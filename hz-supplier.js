@@ -6,8 +6,12 @@ const CFG={
  TG_BOT:'',                 /* اسم البوت من BotFather بدون @ ، مثال: HorizonAfqBot . فاضي = كارت تليجرام مخفي */
  OWNER_WA:'201040930136',   /* واتساب صاحب المنصة (نفس الرقم الموجود في التطبيق) */
  REVIEW_TIME:'خلال ٢٤ إلى ٤٨ ساعة', /* عدّلها لو مدة مراجعتك مختلفة، لأنها وعد للمورد */
- TICKER:'قريبًا: تشطيبات كاملة · دهانات · أرضيات · إضاءة وأكثر…'
+ TICKER:'قريبًا: تشطيبات كاملة · دهانات · أرضيات · إضاءة وأكثر…',
+ /* أقسام «قريبًا» اللي تفضل ظاهرة (٣-٥ بس). أي قسم مقفول تاني بيتخفّى. لإظهار قسم ضيف الـid بتاعه هنا */
+ SOON_SHOW:['wood','glass','services','offers','realestate'],
+ SOON_ALL:['wood','glass','services','consulting','offers','realestate','cars','learning','events','perfumes','news','livestock','used','translation']
 };
+window.HZ_SOON_CFG={show:CFG.SOON_SHOW,all:CFG.SOON_ALL};/* hz-vis.js بياخد منها الافتراضي */
 const T=(en,ar)=>typeof L==='function'?L(en,ar):ar;
 const $q=(s,r)=>(r||document).querySelector(s);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -43,7 +47,8 @@ const st=document.createElement('style');st.textContent=`
 .hw b{display:block;margin-bottom:2px}.hw p{margin:0;font-size:13.5px;line-height:1.8;opacity:.9}
 .sv-wa{margin-top:12px;display:flex;flex-direction:column;gap:8px}.sv-wa a{display:block;text-align:center;text-decoration:none;border-radius:14px;padding:12px;font-weight:700;font-size:14px}
 .sv-wa .w{background:#25D366;color:#fff}.sv-wa .t{background:#229ED9;color:#fff}
-`;document.head.appendChild(st);
+`;CFG.SOON_ALL.filter(i=>CFG.SOON_SHOW.indexOf(i)<0).forEach(i=>{st.textContent+='html:not([data-hzv]) [data-c="'+i+'"].hzsoon{display:none!important}'});
+document.head.appendChild(st);
 
 /* ===== شريط "قريبًا" ===== */
 function ticker(){try{if(document.getElementById('hzTicker')||sessionStorage.getItem('hzTkOff'))return}catch(_){}

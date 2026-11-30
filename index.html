@@ -557,8 +557,11 @@ function ulMeta(l){const pr=l.price!=null&&l.price!==''?esc(Number(l.price).toLo
 const msgLbl=l=>l.kind==='service'?L('Request service','اطلب الخدمة','Service anfragen'):L('Message seller','راسل البائع','Verkäufer schreiben');
 function ulCard(l){const c=CATALOG.find(x=>x.id===l.cat)||CATALOG[0],p=(l.photos||[])[0];return `<article class="card"><div class="thumb">${p?mediaEl(p):ph(null,c.c)}</div><div class="cb"><h3>${esc(l.title)}</h3>${ulMeta(l)}<button class="btn" data-msg="${esc(l.id)}">${msgLbl(l)}</button></div></article>`}
 function ulPost(it){const l=it.ul,c=it.c;return `<article class="post"><header><span class="av" style="--a:${c.c[0]};--b:${c.c[1]}">${ico(c.id)}</span><div><b>${N(c)}</b><small>${l.kind==='service'?L('Service','خدمة','Service'):L('Product','منتج','Produkt')}</small></div></header><div class="pimg" style="background:${grad(c.c)}">${it.src?mediaEl(it.src):ico(c.id)}</div><div class="pb"><div style="min-width:0"><h3>${esc(l.title)}</h3>${ulMeta(l)}</div><button class="btn" data-msg="${esc(l.id)}">${msgLbl(l)}</button></div></article>`}
-function ulFor(t,c,ty){if(t)return UL.filter(l=>(!window.HZ_AVAIL||HZ_AVAIL.open(l.cat))&&(l.title+' '+(l.description||'')+' '+(l.summary||'')+' '+catName(l.cat)).toLowerCase().includes(t));if(c==='all'||ty!==null)return[];return UL.filter(l=>l.cat===c)}
-async function loadUL(){if(!sb)return;try{const r=await sb.from('hz_listings').select('*').eq('status','approved').order('created_at',{ascending:false}).limit(300);UL=r.data||[]}catch(_){UL=[]}FEED=null;feedMore(true);render()}
+function ulFor(t,c,ty){if(t)return UL.filter(l=>(!window.HZ_AVAIL||HZ_AVAIL.open(l.cat))&&(l.title+' '+(l.description||'')+' '+(l.summary||'')+' '+catName(l.cat)).toLowerCase().includes(t));if(c==='all'||ty!==null)return[];ulCat(c);return UL.filter(l=>l.cat===c)}
+const UL_COLS='id,owner,kind,cat,title,description,price,currency,city,attrs,summary,photos,status,created_at',CATFETCH={};
+async function loadUL(){if(!sb)return;try{const r=await sb.from('hz_listings').select(UL_COLS).eq('status','approved').order('created_at',{ascending:false}).limit(120);UL=r.data||[]}catch(_){UL=[]}FEED=null;feedMore(true);render()}
+/* لما تدخل قسم (موبيليا مثلًا) بنجيب إعلانات القسم ده بس من السيرفر مرة واحدة، من غير ما نحمّل الأقسام التانية */
+function ulCat(c){if(!sb||CATFETCH[c])return;CATFETCH[c]=1;sb.from('hz_listings').select(UL_COLS).eq('status','approved').eq('cat',c).order('created_at',{ascending:false}).limit(60).then(r=>{const add=(r.data||[]).filter(x=>!UL.some(u=>u.id===x.id));if(add.length){UL=UL.concat(add).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));FEED=null;render()}}).catch(()=>{})}
 
 /* profile + unread */
 async function loadProf(){if(!user||!sb)return;try{const r=await sb.from('hz_profiles').select('*').eq('id',user.id).maybeSingle();PROF=r.data||null;if(PROF){try{const c=await sb.from('hz_private_contacts').select('phone').eq('user_id',user.id).maybeSingle();if(c.data&&c.data.phone)PROF.phone=c.data.phone}catch(_){}}}catch(_){}}
@@ -1494,7 +1497,10 @@ syncUI();
 </script>
 <script src="hz-avail.js?v=3"></script>
 <script src="prices.js?v=8"></script>
-<script src="sec-quotes.js?v=4"></script><script src="quote.js?v=24"></script><script src="taxonomy.js?v=20"></script><script src="hz-core.js?v=10"></script><script src="hz-focus.js?v=2"></script><script src="hz-share.js?v=3"></script><script src="sec-designer.js?v=4"></script><script src="sec-designer2.js?v=3"></script><script src="sec-hub.js?v=10"></script><script src="hz-home.js?v=11"></script><script src="hz-v2.js?v=11"></script><script src="hz-v3.js?v=8"></script><script src="hz-supplier.js?v=3"></script><script src="sec-quran.js?v=1"></script>
+<script src="sec-quotes.js?v=4"></script><script src="quote.js?v=24"></script><script src="taxonomy.js?v=20"></script><script src="hz-core.js?v=10"></script><script src="hz-focus.js?v=2"></script><script src="hz-share.js?v=3"></script><script>/* المصممين (شبابيك/أبواب/موبيليا) بيتحمّلوا أول ما تدوس عليهم بس */
+(function(){function mk(n,f){var S={__stub:1,open:function(){var a=arguments;try{delete window[n]}catch(_){window[n]=undefined}
+hzLoad(f).then(function(){var R=window[n];if(R&&!R.__stub)R.open.apply(R,a);else window[n]=S}).catch(function(){window[n]=S;alert('تعذر التحميل. تأكد من الاتصال وحاول تاني.')})}};window[n]=S}
+mk('hzDesigner','sec-designer');mk('hzDesign2','sec-designer2')})();</script><script src="sec-hub.js?v=10"></script><script src="hz-home.js?v=11"></script><script src="hz-v2.js?v=11"></script><script src="hz-v3.js?v=8"></script><script src="hz-supplier.js?v=3"></script><script src="sec-quran.js?v=1"></script>
 <script>
 /* ===== v15: phone back button = one step back inside the app (sections, kids/sports screens, popups, chat).
    Works alongside hz-core.js (hzDeeper) and sec-*.js: any pushState made by them is tracked too. ===== */

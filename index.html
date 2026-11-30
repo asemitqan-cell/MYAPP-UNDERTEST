@@ -424,13 +424,14 @@ const HIST=[],OWNER='https://wa.me/201040930136?text=';
 function chatOpen(m){const c=$('#chat');c.hidden=false;c.classList.remove('min');if(m==='lg')c.classList.toggle('lg');$('#cIn').placeholder=L('Ask anything…','اسأل أي حاجة…','Frag alles…');$('#cWa').textContent='💬 '+L('Customer service','خدمة العملاء','Kundenservice');const lu=[...HIST].reverse().find(x=>x.role==='user');$('#cWa').href=$('#fabWa').href=OWNER+encodeURIComponent(lu?lu.text:L('Hello, I need help','مرحبا، محتاج مساعدة','Hallo, ich brauche Hilfe'))}
 function addMsg(r,t){const welcome=$('#chatWelcome');if(welcome)welcome.remove();const d=document.createElement('div');d.className='m '+r;d.textContent=t||'';$('#cB').append(d);$('#cB').scrollTop=1e9;return d}
 function typeOut(el,t,done){let i=0;const dot=document.createElement('i');dot.className='td';(function step(){i=Math.min(t.length,i+2);el.textContent=t.slice(0,i);if(i<t.length){el.append(dot);$('#cB').scrollTop=1e9;setTimeout(step,22)}else{dot.remove();done&&done()}})()}
-async function askAI(audio,fromChat){if(typeof audio!=='string')audio=null;if(rec){rec.stop();return}const inp=fromChat===true?$('#cIn'):$('#q'),q=inp.value.trim();if(!q&&!att&&!audio)return;inp.value='';$('#q').value='';chatOpen();addMsg('u',q||(att?'📎 '+att.name:'🎤'));const w=addMsg('a','');w.innerHTML='<i class="td"></i>';const img0=att&&att.img?att.data:null,fileData=att&&!att.img?att.data:null,fn=att&&att.name||null;
+async function askAI(audio,fromChat){if(typeof audio!=='string')audio=null;if(rec){rec.stop();return}const inp=fromChat===true?$('#cIn'):$('#q'),q=inp.value.trim();if(!q&&!att&&!audio)return;inp.value='';$('#q').value='';chatOpen();addMsg('u',q||(att?'📎 '+att.name:'🎤'));const w=addMsg('a','');w.innerHTML=window.hzThinking?hzThinking():'<i class="td"></i>';const img0=att&&att.img?att.data:null,fileData=att&&!att.img?att.data:null,fn=att&&att.name||null;
 const img=img0||(/صور|image|photo|bild|pic/i.test(q)&&window.HZ_LAST_IMG)||null;if(img0)window.HZ_LAST_IMG=img0;
 window.HZ_PENDING_MEDIA=Array.isArray(window.HZ_PENDING_MEDIA)?window.HZ_PENDING_MEDIA:[];
 if(audio)window.HZ_PENDING_MEDIA.push({name:'voice-message.webm',data:audio,mime:(audio.match(/^data:([^;]+)/)||[])[1]||'audio/webm',kind:'audio'});
 if(img0)window.HZ_PENDING_MEDIA.push({name:fn||'attachment',data:img0,mime:(img0.match(/^data:([^;]+)/)||[])[1]||'application/octet-stream',kind:att&&att.img?'image':'file'});
 if(fileData)window.HZ_PENDING_MEDIA.push({name:fn||'file-attachment',data:fileData,mime:(fileData.match(/^data:([^;]+)/)||[])[1]||'application/octet-stream',kind:'file'});
 att=null;showAtt();const hist=HIST.slice(-10);HIST.push({role:'user',text:q||fn||'(audio)'});
+if(q&&!audio&&!img0&&!fileData&&window.hzAskLocal){try{const lr=await hzAskLocal(q,w);if(lr){HIST.push({role:'model',text:lr});return}}catch(_){}}
 try{let r;for(let a=0;a<3;a++){r=await fetch(SB_URL+'/functions/v1/fenvar-ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({q,lang,image:img,audio,file_data:fileData,file:fn,history:hist})});if(r.status<500)break;await new Promise(z=>setTimeout(z,1500*(a+1)))}if(!r.ok){let t='';try{t=(await r.text()).slice(0,200)}catch(_){}throw new Error(r.status+' '+t)}const d=await r.json();if(audio&&d.transcript){window.HZ_PENDING_TRANSCRIPT=[window.HZ_PENDING_TRANSCRIPT||'',d.transcript].filter(Boolean).join('\\n');const lastAudio=[...(window.HZ_PENDING_MEDIA||[])].reverse().find(x=>x.kind==='audio');if(lastAudio)lastAudio.transcript=d.transcript}window.HZ_QURAN_HINT=(d.quran&&d.quran.surah)?d.quran:null;const ans=d.answer||L('Sorry, I could not answer that. Try rephrasing.','معرفتش أجاوب. جرّب تصيغ السؤال بشكل تاني.','Keine Antwort. Bitte umformulieren.');HIST.push({role:'model',text:ans});typeOut(w,ans,()=>{window.hzSpeakBtn&&hzSpeakBtn(w,ans);const pk=window.hzPick?hzPick(q,ans,d.category||route(q)):{id:d.category||route(q)};if(pk&&pk.id&&CATALOG.some(x=>x.id===pk.id)){const x=document.createElement('button');x.className='btn';x.textContent=window.hzSecLabel?hzSecLabel(pk):L('Open section','افتح القسم','Bereich öffnen');x.onclick=()=>{window.hzOpenSec?hzOpenSec(pk):goCat(pk.id);$('#chat').classList.add('min')};w.append(document.createElement('br'),x);
 if(d.quote_request===true&&window.hzQuote){const qb=document.createElement('button');qb.className='btn';qb.style.marginTop='8px';qb.textContent='🧾 استكمل طلب عرض السعر';qb.onclick=()=>{window.hzQuote(pk.id,window.HZ_PENDING_TRANSCRIPT||q||'');$('#chat').classList.add('min')};w.append(document.createElement('br'),qb)}}})}
 catch(err){HIST.pop();const sc=String(err&&err.message||'').slice(0,3),msg=sc==='413'?L('The file is too large. Try a smaller one.','الملف كبير. جرّب ملف أصغر.','Datei zu groß.'):sc==='400'?L('I could not read the attachment. Try another photo.','معرفتش أقرا المرفق. جرّب صورة تانية أو ابعت السؤال بالنص.','Anhang nicht lesbar.'):sc==='429'?L('Too many requests. Wait a minute.','طلبات كتير. استنى دقيقة وجرّب.','Zu viele Anfragen.'):L('Could not reach the assistant. Try again.','المساعد مردش دلوقتي. جرّب تاني.','Assistent nicht erreichbar.');w.innerHTML=`${msg}<br><small style="opacity:.65;direction:ltr;display:block;word-break:break-all">[${esc(sc||'net')}]</small>`}}
@@ -925,8 +926,9 @@ async function openNotifs(){
  if(r.error){b.innerHTML=hd+`<p class="msg">${L('Notifications are not activated yet (database setup missing).','الإشعارات لسه مش متفعّلة (إعداد قاعدة البيانات ناقص).')}</p>`;return}
  const rows=r.data||[];
  b.innerHTML=hd+(rows.map(n=>{const who=esc(n.actor_name||L('Someone','حد')),t=esc(n.listing_title||'');
-  const tx=n.kind==='feedback'?`💬 ${who}: ${esc(n.detail||'')}`:n.kind==='reaction'?`${who} ${EMJ[n.detail]||'👍'} ${L('reacted to','تفاعل على')} «${t}»`:n.kind==='comment'?`${who} ${L('commented on','علّق على')} «${t}»: ${esc(n.detail||'')}`:`${who} ${L('rated you','قيّمك')} ${'★'.repeat(+n.detail||0)}`;
-  return `<button class="crow ntr" data-nt><span>${tx}</span><small>${ago(n.created_at)}</small>${n.read?'':'<i class="udot"></i>'}</button>`}).join('')||`<p class="empty">${L('No notifications yet.','لسه مفيش إشعارات.')}</p>`);
+  const isQ=n.kind==='feedback'&&/طلب عرض سعر|طلب رقم/.test((n.listing_title||'')+' '+(n.detail||''));
+  const tx=isQ?`🧾 ${t||L('New quote request','طلب عرض سعر جديد')}: ${esc(n.detail||'')}`:n.kind==='feedback'?`💬 ${who}: ${esc(n.detail||'')}`:n.kind==='reaction'?`${who} ${EMJ[n.detail]||'👍'} ${L('reacted to','تفاعل على')} «${t}»`:n.kind==='comment'?`${who} ${L('commented on','علّق على')} «${t}»: ${esc(n.detail||'')}`:`${who} ${L('rated you','قيّمك')} ${'★'.repeat(+n.detail||0)}`;
+  return `<button class="crow ntr" data-nt${isQ?' data-nq="1"':''}><span>${tx}</span><small>${ago(n.created_at)}</small>${n.read?'':'<i class="udot"></i>'}</button>`}).join('')||`<p class="empty">${L('No notifications yet.','لسه مفيش إشعارات.')}</p>`);
  if(rows.some(n=>!n.read)){await sb.from('hz_notifications').update({read:true}).eq('user_id',user.id).eq('read',false);$('#barNotif').classList.remove('un')}
 }
 document.addEventListener('click',async e=>{const t=e.target;let x;
@@ -935,7 +937,9 @@ document.addEventListener('click',async e=>{const t=e.target;let x;
  if(x=t.closest('[data-edf]')){ED.files.splice(+x.dataset.edf,1);ED.draw();return}
  if(x=t.closest('[data-ldel]')){if(confirm(L('Delete this post?','تمسح المنشور ده؟'))){await sb.from('hz_listings').delete().eq('id',x.dataset.ldel);await loadUL();openProfile(user.id)}return}
  if(t.closest('[data-padd]')){hzHideProf();ad=null;showStore('add');return}
- if(t.closest('[data-nt]')){$('#ntModal').hidden=true;setBar('barProf');openProfile(user.id)}
+ if(x=t.closest('[data-nt]')){$('#ntModal').hidden=true;
+  if(x.dataset.nq){const own=typeof OWNER_EMAILS!=='undefined'&&user&&OWNER_EMAILS.includes((user.email||'').toLowerCase()),fn=own?window.hzOwner:window.hzOrders;if(typeof fn==='function'){fn();return}}
+  setBar('barProf');openProfile(user.id)}
 });
 $('#barProf').onclick=()=>{if(!user){authBtn();return}setBar('barProf');openProfile(user.id)};
 $('#barNotif').onclick=()=>{setBar('barNotif');openNotifs()};
@@ -1543,7 +1547,7 @@ const _r=render;render=function(){const r=_r.apply(this,arguments);queue();retur
 })();
 </script>
 <script src="marketplace.js?v=6"></script><script src="hz-edit.js?v=2"></script>
-<script src="horizon-section-photos.js?v=1"></script><script src="hz-vis.js?v=1"></script>
+<script src="horizon-section-photos.js?v=1"></script><script src="hz-vis.js?v=2"></script><script src="hz-assist.js?v=1"></script>
 <style>
 body.hzlock{position:fixed!important;left:0;right:0;width:100%;overflow:hidden!important}
 .sheet,#chat .cb,#cB{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}

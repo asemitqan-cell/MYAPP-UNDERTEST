@@ -2,7 +2,8 @@
    - أيقونة 👁 عايمة + صف في الإعدادات (يظهروا للمالك فقط) بيفتحوا لوحة بكل الأقسام.
    - لكل قسم: تلقائي / ظاهر / مخفي. المخفي بيختفي من كل الشاشات عند الناس، والظاهر بيظهر حتى لو «قريبًا».
    - «شوف كل الأقسام»: المالك يشوف المخفي والمقفول (بإطار متقطّع) ويفتحه ويضيف فيه، والناس مش بتشوف.
-   - الحالة بتتخزن في جدول hz_sec_vis (الكل يقرا، المالك بس يكتب) + كاش في الجهاز علشان تتطبق من أول رسمة بدون وميض. */
+   - الحالة بتتخزن في جدول hz_sec_vis (الكل يقرا، المالك بس يكتب) + كاش في الجهاز علشان تتطبق من أول رسمة بدون وميض.
+   - v2: العين اتنقلت فوق الأيقونة اللي تحتها (مش بتغطي عليها). */
 (function(){'use strict';
 if(window.HZ_VIS)return;
 const LS='hz_vis_v1',LO='hz_vis_own';
@@ -61,7 +62,7 @@ async function setState(id,state){const s=SBC();if(!s)throw new Error('offline')
 
 /* ---------- الواجهة ---------- */
 function css(){if(document.getElementById('hzVisUi'))return;const s=document.createElement('style');s.id='hzVisUi';s.textContent=`
-#hzVisFab{position:fixed;inset-inline-start:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:36;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:#7C3AED;color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px -6px rgba(124,58,237,.7);cursor:pointer;padding:0}
+#hzVisFab{position:fixed;inset-inline-start:14px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:36;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:#7C3AED;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px -6px rgba(124,58,237,.7);cursor:pointer;padding:0}
 #hzVisFab b{position:absolute;top:-4px;inset-inline-end:-4px;min-width:18px;height:18px;border-radius:9px;background:#F59E0B;color:#111;font-size:10px;line-height:18px;text-align:center;padding:0 4px}
 #hzVisP{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 #hzVisP .bx{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--card,#fff);color:var(--ink,#111);border-radius:22px 22px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}

@@ -149,10 +149,10 @@ function draw(){const b=$q('#ordBody');if(!b)return;
  b.innerHTML=`<h3 class="od-h">📦 ${T('Orders','الطلبات')}</h3><p class="od-p">${T('Everything about your orders in one place.','كل حاجة تخص طلباتك في مكان واحد.')}</p>
  <button type="button" class="od-r od-new" data-od="quote"><i>➕</i><span><b>${T('Request a quote','اطلب عرض سعر')}</b><small>${T('Describe what you need and compare supplier offers','قول محتاج إيه وقارن عروض الموردين في مكان واحد')}</small></span><em>${chev()}</em></button>
  <button type="button" class="od-r" data-od="mine"><i>🧾</i><span><b>${T('My requests','طلباتي')}</b><small>${T('Your requests, the offers you received and your deals','طلباتك والعروض اللي وصلتلك وصفقاتك وتقييم الموردين')}</small></span><em>${chev()}</em></button>
+ <button type="button" class="od-r" data-od="prov"><i>📥</i><span><b>${T('Customer requests','طلبات العملاء')}</b><small>${T('For suppliers: requests sent to you, send your offer','للموردين: الطلبات اللي جاية ليك وقدّم عرضك')}</small></span><em>${chev()}</em></button>
  <div class="od-sec">${T('Track my order','تتبع طلبي')}</div>
  <label class="od-q"><svg class="hzi" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="odQ" type="search" inputmode="search" autocomplete="off" placeholder="${T('Type your request number or name','اكتب رقم طلبك أو اسم الطلب')}"></label>
- <div id="odTrack"><p class="od-e">…</p></div>
- <button type="button" class="od-r" data-od="prov"><i>📥</i><span><b>${T('Customer requests','طلبات العملاء')}</b><small>${T('For suppliers: requests sent to you, send your offer','للموردين: الطلبات اللي جاية ليك وقدّم عرضك')}</small></span><em>${chev()}</em></button>`}
+ <div id="odTrack"><p class="od-e">…</p></div>`}
 let ORD=[],ORDX={deals:[],offs:[]};
 function ordCard(q){const dl=ORDX.deals.find(x=>x.request_id===q.id&&x.stage!=='cancelled'),no=ORDX.offs.filter(x=>x.request_id===q.id&&x.status==='sent').length;
  const i=dl?(DMAP[dl.stage]!=null?DMAP[dl.stage]:2):(q.status==='offered'||no>0?1:0);
@@ -419,6 +419,7 @@ function pushBar(){
  const x=set(`<span>🔔</span><div><b>${T('Get alerts on your device','فعّل إشعارات الجهاز')}</b><small>${T('Offers, replies and requests reach you even when the app is closed.','العروض والردود والطلبات توصلك حتى والتطبيق مقفول.')}</small></div><button type="button" id="hzPushGo">${T('Enable','تفعيل')}</button>`);
  x.querySelector('#hzPushGo').onclick=async()=>{const r=await pushSub(true);if(r==='on'){say(T('Device notifications enabled','اتفعّلت إشعارات الجهاز'));x.remove();pushBar()}else if(r==='denied')pushBar();else if(r==='login')say(T('Sign in first.','سجّل دخول الأول.'));else say(T('Could not enable notifications.','معرفناش نفعّل الإشعارات.'))}}
 new MutationObserver(()=>{try{pushBar()}catch(_){}}).observe(document.body,{childList:true,subtree:true});
-navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.hzNotif){try{if(typeof openNotifs==='function')openNotifs()}catch(_){}}});
-try{if(/[?&]notif=1/.test(location.search))setTimeout(()=>{try{if(typeof openNotifs==='function')openNotifs()}catch(_){}} ,1800)}catch(_){}
+const openMsgs=c=>{try{if(typeof showStore==='function'){if(c)showStore('chat',c);else showStore('msgs')}}catch(_){}};
+navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.hzNotif){const u=String(e.data.url||'');if(/[?&]msgs=1/.test(u)){const m=u.match(/[?&]c=([0-9a-f-]{36})/i);openMsgs(m&&m[1])}else{try{if(typeof openNotifs==='function')openNotifs()}catch(_){}}}});
+try{if(/[?&]msgs=1/.test(location.search)){const m=location.search.match(/[?&]c=([0-9a-f-]{36})/i);setTimeout(()=>openMsgs(m&&m[1]),2200)}if(/[?&]notif=1/.test(location.search))setTimeout(()=>{try{if(typeof openNotifs==='function')openNotifs()}catch(_){}} ,1800)}catch(_){}
 })();

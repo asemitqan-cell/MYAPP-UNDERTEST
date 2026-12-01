@@ -1,6 +1,6 @@
-// Horizon service worker v23: network-first بدون كاش المتصفح علشان أي رفع جديد يظهر من أول فتحة.
+// Horizon service worker v24 (+ إشعارات الجهاز): network-first بدون كاش المتصفح علشان أي رفع جديد يظهر من أول فتحة.
 // جديد: مكتبات الـCDN (supabase / three.js / الخطوط) بتتخزن بعد أول تحميل ناجح، فالتطبيق يفتح حتى لو الشبكة ضعيفة.
-const V='hz-v51',CDN='hz-cdn-v1';
+const V='hz-v52',CDN='hz-cdn-v1';
 const CDN_HOSTS=['cdn.jsdelivr.net','cdnjs.cloudflare.com','unpkg.com','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(
@@ -25,4 +25,19 @@ self.addEventListener('fetch',e=>{
       return m||net;
     })));
   }
+});
+
+/* ---- إشعارات الجهاز (Web Push): بتوصل حتى والتطبيق مقفول ---- */
+self.addEventListener('push',e=>{
+  let d={};try{d=e.data?e.data.json():{}}catch(_){try{d={body:e.data.text()}}catch(__){}}
+  const title=d.title||'أفق · Horizon';
+  e.waitUntil(self.registration.showNotification(title,{body:d.body||'',icon:'hz-192.png',badge:'hz-192.png',tag:d.tag||'hz',renotify:true,dir:'auto',lang:'ar',data:{url:d.url||'./'}}));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  const url=new URL((e.notification.data&&e.notification.data.url)||'./',self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
+    for(const c of list){if(c.url.startsWith(self.registration.scope)&&'focus' in c){c.postMessage({hzNotif:1});return c.focus()}}
+    return self.clients.openWindow(url);
+  }));
 });

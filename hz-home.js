@@ -167,11 +167,12 @@ function panelSync(){const pt=$q('#hzPT');if(!pt)return;const prod=isProd(),home
  if(q)q.hidden=!QS.includes(typeof cat==='undefined'?'':cat);if(pl){pl.hidden=!home;if(home&&!pl.dataset.b){pl.dataset.b='1';pills()}}}
 function pills(){const box=$q('#hzPills');if(!box)return;
  box.innerHTML=nowCats().map(c=>`<button type="button" class="pt-p" data-gd="go:${c.id}">${c.e?`<i>${c.e}</i>`:''}${E(typeof N==='function'?N(c):(c.ar||c.en))}</button>`).join('')}
-function togglePosts(){const b=document.body;if(!b.classList.contains('hzg')&&!b.classList.contains('hzc'))return;
- const o=!b.classList.contains('hzo');b.classList.toggle('hzo',o);syncMore();
+let AUTO={};const pkey=()=>(typeof cat!=='undefined'?cat:'')+'|'+(typeof typ!=='undefined'?typ:'');
+function togglePosts(auto){const b=document.body;if(!b.classList.contains('hzg')&&!b.classList.contains('hzc'))return;
+ const o=!b.classList.contains('hzo');b.classList.toggle('hzo',o);syncMore();if(!o)AUTO[pkey()]=1;
  const h=$q('#home');
  if(o){feedRefresh();if(h&&!b.classList.contains('hzg'))h.hidden=false;
-  setTimeout(()=>{const p=$q('#hzPT');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})},80)}
+  if(auto!==true)setTimeout(()=>{const p=$q('#hzPT');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})},80)}
  else{if(h&&!b.classList.contains('hzg'))h.hidden=true;
   if(b.classList.contains('hzg'))scrollTo({top:0,behavior:'smooth'});else{const m=$q('#hzMoreC');if(m)m.scrollIntoView({behavior:'smooth',block:'center'})}}}
 
@@ -195,7 +196,18 @@ function ensureUI(){const sb2=$q('.searchbar');
 function hdrSync(){const b=document.body;if(!b.classList.contains('hzg')){b.classList.remove('hzsc');return}
  const t=$q('#hzTop'),lim=t?Math.max(60,t.offsetHeight-130):140;b.classList.toggle('hzsc',scrollY>lim)}
 addEventListener('scroll',hdrSync,{passive:true});
-function home(){style();tabs();phStart();const b=document.body,q=(($q('#q')||{}).value||'').trim(),noTyp=!(typeof typ!=='undefined'&&typ);
+/* المنشورات بتظهر لوحدها أول ما تسحب الشاشة لفوق (من غير ما تدوس) */
+function autoOpen(){const b=document.body;if(b.classList.contains('hzo'))return;if(!b.classList.contains('hzg')&&!b.classList.contains('hzc'))return;
+ if(b.classList.contains('hzlock')||b.classList.contains('hzdk')||b.classList.contains('hmp-open')||document.querySelector('.modal:not([hidden])'))return;
+ if(AUTO[pkey()])return;const q=$q('#q');if(q&&document.activeElement===q)return;
+ const de=document.documentElement;if(innerHeight+scrollY<de.scrollHeight-280)return;
+ AUTO[pkey()]=1;togglePosts(true)}
+let aty=0;addEventListener('touchstart',e=>{aty=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(aty-e.touches[0].clientY>28)autoOpen()},{passive:true});
+addEventListener('wheel',e=>{if(e.deltaY>8)autoOpen()},{passive:true});
+addEventListener('scroll',()=>{if(scrollY>0)autoOpen()},{passive:true});
+
+function home(){document.documentElement.classList.add('hz-on');style();tabs();phStart();const b=document.body,q=(($q('#q')||{}).value||'').trim(),noTyp=!(typeof typ!=='undefined'&&typ);
  const g=isHome()&&noTyp&&!q,c=!isHome()&&noTyp&&!q&&cat!=='fav';
  b.classList.toggle('hzg',g);b.classList.toggle('hzc',c);
  ensureUI();
@@ -245,7 +257,7 @@ addEventListener('resize',()=>{try{tabs()}catch(_){}});
 /* ---- لما الصفحة تتغير ---- */
 const _r=render;render=function(){const r=_r.apply(this,arguments);
  try{const key=(typeof cat!=='undefined'?cat:'')+'|'+(typeof typ!=='undefined'?typ:''),ch=key!==last;
-  if(ch)document.body.classList.remove('hzo');
+  if(ch){document.body.classList.remove('hzo');AUTO={}}
   home();dock();
   if(ch){last=key;feedRefresh();syncMore();
    ['grid','home','hzGuide'].forEach(id=>{const e=$q('#'+id);if(e&&e.offsetParent!==null){e.classList.remove('hz-in');void e.offsetWidth;e.classList.add('hz-in')}})}

@@ -26,6 +26,8 @@ const st=document.createElement('style');st.textContent=`
 .od-h{margin:2px 0 2px;font-size:21px}
 .od-p{margin:0 0 4px;color:var(--mut);font-size:13px;line-height:1.6}
 .od-sec{margin:18px 2px 8px;font-size:13px;font-weight:800;color:var(--mut)}
+.pn-bar{display:flex;align-items:center;gap:10px;border:1px solid color-mix(in srgb,var(--p) 40%,var(--line));background:color-mix(in srgb,var(--p) 7%,var(--card));border-radius:16px;padding:10px 12px;margin:2px 0 12px}.pn-bar>span{font-size:22px}.pn-bar>div{flex:1;min-width:0}.pn-bar b{display:block;font-size:14px}.pn-bar small{display:block;color:var(--mut);font-size:12px;line-height:1.5}.pn-bar button{flex:none;border:0;background:var(--p);color:#fff;border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
+.od-new{border-color:color-mix(in srgb,var(--p) 55%,var(--line))!important;background:color-mix(in srgb,var(--p) 8%,var(--card))!important}
 .od-r{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:14px;margin:0 0 8px;font:inherit;cursor:pointer}
 .od-r:active{background:color-mix(in srgb,var(--p) 7%,var(--card))}
 .od-r i{font-style:normal;font-size:24px;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--p) 11%,var(--card))}
@@ -145,11 +147,12 @@ function ensure(){if($q('#ordModal'))return;
  document.body.insertAdjacentHTML('beforeend','<div class="modal" id="ordModal" hidden><div class="sheet st"><button type="button" class="x" data-close>×</button><div id="ordBody"></div></div></div>')}
 function draw(){const b=$q('#ordBody');if(!b)return;
  b.innerHTML=`<h3 class="od-h">📦 ${T('Orders','الطلبات')}</h3><p class="od-p">${T('Everything about your orders in one place.','كل حاجة تخص طلباتك في مكان واحد.')}</p>
+ <button type="button" class="od-r od-new" data-od="quote"><i>➕</i><span><b>${T('Request a quote','اطلب عرض سعر')}</b><small>${T('Describe what you need and compare supplier offers','قول محتاج إيه وقارن عروض الموردين في مكان واحد')}</small></span><em>${chev()}</em></button>
  <button type="button" class="od-r" data-od="mine"><i>🧾</i><span><b>${T('My requests','طلباتي')}</b><small>${T('Your requests, the offers you received and your deals','طلباتك والعروض اللي وصلتلك وصفقاتك وتقييم الموردين')}</small></span><em>${chev()}</em></button>
- <button type="button" class="od-r" data-od="prov"><i>📥</i><span><b>${T('Customer requests','طلبات العملاء')}</b><small>${T('For suppliers: requests sent to you, send your offer','للموردين: الطلبات اللي جاية ليك وقدّم عرضك')}</small></span><em>${chev()}</em></button>
  <div class="od-sec">${T('Track my order','تتبع طلبي')}</div>
  <label class="od-q"><svg class="hzi" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="odQ" type="search" inputmode="search" autocomplete="off" placeholder="${T('Type your request number or name','اكتب رقم طلبك أو اسم الطلب')}"></label>
- <div id="odTrack"><p class="od-e">…</p></div>`}
+ <div id="odTrack"><p class="od-e">…</p></div>
+ <button type="button" class="od-r" data-od="prov"><i>📥</i><span><b>${T('Customer requests','طلبات العملاء')}</b><small>${T('For suppliers: requests sent to you, send your offer','للموردين: الطلبات اللي جاية ليك وقدّم عرضك')}</small></span><em>${chev()}</em></button>`}
 let ORD=[],ORDX={deals:[],offs:[]};
 function ordCard(q){const dl=ORDX.deals.find(x=>x.request_id===q.id&&x.stage!=='cancelled'),no=ORDX.offs.filter(x=>x.request_id===q.id&&x.status==='sent').length;
  const i=dl?(DMAP[dl.stage]!=null?DMAP[dl.stage]:2):(q.status==='offered'||no>0?1:0);
@@ -176,6 +179,8 @@ async function track(){const box=$q('#odTrack');if(!box)return;const u=U(),s=SBC
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='odQ')ordShow()});
 window.hzOrders=function(){ensure();draw();showModal('#ordModal');track()};
 
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-od="quote"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ const m=$q('#ordModal');if(m)m.hidden=true;try{const c=(typeof cat!=='undefined'&&cat&&cat!=='all')?cat:'upvc';if(window.hzQuote)window.hzQuote(c);else say(T('Quote is not available right now. Refresh and try again.','طلب السعر مش متاح دلوقتي. حدّث الصفحة وجرّب تاني.'))}catch(_){}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-od]');if(!b)return;
  const k=b.dataset.od;
  if(k==='login'){if(typeof needLogin==='function')needLogin();return}
@@ -386,4 +391,34 @@ if(window.visualViewport){const R=document.documentElement,f=()=>{const ch=$q('#
   const v=visualViewport;R.style.setProperty('--vh',v.height+'px');R.style.setProperty('--vt',v.offsetTop+'px')};
  visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f);
  if(chat)new MutationObserver(f).observe(chat,{attributes:true,attributeFilter:['hidden','class']})}
+
+/* ---------- إشعارات الجهاز (Web Push) ---------- */
+const VAPID='BOeSuEsIPQk6g-B6eAXNX72NAROWnKRvl8t8G_6YJe3qTQhsBdwBDE7UZiZ3rmbFjfOQ0o0O_bcq0hpVUVAA1ig';
+const u8=b=>{const s=(b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'),r=atob(s),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o};
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream,isApp=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+async function pushSub(ask){
+ if(!pushOK())return 'unsupported';const sb=SBC(),usr=U();if(!sb||!usr)return 'login';
+ if(Notification.permission==='denied')return 'denied';
+ if(Notification.permission!=='granted'){if(!ask)return 'off';const p=await Notification.requestPermission();if(p!=='granted')return p==='denied'?'denied':'off'}
+ try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+  const j=sub.toJSON();if(!j.endpoint||!j.keys)return 'error';
+  const r=await sb.from('hz_push_subs').upsert({user_id:usr.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,ua:navigator.userAgent.slice(0,160)},{onConflict:'endpoint'});
+  return r.error?'error':'on'}catch(_){return 'error'}}
+window.hzPushEnable=()=>pushSub(true);
+/* لو الإذن متاح من قبل: اربط الجهاز بالحساب الحالي بهدوء */
+setTimeout(()=>{try{if(pushOK()&&Notification.permission==='granted')pushSub(false)}catch(_){}},6000);
+function pushBar(){
+ const b=$q('#ntBody');if(!b||b.querySelector('#hzPushBar')||!b.firstElementChild)return;
+ if(!pushOK()&&!(isIOS&&!isApp))return;
+ const set=(html)=>{let x=b.querySelector('#hzPushBar');if(!x){x=document.createElement('div');x.id='hzPushBar';x.className='pn-bar';const h=b.querySelector('h3');if(h&&h.nextSibling)b.insertBefore(x,h.nextSibling);else b.prepend(x)}x.innerHTML=html;return x};
+ if(isIOS&&!isApp){set(`<span>📲</span><div><b>${T('Get alerts on your iPhone','تصلك الإشعارات على الآيفون')}</b><small>${T('Add the app to your Home Screen first (Share ▸ Add to Home Screen), then open it from there and enable notifications.','ضيف التطبيق للشاشة الرئيسية الأول (مشاركة ▸ إضافة إلى الشاشة الرئيسية)، وافتحه من هناك وفعّل الإشعارات.')}</small></div>`);return}
+ if(Notification.permission==='granted'){pushSub(false).then(r=>{if(r==='on')set(`<span>🔔</span><div><b>${T('Device notifications are on','إشعارات الجهاز شغّالة')}</b><small>${T('You will get offers and replies even when the app is closed.','هتوصلك العروض والردود حتى والتطبيق مقفول.')}</small></div>`)});return}
+ if(Notification.permission==='denied'){set(`<span>🔕</span><div><b>${T('Notifications are blocked','الإشعارات متقفلة من المتصفح')}</b><small>${T('Allow notifications for this site from your browser settings.','فعّلها من إعدادات المتصفح للموقع ده.')}</small></div>`);return}
+ const x=set(`<span>🔔</span><div><b>${T('Get alerts on your device','فعّل إشعارات الجهاز')}</b><small>${T('Offers, replies and requests reach you even when the app is closed.','العروض والردود والطلبات توصلك حتى والتطبيق مقفول.')}</small></div><button type="button" id="hzPushGo">${T('Enable','تفعيل')}</button>`);
+ x.querySelector('#hzPushGo').onclick=async()=>{const r=await pushSub(true);if(r==='on'){say(T('Device notifications enabled','اتفعّلت إشعارات الجهاز'));x.remove();pushBar()}else if(r==='denied')pushBar();else if(r==='login')say(T('Sign in first.','سجّل دخول الأول.'));else say(T('Could not enable notifications.','معرفناش نفعّل الإشعارات.'))}}
+new MutationObserver(()=>{try{pushBar()}catch(_){}}).observe(document.body,{childList:true,subtree:true});
+navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.hzNotif){try{if(typeof openNotifs==='function')openNotifs()}catch(_){}}});
+try{if(/[?&]notif=1/.test(location.search))setTimeout(()=>{try{if(typeof openNotifs==='function')openNotifs()}catch(_){}} ,1800)}catch(_){}
 })();

@@ -81,7 +81,7 @@ function dispHTML(d){const x=X.disp[d.id];
 /* ---------------- العميل: طلباتي ---------------- */
 async function loadMine(){X.loading=1;X.err='';draw();
  try{
-  const r=await sb.from('hz_quote_requests').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(40);if(r.error)throw r.error;
+  const r=await sb.from('hz_quote_requests').select('id,req_no,user_id,section,lines,custom,budget,city,chosen_provider,quote,status,created_at,request_source').eq('user_id',user.id).order('created_at',{ascending:false}).limit(40);if(r.error)throw r.error;
   const reqs=r.data||[],ids=reqs.map(x=>x.id);let offers=[],deals=[];
   if(ids.length){const o=await sb.from('hzq_offers').select('*').in('request_id',ids);if(o.error)throw o.error;offers=o.data||[];
    const d=await sb.from('hzq_deals').select('*').in('request_id',ids);if(d.error)throw d.error;deals=d.data||[]}
@@ -122,11 +122,11 @@ async function loadProv(){X.loading=1;X.err='';draw();
  try{
   const p=await sb.from('hz_providers').select('*').eq('user_id',user.id).maybeSingle();X.prov=p.data||null;
   if(!X.prov||!X.prov.verified){X.pdata={reqs:[],offers:[],deals:[],dreqs:[]};X.loading=0;draw();return}
-  const rq=await sb.from('hz_quote_requests').select('*').neq('user_id',user.id).in('status',['new','offered']).order('created_at',{ascending:false}).limit(40);if(rq.error)throw rq.error;
+  const rq=await sb.from('hz_quote_requests').select('id,req_no,user_id,section,lines,custom,budget,city,chosen_provider,quote,status,created_at,request_source').neq('user_id',user.id).in('status',['new','offered']).order('created_at',{ascending:false}).limit(40);if(rq.error)throw rq.error;
   const of=await sb.from('hzq_offers').select('*').eq('provider_id',user.id).order('created_at',{ascending:false});if(of.error)throw of.error;
   const dl=await sb.from('hzq_deals').select('*').eq('provider_id',user.id).order('created_at',{ascending:false});if(dl.error)throw dl.error;
   const dids=(dl.data||[]).map(d=>d.request_id);let dreqs=[];
-  if(dids.length){const x=await sb.from('hz_quote_requests').select('*').in('id',dids);dreqs=x.data||[]}
+  if(dids.length){const x=await sb.from('hz_quote_requests').select('id,req_no,user_id,section,lines,custom,budget,city,chosen_provider,quote,status,created_at,request_source').in('id',dids);dreqs=x.data||[]}
   const allr=(rq.data||[]).concat(dreqs);
   await loadNames([...new Set(allr.map(r=>r.user_id))]);
   await loadDisp((dl.data||[]).map(d=>d.id));await loadRate();X.pdata={reqs:rq.data||[],offers:of.data||[],deals:dl.data||[],dreqs};

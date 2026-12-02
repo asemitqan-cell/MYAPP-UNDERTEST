@@ -1,0 +1,13 @@
+{
+  "name": "horizon-fenvar",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "stamp": "node scripts/build.mjs --stamp-only"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}

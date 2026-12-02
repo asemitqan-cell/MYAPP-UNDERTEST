@@ -80,7 +80,7 @@ function editImg(el,orig,isBg){const changed=IMG.has(orig),cur=IMG.get(orig)||or
  d.querySelector('#hzEdS').onclick=async()=>{const f=d.querySelector('#hzEdF').files[0];if(!f){m.textContent=Tt('Choose an image first.','اختار صورة الأول.');return}
   const s=SB(),u=USER();if(!s||!u){m.textContent=Tt('Sign in first.','سجّل دخول الأول.');return}
   m.className='em';m.textContent='…';
-  try{const b=await shrink(f),p=`${u.id}/site_${Date.now()}.jpg`,up=await s.storage.from('listings').upload(p,b,{contentType:'image/jpeg'});if(up.error)throw up.error;
+  try{const b=await shrink(f),p=`${u.id}/site_${hzRnd()}.jpg`,up=await s.storage.from('listings').upload(p,b,{contentType:'image/jpeg'});if(up.error)throw up.error;
    const url=s.storage.from('listings').getPublicUrl(p).data.publicUrl;await save('img',orig,url);closeDlg()}
   catch(e){m.className='em';m.textContent=Tt('Could not upload: ','مقدرتش أرفع: ')+((e&&e.message)||'')}};
  const rb=d.querySelector('#hzEdR');if(rb)rb.onclick=async()=>{try{await reset('img',orig);closeDlg();location.reload()}catch(e){m.textContent=(e&&e.message)||''}}}

@@ -272,7 +272,7 @@ async function save(chosen){
       const blob=await fetch(item.data).then(r=>r.blob());
       if(blob.size>20*1024*1024)throw new Error('attachment_too_large');
       const clean=String(item.name||('attachment-'+(i+1))).replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,90)||('attachment-'+(i+1));
-      const path=user.id+'/'+x.data.id+'/'+Date.now()+'-'+i+'-'+clean;
+      const path=user.id+'/'+x.data.id+'/'+hzRnd()+'.'+hzExt(blob);
       const up=await sb.storage.from('hz-quote-attachments').upload(path,blob,{contentType:item.mime||blob.type||'application/octet-stream',upsert:false});
       if(up.error)throw up.error;
       const meta=await sb.from('hz_quote_attachments').insert({request_id:x.data.id,user_id:user.id,object_path:path,file_name:clean,mime_type:item.mime||blob.type||'application/octet-stream',file_size:blob.size,transcript:item.transcript||null});

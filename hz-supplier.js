@@ -6,7 +6,7 @@ const CFG={
  TG_BOT:'',                 /* اسم البوت من BotFather بدون @ ، مثال: HorizonAfqBot . فاضي = كارت تليجرام مخفي */
  OWNER_WA:'201040930136',   /* واتساب صاحب المنصة (نفس الرقم الموجود في التطبيق) */
  REVIEW_TIME:'خلال ٢٤ إلى ٤٨ ساعة', /* عدّلها لو مدة مراجعتك مختلفة، لأنها وعد للمورد */
- TICKER:'قريبًا: تشطيبات كاملة · دهانات · أرضيات · إضاءة وأكثر…',
+ TICKER:'قريبًا: تشطيبات كاملة · دهانات · أرضيات · إضاءة وأكثر… 🔥',
  /* أقسام «قريبًا» اللي تفضل ظاهرة (٣-٥ بس). أي قسم مقفول تاني بيتخفّى. لإظهار قسم ضيف الـid بتاعه هنا */
  SOON_SHOW:['wood','glass','services','offers','realestate'],
  SOON_ALL:['wood','glass','services','consulting','offers','realestate','cars','learning','events','perfumes','news','livestock','used','translation']

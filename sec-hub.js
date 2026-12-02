@@ -61,7 +61,7 @@ const sq=(k,ic,t,x)=>`<button type="button" class="hb-sq" data-hub="${k}"${x||''
   :sq('design2',HI.ward,T('Wardrobe','دولاب'),' data-k=\"wardrobe\"')+sq('design2',HI.bed,T('Bedroom','غرفة نوم'),' data-k=\"bedroom\"')+sq('design2',HI.sofa,T('Piece','قطعة'),' data-k=\"piece\"');
  const dz=`<button type=\"button\" class=\"hb-r\" data-hub=\"dz\" aria-expanded=\"${H.dz?'true':'false'}\" style=\"border:1px solid var(--line);border-radius:20px;background:var(--card)\"><i>🎨</i><span><b>${T('Design it your way & preview in 3D','صمّم على زوقك وشاهد عينتك 3D')}</b><small>${dzSub}</small></span><em id=\"hbDzE\">${H.dz?'⌃':'⌄'}</em></button><div class=\"hb-dz\" id=\"hbDz\"${H.dz?'':' hidden'}>${dzSq}</div>`;
  return `<div class="hb" id="hubBox">
- <button type="button" class="hb-go" data-hub="quote"><span><b>${HI.rec} ${T('Request a quote','اطلب عرض سعر')}</b><small>${u?T('Pick a system, list what you need, get supplier offers','اختار النظام والمنشأ، وحدد طلبك، وتوصلك عروض الموردين'):T('Pick a furniture type, list what you need, get offers','اختار نوع الموبيليا، وحدد طلبك، وتوصلك عروض الموردين')}</small></span><em>${chev()}</em></button>
+ <button type="button" class="hb-go" data-hub="quote"><span><b>${HI.rec} ${T('Request a quote','اطلب عرض سعر')}</b><small>${u?T('Pick the origin and sector, list what you need, get supplier offers','اختار المنشأ والقطاع، وحدد طلبك، وتوصلك عروض الموردين'):T('Pick a furniture type, list what you need, get offers','اختار نوع الموبيليا، وحدد طلبك، وتوصلك عروض الموردين')}</small></span><em>${chev()}</em></button>
  ${dz}<div class="hb-lst">${provRow}</div>
  <div class="hb-sep">${T('Designs gallery','معرض التصاميم')}</div></div>`}
 

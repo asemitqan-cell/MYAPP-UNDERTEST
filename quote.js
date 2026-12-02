@@ -43,7 +43,38 @@ function ensureModal(){if($q('#qtModal'))return;
 #qtModal .qt-gl{margin:14px 2px 6px;font-weight:700}
 #qtModal .qt-sec{margin:20px 0 4px;font-size:16px;font-weight:800}
 #qtModal .qt-own{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-#qtModal .qt-own .pill u{text-decoration:none;color:#DC2626;padding-inline-start:6px}`;document.head.appendChild(st);
+#qtModal .qt-own .pill u{text-decoration:none;color:#DC2626;padding-inline-start:6px}
+#qtModal .qd-ic{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 14px}
+#qtModal .qd-i{display:grid;justify-items:center;align-content:center;gap:5px;min-height:62px;padding:8px 2px 6px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;cursor:pointer;color:var(--mut);transition:border-color .15s,color .15s,background .15s}
+#qtModal .qd-i svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#qtModal .qd-i small{font-size:10.5px;line-height:1.2;text-align:center;font-weight:600}
+#qtModal .qd-i.on{border-color:var(--p);color:var(--p);background:color-mix(in srgb,var(--p) 12%,var(--card));box-shadow:0 0 0 1px var(--p) inset}
+#qtModal .qd-g{display:grid;gap:11px}
+#qtModal .qd-w select,#qtModal .qd-b,#qtModal .qd-f input,#qtModal .qd-fx input{box-sizing:border-box}
+#qtModal .qd-f{display:grid;gap:5px;margin:0;position:relative}
+#qtModal .qd-l{font-size:12px;color:var(--mut);font-weight:600}
+#qtModal .qd-w{position:relative;display:block}
+#qtModal .qd-w select,#qtModal .qd-b{appearance:none;-webkit-appearance:none;width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;padding-inline-end:38px;background:var(--bg);color:inherit;font:inherit;font-weight:600;text-align:start;cursor:pointer;min-height:46px}
+#qtModal .qd-w::after,#qtModal .qd-b::after{content:'';position:absolute;inset-inline-end:15px;top:50%;width:7px;height:7px;border:solid var(--mut);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none;transition:transform .15s}
+#qtModal .qd-b{position:relative;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#qtModal .qd-b.op::after{transform:translateY(-30%) rotate(-135deg)}
+#qtModal .qd-b.has,#qtModal .qd-w select.has{border-color:color-mix(in srgb,var(--p) 55%,var(--line))}
+#qtModal .qd-w select:focus,#qtModal .qd-b:focus,#qtModal .qd-f input:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 22%,transparent)}
+#qtModal .qd-w select option{background:var(--card);color:inherit}
+#qtModal .qd-p{display:grid;gap:2px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:6px;max-height:240px;overflow:auto}
+#qtModal .qd-c{display:flex;gap:10px;align-items:center;margin:0;padding:10px;border-radius:10px;cursor:pointer}
+#qtModal .qd-c:hover{background:color-mix(in srgb,var(--p) 8%,transparent)}
+#qtModal .qd-c input{width:18px;height:18px;margin:0;accent-color:var(--p)}
+#qtModal .qd-f input{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);width:100%;color:inherit;font:inherit;min-height:46px}
+#qtModal .qd-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#qtModal .qd-fx{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center;font-size:12px;color:var(--mut)}
+#qtModal .qd-fx input{padding:9px 10px;min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:inherit;width:100%}
+#qtModal .qd-add{margin-top:4px}
+#qtModal .qd-list{margin-top:14px;display:grid;gap:6px}
+#qtModal .qd-it{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px}
+#qtModal .qd-it span{flex:1;display:grid;gap:2px;min-width:0}#qtModal .qd-it small{color:var(--mut);font-size:11.5px;line-height:1.4}
+#qtModal .qd-it button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:2px 10px;cursor:pointer;color:inherit}
+#qtModal .qd-des{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}`;document.head.appendChild(st);
  document.body.insertAdjacentHTML('beforeend','<div class="modal" id="qtModal" hidden><div class="sheet st"><button type="button" class="x" data-qclose>×</button><div id="qtBody"></div></div></div>')}
 
 function show(){ensureModal();$q('#qtModal').hidden=false}
@@ -100,8 +131,9 @@ async function loadPrices(secId){
  return Q.prices}
 
 /* ---- أنظمة / قطاعات UPVC (المالك يقدر يضيف عليها) + أنواع الموبيليا ---- */
-const SYS0=[{n:'SETI 60',d:'نظام SETI',g:'الأنظمة'},{n:'SETI 90',d:'نظام SETI',g:'الأنظمة'},{n:'SETI 100',d:'نظام SETI',g:'الأنظمة'},{n:'FRANKFORT 70',d:'نظام FRANKFORT',g:'الأنظمة'},{n:'FRANKFORT 120',d:'نظام FRANKFORT',g:'الأنظمة'},{n:'FRANKFORT 140',d:'نظام FRANKFORT',g:'الأنظمة'},
- {n:'بلجيكي',d:'الخامات عالية الجودة',g:'حسب المنشأ'},{n:'تركي',d:'عالي - متوسط',g:'حسب المنشأ'},{n:'مصري',d:'متوسط - أقل',g:'حسب المنشأ'}];
+const HU=window.HZ_UPVC;
+/* القطاعات جاية من upvc-options.js (مصري / تركي / بلجيكي). المالك يقدر يضيف قطاعات تانية */
+const SYS0=HU?HU.origins.flatMap(o=>o.sectors.map(s=>({n:s[0],d:s[1],g:o.ar}))):[];
 const SYSX={extra:[],loaded:0};
 function lsGet(){try{return JSON.parse(localStorage.getItem('hz_sys_extra')||'[]')}catch(_){return[]}}
 function getSys(){const seen={},out=[];SYS0.concat(SYSX.extra||[]).forEach(x=>{if(x&&x.n&&!seen[x.n]){seen[x.n]=1;out.push(x)}});return out}
@@ -121,7 +153,7 @@ const FT={commission:{n:'عمولة',ico:'🔨',d:'بتفصّل الموبيلي
  finished:{n:'موبيليا متشطبة جاهزة',ico:'🛋️',d:'موبيليا جاهزة ومدهونة، بتتشاف في المعرض وتستلمها.',w:'الموردين: معارض الموبيليا (بعد الدهان)'},
  white:{n:'نجارة أبيض',ico:'🪚',d:'موبيليا خشب قبل الدهان، تدهنها بالشكل واللون اللي تحبه.',w:'الموردين: معارض النجارة الأبيض (قبل الدهان)'}};
 window.HZ_FTYPES=FT;
-const orgNote=()=>{if(Q.sec==='upvc'){const a=[];if(Q.system)a.push(T('Requested system / profile: ','النظام / القطاع المطلوب: ')+Q.system);if(Q.origin)a.push(T('Origin: ','المنشأ: ')+Q.origin);return a.join(' · ')}
+const orgNote=()=>{if(Q.sec==='upvc')return '';
  if(Q.sec==='furniture'&&FT[Q.ftype])return T('Furniture type: ','نوع الموبيليا: ')+FT[Q.ftype].n;return ''};
 function newLine(){const s=sec(Q.sec);let g=s.groups.find(g=>g.k!=='install')||s.groups[0];if(Q.sec==='furniture'&&FT[Q.ftype])g=s.groups.find(x=>x.k===Q.ftype)||g;return{g:g.k,name:'',qty:1,note:''}}
 /* المنشأ: لو العميل اختار منشأ، بنخفي بنود القطاعات اللي المورد حدد ليها منشأ تاني. البنود من غير منشأ بتفضل ظاهرة */
@@ -129,18 +161,123 @@ function okOrigin(x){return Q.sec!=='upvc'||!Q.origin||x.group_key!=='sector'||!
 function names(gk){const s=sec(Q.sec),g=s.groups.find(x=>x.k===gk);if(!g)return[];
   const av=[...new Set((Q.prices||[]).filter(x=>x.group_key===gk&&okOrigin(x)).map(x=>x.name))];return [...new Set(g.pre.filter(n=>av.includes(n)).concat(av))]}
 
+
+/* ---- فورم الـUPVC: كل الخانات قدامك وكلها قوايم منسدلة (البيانات من upvc-options.js) ---- */
+const isU=()=>Q.sec==='upvc'&&!!HU;
+const lg=()=>typeof lang!=='undefined'&&lang==='en';
+const lb=(ar,en)=>lg()&&en?en:ar;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fmN=n=>Math.round(n).toLocaleString();
+const ICO={win:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18M4 12h16"/></svg>',
+ door:'<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="1.5"/><path d="M6 9h12"/><circle cx="15" cy="14.5" r=".9" fill="currentColor"/></svg>',
+ shutter:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="4" rx="1"/><path d="M6 7v14M18 7v14M6 10.5h12M6 14h12M6 17.5h12"/></svg>',
+ handrail:'<svg viewBox="0 0 24 24"><path d="M3 6.5h18M3 9h18M6 9v12M12 9v12M18 9v12M3 21h18"/></svg>',
+ shower:'<svg viewBox="0 0 24 24"><path d="M5 21V8a4 4 0 0 1 4-4h6"/><path d="M15 4v3M12.5 11v.01M15.5 11v.01M18.5 11v.01M14 14.5v.01M17 14.5v.01M12.5 18v.01M15.5 18v.01"/></svg>',
+ curtain:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>'};
+const newDraft=(cat,keep)=>({cat:cat||'win',origin:keep?keep.origin||'':'',sys:keep?keep.sys||'':'',f:{},fxd:{},dims:{},qty:1,note:''});
+const oOpts=(a,v,ph)=>(ph!==undefined?`<option value="">${E(ph)}</option>`:'')+a.map(o=>`<option value="${E(o[0])}"${o[0]===v?' selected':''}>${E(lb(o[0],o[1]))}</option>`).join('');
+const dsel=(lbl,key,html,has)=>`<label class="qd-f"><span class="qd-l">${E(lbl)}</span><span class="qd-w"><select data-ud="${key}"${has?' class="has"':''}>${html}</select></span></label>`;
+function sectorOpts(d){const all=getSys().filter(x=>x.g!=='حسب المنشأ'),ph=`<option value="">${E(T('Any sector','أي قطاع'))}</option>`;
+ const o=x=>`<option value="${E(x.n)}"${d.sys===x.n?' selected':''}>${E(lg()&&x.d?x.d:x.n)}</option>`;
+ if(d.origin)return ph+all.filter(x=>x.g===d.origin).map(o).join('');
+ const gs=(HU?HU.origins.map(x=>x.ar):[]).concat([...new Set(all.map(x=>x.g))].filter(g=>!(HU&&HU.origins.some(z=>z.ar===g))));
+ return ph+gs.map(g=>{const l=all.filter(x=>x.g===g);if(!l.length)return '';const og=HU&&HU.origins.find(z=>z.ar===g);return `<optgroup label="${E(og?lb(og.ar,og.en):g)}">${l.map(o).join('')}</optgroup>`}).join('')}
+function dmulti(f,d){const k=f.k,vals=d.f[k]||[],op=Q.open===k;
+ let h=`<div class="qd-f"><span class="qd-l">${E(lb(f.ar,f.en))}</span><button type="button" class="qd-b${op?' op':''}${vals.length?' has':''}" data-q="ddt:${k}">${vals.length?E(vals.map(v=>{const o=f.opts.find(z=>z[0]===v);return o?lb(o[0],o[1]):v}).join('، ')):E(T('Choose (optional)','اختار (اختياري)'))}</button>`;
+ if(op)h+=`<div class="qd-p">${f.opts.map(o=>`<label class="qd-c"><input type="checkbox" data-ud="m:${k}" value="${E(o[0])}"${vals.includes(o[0])?' checked':''}><span>${E(lb(o[0],o[1]))}</span></label>`).join('')}</div>`;
+ h+='</div>';
+ if(f.fixedDims)vals.forEach(s=>{const v=d.fxd[s]||{};h+=`<div class="qd-fx"><span>${E(T('Fixed ','ثابت '))}${E(lb(s,(f.opts.find(z=>z[0]===s)||[])[1]))}</span><input type="number" inputmode="decimal" min="0" data-ud="fx:${E(s)}:w" placeholder="${E(T('Width cm','عرض سم'))}" value="${E(v.w==null?'':v.w)}"><input type="number" inputmode="decimal" min="0" data-ud="fx:${E(s)}:h" placeholder="${E(T('Height cm','ارتفاع سم'))}" value="${E(v.h==null?'':v.h)}"></div>`});
+ return h}
+function uHTML(){const d=Q.cur||(Q.cur=newDraft('win')),cat=HU.cat(d.cat);
+ let h=`<div class="qd-ic">${HU.cats.map(c=>`<button type="button" class="qd-i${c.k===d.cat?' on':''}" data-q="ucat:${c.k}" aria-label="${E(c.ar)}">${ICO[c.k]||''}<small>${E(lb(c.ar,c.en))}</small></button>`).join('')}</div><div class="qd-g">`;
+ if(cat.sector.kind==='origin'){
+  h+=dsel(T('Origin (material)','المنشأ (الخامة)'),'origin',oOpts(HU.origins.map(o=>[o.ar,o.en]),d.origin,T('Any origin','أي منشأ')),d.origin);
+  h+=dsel(T('Sector','القطاع'),'sys',sectorOpts(d),d.sys)}
+ else if(cat.sector.kind==='list')h+=dsel(lb(cat.sector.ar,cat.sector.en),'sys',oOpts(cat.sector.opts,d.sys,T('Any sector','أي قطاع')),d.sys);
+ cat.fields.forEach(f=>{if(!HU.shown(f,d.f))return;
+  if(f.multi){h+=dmulti(f,d);return}
+  let ops=f.opts.map(o=>[o[0],o[1]]);
+  if(f.k===cat.nameField){const kn=ops.map(o=>o[0]);(Q.prices||[]).filter(x=>x.group_key===d.cat).forEach(x=>{const b=baseN(x.name);if(b&&!kn.includes(b)){kn.push(b);ops.push([b,''])}})}
+  h+=dsel(lb(f.ar,f.en)+(f.req?' *':''),'f:'+f.k,oOpts(ops,d.f[f.k],T('Choose','اختار')+'…'),d.f[f.k])});
+ h+='<div class="qd-2">'+cat.dims.filter(x=>HU.shown(x,d.f)).map(x=>`<label class="qd-f"><span class="qd-l">${E(lb(x.ar,x.en))}${x.opt?'':' *'}</span><input type="number" inputmode="decimal" min="${x.min}" max="${x.max}" step="any" data-ud="d:${x.k}" value="${E(d.dims[x.k]==null?x.def:d.dims[x.k])}"></label>`).join('')
+  +`<label class="qd-f"><span class="qd-l">${E(T('Quantity','الكمية'))} *</span><input type="number" inputmode="numeric" min="1" step="1" data-ud="qty" value="${E(d.qty)}"></label></div>`;
+ h+=`<label class="qd-f"><span class="qd-l">${E(T('Notes (optional)','ملاحظات (اختياري)'))}</span><input data-ud="note" value="${E(d.note)}" placeholder="${E(T('Anything else about this item','أي حاجة تانية عن البند ده'))}"></label></div>`;
+ h+=`<button type="button" class="btn qd-add" data-q="uadd">+ ${T('Add to my request','أضف للطلب')}</button>`;
+ if(Q.lines.length)h+=`<div class="qd-list"><div class="qd-l">${T('Added to your request','اللي اتضاف لطلبك')} (${Q.lines.length})</div>${Q.lines.map((l,i)=>`<div class="qd-it"><span><b>${E(l.name)} × ${E(l.qty)}</b><small>${E(l.note)}</small></span><button type="button" data-q="uedit:${i}" title="${E(T('Edit','تعديل'))}">✎</button><button type="button" data-q="del:${i}" title="${E(T('Delete','حذف'))}">×</button></div>`).join('')}</div>`;
+ h+=`<div class="qd-des"><button type="button" class="pill" data-q="design">🪟 ${T('Design a window','صمّم الشباك بالرسم')}</button><button type="button" class="pill" data-q="design2:door">${T('Design a door','صمّم باب')}</button><button type="button" class="pill" data-q="design2:shutter">${T('Design a shutter','صمّم شتر')}</button></div>`;
+ if(isOwner()&&cat.sector.kind==='origin')h+=`<div class="qt-own"><button type="button" class="pill" data-q="sysadd">＋ ${T('Add a sector','إضافة قطاع')}</button>${getSys().filter(x=>window.hzSys&&hzSys.custom(x.n)).map(x=>`<span class="pill">${E(x.n)}<u data-q="sysrm:${E(x.n)}" title="حذف">×</u></span>`).join('')}</div>`;
+ return h}
+/* بنبني البند: الاسم للعرض + ملخص كل اختيارات العميل (عربي عشان المورد) + نسخة u للتسعير والتعديل */
+function mkLine(d){const cat=HU.cat(d.cat),nm=cat.fixedName||d.f[cat.nameField]||'',parts=[];
+ if(d.sys||d.origin)parts.push('القطاع: '+(d.sys||'أي قطاع')+(d.origin?' (المنشأ: '+d.origin+')':''));
+ cat.fields.forEach(f=>{if(f.k===cat.nameField||!HU.shown(f,d.f))return;const v=d.f[f.k];if(!v||(Array.isArray(v)&&!v.length))return;
+  let s;if(Array.isArray(v))s=v.map(x=>x+(f.fixedDims&&d.fxd[x]&&+d.fxd[x].w>0&&+d.fxd[x].h>0?' ('+d.fxd[x].w+'×'+d.fxd[x].h+')':'')).join('، ');else s=v+(f.unitSuffix||'');
+  parts.push(f.ar+': '+s)});
+ const dm=cat.dims.filter(x=>HU.shown(x,d.f)&&d.dims[x.k]!==''&&d.dims[x.k]!=null).map(x=>x.ar+': '+d.dims[x.k]);if(dm.length)parts.push(dm.join(' · '));
+ if(d.note)parts.push(d.note);
+ return{cat:d.cat,g:d.cat,name:cat.ar+(cat.fixedName?'':' · '+nm),qty:+d.qty>0?+d.qty:1,note:parts.join(' · '),u:clone(d)}}
+function uAdd(){const d=Q.cur,cat=HU.cat(d.cat);Q.msg='';
+ const nm=cat.fixedName||d.f[cat.nameField];
+ if(!nm){Q.msg=T('Choose ','اختار ')+(cat.fixedName?'':lb((cat.fields.find(f=>f.k===cat.nameField)||{}).ar,(cat.fields.find(f=>f.k===cat.nameField)||{}).en))+(lg()?' first.':' الأول.');return false}
+ for(const x of cat.dims.filter(z=>HU.shown(z,d.f)&&!z.opt)){const v=+d.dims[x.k];
+  if(!(v>0)){Q.msg=T('Enter ','اكتب ')+lb(x.ar,x.en)+'.';return false}
+  if(v<x.min||v>x.max){Q.msg=lb(x.ar,x.en)+': '+T('from ','من ')+x.min+T(' to ',' إلى ')+x.max+'.';return false}}
+ if(!(+d.qty>0)){Q.msg=T('Enter the quantity.','اكتب الكمية.');return false}
+ Q.lines.push(mkLine(d));
+ const keep=HU.cat(d.cat).sector.kind==='origin'?d:null;Q.cur=newDraft(d.cat,keep);Q.open='';return true}
+function uChange(t,type){const d=Q.cur;if(!d||!t.dataset.ud)return;const k=t.dataset.ud,cat=HU.cat(d.cat);
+ const txt=t.tagName==='INPUT'&&t.type!=='checkbox';
+ if(type==='input'&&!txt)return;
+ if(k==='qty'){d.qty=t.value;return}
+ if(k==='note'){d.note=t.value;return}
+ if(k.startsWith('d:')){d.dims[k.slice(2)]=t.value;return}
+ if(k.startsWith('fx:')){const [,s,w]=k.split(':');(d.fxd[s]=d.fxd[s]||{})[w]=t.value;return}
+ if(type!=='change')return;
+ if(k==='origin'){d.origin=t.value;if(d.sys&&d.origin&&HU.originOf(d.sys)!==d.origin&&!(getSys().find(x=>x.n===d.sys&&x.g===d.origin)))d.sys=''}
+ else if(k==='sys'){d.sys=t.value;if(t.value&&cat.sector.kind==='origin'){const o=(getSys().find(x=>x.n===t.value)||{}).g;if(HU.origins.some(z=>z.ar===o))d.origin=o}}
+ else if(k.startsWith('f:')){const f=k.slice(2);if(t.value)d.f[f]=t.value;else delete d.f[f]}
+ else if(k.startsWith('m:')){const f=k.slice(2),a=d.f[f]||[],v=t.value;d.f[f]=t.checked?a.concat(a.includes(v)?[]:[v]):a.filter(x=>x!==v);if(!d.f[f].length){delete d.f[f]}if(!t.checked&&d.fxd[v])delete d.fxd[v]}
+ draw()}
+/* بنود قديمة جاية من المصمم (شباك/باب/شتر): بنحوّلها للشكل الجديد */
+function legacyU(l){const t=String(l.name||'')+' '+String(l.note||''),cat=/شتر/.test(t)?'shutter':/باب/.test(t)?'door':'win';
+ const d=newDraft(cat,cat==='shutter'?null:{origin:Q.system?HU.originOf(Q.system):'',sys:Q.system||''});
+ if(cat!=='shutter'){let ty='مفصلي ١ ضلفة';
+  if(/سحاب|جرار/.test(t))ty='جرار';else if(/ضلفتين|ضلفتان/.test(t))ty=/قلاب/.test(t)?'مفصلي ٢ ضلفة قلاب':'مفصلي ٢ ضلفة';else if(/قلاب/.test(t))ty=/مفصلي/.test(t)?'مفصلي ١ ضلفة قلاب':'قلاب ١ ضلفة';
+  d.f.type=ty}
+ const cf=HU.cat('win').fields.find(f=>f.k==='color');if(cf&&cat!=='shutter')cf.opts.forEach(o=>{if(t.includes(o[0]))d.f.color=o[0]});
+ const sz=simSize(l.note);if(sz){d.dims.w=sz[0];d.dims.h=sz[1]}
+ d.qty=+l.qty>0?+l.qty:1;d.note=l.note||'';return mkLine(d)}
+const areaOf=u=>{const w=+u.dims.w,h=+u.dims.h;return w>0&&h>0?w*h/10000:0};
+const lenOf=u=>+u.dims.len>0?+u.dims.len:(+u.dims.w>0?+u.dims.w/100:0);
+const mult=(unit,u,q)=>unit==='m2'?areaOf(u)*q:unit==='m'?lenOf(u)*q:q;
+const baseN=n=>String(n||'').split(' | ')[0];
+/* بنسعّر بند UPVC عند مورد: السعر الأساسي (النوع + القطاع) + الخيارات الإضافية (زجاج/سلك/ثوابت...) اللي المورد سعّرها */
+function priceU(sp,l){const u=l.u,cat=HU.cat(u.cat),typ=cat.fixedName||u.f[cat.nameField];
+ const cand=sp.items.filter(x=>{const s=x.specs||{};return x.group_key===u.cat&&baseN(x.name)===typ&&(!s.system||!u.sys||s.system===u.sys)&&(!s.origin||!u.origin||s.origin===u.origin)});
+ if(!cand.length)return null;
+ const ex1=x=>(u.sys&&x.specs&&x.specs.system===u.sys)?0:1;
+ cand.sort((a,b)=>ex1(a)-ex1(b)||Number(a.price)-Number(b.price));
+ const it=cand[0],m=mult(it.unit,u,l.qty);if(!(m>0))return null;
+ const ex=[],miss=[];
+ cat.fields.forEach(f=>{if(!f.priced||!HU.shown(f,u.f))return;const v=u.f[f.k];if(!v||!v.length)return;
+  (Array.isArray(v)?v:[v]).forEach(o=>{const nm=HU.extraName(u.cat,f.k,o),x=sp.items.find(z=>z.group_key==='extras'&&z.name===nm);
+   if(!x){miss.push(f.ar+': '+o);return}
+   let mm;if(f.fixedDims&&x.unit==='m2'){const s=u.fxd[o]||{};mm=(+s.w>0&&+s.h>0?s.w*s.h/10000:0)*l.qty}else mm=mult(x.unit,u,l.qty);
+   if(!(mm>0)){miss.push(f.ar+': '+o);return}
+   ex.push({label:f.ar+': '+o,sub:Number(x.price)*mm})})});
+ return{it,main:Number(it.price)*m,mq:m,ex,miss}}
+const qTxt=x=>{const un=x.it.unit;return un==='m2'?x.mq.toFixed(2)+' '+unit('m2'):un==='m'?x.mq.toFixed(2)+' '+unit('m'):x.l.qty+' '+unit(un)};
+const rowH=x=>x.miss?`<tr><td>${E(x.l.name)}</td><td class="qt-s" style="text-align:end">${T('not offered','مش متوفر عنده')}</td></tr>`
+ :x.u?`<tr><td>${E(x.l.name)} × ${E(x.l.qty)} <span class="qt-s">(${E(qTxt(x))})</span></td><td style="text-align:end">${fmN(x.main)}</td></tr>`
+  +x.ex.map(e=>`<tr><td class="qt-s">+ ${E(e.label)}</td><td class="qt-s" style="text-align:end">${fmN(e.sub)}</td></tr>`).join('')
+  +(x.pmiss.length?`<tr><td class="qt-s" colspan="2">${T('Not priced by this supplier','مش مسعّر عند المورد')}: ${E(x.pmiss.join('، '))}</td></tr>`:'')
+ :`<tr><td>${E(x.l.name)} × ${E(x.l.qty)} ${unit(x.it.unit)}${sec(Q.sec).groups[0].inst?instM(x.it,x.sub):''}</td><td style="text-align:end">${fmN(x.sub)}</td></tr>`;
+
 /* ---- الخطوات: (1) النظام/النوع  (2) البنود  (3) التفاصيل  (4) العروض ---- */
-function stepsBar(){const n=Q.sec==='upvc'?['النظام والمنشأ','البنود','التفاصيل','العروض']:['النوع','البنود','التفاصيل','العروض'],cur=Q.res?4:Q.step;
+function stepsBar(){const U3=isU(),n=U3?['المواصفات','التفاصيل','العروض']:['النوع','البنود','التفاصيل','العروض'],cur=U3?(Q.res?3:Q.step===1?1:2):(Q.res?4:Q.step);
  return `<div class="qt-st">${n.map((x,i)=>`<span class="${i+1===cur?'on':i+1<cur?'ok':''}"><i>${i+1<cur?'✓':i+1}</i><b>${x}</b></span>`).join('')}</div>`}
 function step1HTML(){
  if(Q.sec==='furniture')return `<h4 class="qt-h">${T('What kind of furniture?','عايز موبيليا من أنهي نوع؟')}</h4><div class="qt-o">${Object.keys(FT).map(k=>`<label class="qt-tc"><input type="radio" name="qft" data-qf="ftype" value="${k}"${Q.ftype===k?' checked':''}><span><b>${FT[k].ico} ${FT[k].n}</b><small>${FT[k].d}</small><small class="qt-w">${FT[k].w}</small></span></label>`).join('')}</div>`;
- if(Q.sec==='upvc'){const all=getSys(),sy=all.filter(x=>x.g!==ORG_G),og=all.filter(x=>x.g===ORG_G),gs=[...new Set(sy.map(x=>x.g))],own=isOwner();
-  const ch=(f,val,label,sub)=>`<label class="qt-ch"><input type="radio" name="q_${f}" data-qf="${f}" value="${E(val)}"${Q[f]===val?' checked':''}><span><b>${E(label)}</b>${sub?`<small>${E(sub)}</small>`:''}</span></label>`;
-  const mine=all.filter(x=>window.hzSys&&hzSys.custom(x.n));
-  return `<h4 class="qt-h">${T('Profile system','نظام القطاعات')}</h4><div class="qt-chs">${ch('system','',T('Any system','أي نظام'),T('Show me all offers','كل العروض المتاحة'))}</div>`
-  +gs.map(g=>`<div class="qt-s qt-gl">${E(g)}</div><div class="qt-chs">${sy.filter(x=>x.g===g).map(x=>ch('system',x.n,x.n,x.d)).join('')}</div>`).join('')
-  +`<h4 class="qt-sec">${T('Origin','المنشأ')}</h4><div class="qt-chs">${ch('origin','',T('Any origin','أي منشأ'),T('No preference','من غير تفضيل'))}${og.map(x=>ch('origin',x.n,x.n,x.d)).join('')}</div>`
-  +(own?`<div class="qt-own"><button type="button" class="pill" data-q="sysadd">＋ ${T('Add a profile / system','إضافة قطاع أو نظام')}</button>${mine.map(x=>`<span class="pill">${E(x.n)}<u data-q="sysrm:${E(x.n)}" title="حذف">×</u></span>`).join('')}</div>`:'')}
   return ''}
 function step2HTML(){const s=sec(Q.sec),fur=Q.sec==='furniture';
  const lines=Q.lines.map((l,i)=>{const g=s.groups.find(x=>x.k===l.g)||s.groups[0],nn=names(g.k);
@@ -158,15 +295,19 @@ function step3HTML(){return `<h4 class="qt-h">${T('Details','تفاصيل الط
  <div class="qt-2" style="margin-top:10px"><label><span>${T('Budget (optional)','ميزانيتك كام (اختياري)')}</span><input type="number" min="0" inputmode="decimal" data-qf="budget" value="${E(Q.budget)}"></label><label><span>${T('City','المدينة')}</span><input data-qf="city" value="${E(Q.city)}"></label></div>
  ${simBtns(1)}`}
 function formHTML(){const s=sec(Q.sec),st=Q.step,last=st===3;
- const body=st===1?step1HTML():st===2?step2HTML():step3HTML();
+ const body=st===1?(isU()?uHTML():step1HTML()):st===2?step2HTML():step3HTML();
  return `<div class="qt-b"><h3 style="margin:0 0 4px">${s.ico} ${T('Request a quote','طلب عرض سعر')} · ${s.ar}</h3>${stepsBar()}${body}<p class="msg">${E(Q.msg)}</p>
  <div class="qt-nav">${st>1?`<button type="button" class="pill" data-q="prev">${lang==='ar'?'›':'‹'} ${T('Back','السابق')}</button>`:'<span></span>'}${last?`<button type="button" class="btn" data-q="calc"${Q.busy?' disabled':''}>${T('Show my quotes','اعرض عروض الأسعار')}</button>`:`<button type="button" class="btn" data-q="next">${T('Next','التالي')} ${lang==='ar'?'‹':'›'}</button>`}</div></div>`}
 function nextStep(){Q.msg='';
+ if(isU()&&Q.step===1){const d=Q.cur,c=d&&HU.cat(d.cat),has=d&&(c.fixedName||d.f[c.nameField]);
+  if(has&&!uAdd()){draw();return}
+  if(!Q.lines.length){Q.msg=T('Add at least one item.','ضيف بند واحد على الأقل.');draw();return}
+  Q.step=3;draw();const m0=$q('#qtModal .sheet');if(m0)m0.scrollTop=0;return}
  if(Q.step===1){if(Q.sec==='furniture'){if(!FT[Q.ftype]){Q.msg=T('Pick a furniture type first.','اختار نوع الموبيليا الأول.');draw();return}
    Q.lines.forEach(l=>{if(l.g!==Q.ftype){l.g=Q.ftype;l.name=''}})}Q.step=2}
  else if(Q.step===2){if(!Q.lines.some(l=>String(l.name).trim()&&+l.qty>0)){Q.msg=T('Add at least one item.','ضيف بند واحد على الأقل.');draw();return}Q.step=3}
  draw();const m=$q('#qtModal .sheet');if(m)m.scrollTop=0}
-function prevStep(){Q.msg='';if(Q.step>1)Q.step--;draw()}
+function prevStep(){Q.msg='';if(isU()&&Q.step===3)Q.step=1;else if(Q.step>1)Q.step--;draw()}
 
 async function qStats(){try{const ids=(Q.res?Q.res.res:[]).map(x=>x.id);if(!ids.length)return;const r=await sb.rpc('hzq_provider_stats',{p_ids:ids});if(!r.error&&r.data){Q.stats=r.data;if(Q.res)draw()}}catch(_){}}
 const ageTag=u=>{if(!u)return '';const d=Math.floor((Date.now()-new Date(u))/864e5);return `<span class="qt-s"> · ${d<1?T('prices updated today','أسعاره محدّثة النهاردة'):T('prices updated '+d+'d ago','أسعاره محدّثة من '+d+' يوم')}</span>`};
@@ -175,7 +316,8 @@ function calc(){
  const lines=Q.lines.filter(l=>l.name.trim()&&+l.qty>0);
  const by={};(Q.prices||[]).filter(okOrigin).forEach(x=>{(by[x.provider_id]=by[x.provider_id]||{name:x.pname,items:[]}).items.push(x)});
  const res=Object.keys(by).map(id=>{const sp=by[id];let total=0,hit=0;
-  const rows=lines.map(l=>{const it=sp.items.find(x=>x.group_key===l.g&&x.name===l.name.trim());
+  const rows=lines.map(l=>{if(l.u){const pr=priceU(sp,l);if(!pr)return{l,miss:1};const sub=pr.main+pr.ex.reduce((a,e)=>a+e.sub,0);total+=sub;hit++;return{l,it:pr.it,sub,main:pr.main,mq:pr.mq,ex:pr.ex,pmiss:pr.miss,u:1}}
+   const it=sp.items.find(x=>x.group_key===l.g&&x.name===l.name.trim());
    if(!it)return{l,miss:1};const sub=Number(it.price)*Number(l.qty);total+=sub;hit++;return{l,it,sub}});
   const ds=rows.filter(r=>r.it&&r.it.updated_at).map(r=>+new Date(r.it.updated_at));
   return{id,name:sp.name,rows,total,hit,full:hit===lines.length&&lines.length>0,upd:ds.length?new Date(Math.min.apply(null,ds)).toISOString():null}}).filter(r=>r.hit>0);
@@ -191,8 +333,7 @@ function resultHTML(){const {res,lines}=Q.res,bud=+Q.budget||0,s=sec(Q.sec);
   :`<p class="hs-box">${T('No single supplier covers everything. Closest options are below.','مفيش مورد واحد بيغطي كل حاجة. دي أقرب العروض.')}</p>`;
  const cards=res.map(r=>`<div class="qt-r${best&&r.id===best.id?' best':''}"><b>${E(r.name)}</b>${best&&r.id===best.id?`<span class="qt-tag">${T('Best','الأنسب')}</span>`:''}${r.full?'':`<span class="qt-s"> · ${r.hit}/${lines.length}</span>`}${statLine(r.id)}${ageTag(r.upd)}
   <div class="qt-t">${fm(r.total)}</div>
-  <table>${r.rows.map(x=>x.miss?`<tr><td>${E(x.l.name)}</td><td class="qt-s" style="text-align:end">${T('not offered','مش متوفر عنده')}</td></tr>`
-   :`<tr><td>${E(x.l.name)} × ${E(x.l.qty)} ${unit(x.it.unit)}${sec(Q.sec).groups[0].inst?instM(x.it,x.sub):''}</td><td style="text-align:end">${fm(x.sub)}</td></tr>`).join('')}</table>
+  <table>${r.rows.map(rowH).join('')}</table>
   <button type="button" class="btn" style="margin-top:8px" data-q="send:${r.id}">${T('Send my request to this supplier','ابعت طلبي للمورد ده')}</button></div>`).join('');
  return `<div class="qt-b"><button type="button" class="pill" data-q="edit">${lang==='ar'?'› ':'‹ '}${T('Edit','تعديل')}</button><h3 style="margin:10px 0">${s.ico} ${T('Your quotes','عروض الأسعار')}</h3>${orgNote()?`<p class="qt-s">${E(orgNote())}</p>`:''}${head}${simBtns(1)}<p class="qt-s">🔒 بيانات تواصلك بتفضل مخفية عن المورد لحد ما تقبل عرضه. بعدها بتتابعوا التنفيذ والتقييم من أفق.</p><button type="button" class="btn" data-q="sendall" style="margin:8px 0">📢 ابعت طلب عرض السعر لفريق Horizon والموردين المناسبين</button>${cards}<p class="msg${Q.ok?' ok':''}">${E(Q.msg)}</p>${Q.ok&&Q.sent?'<button type="button" class="btn" data-q="mine">🧾 تابع طلباتي وعروضك</button>':''}
   <p class="qt-s">${T('Prices come from suppliers and may change at confirmation.','الأسعار من الموردين وممكن تتغير وقت التأكيد.')}</p></div>`}
@@ -205,7 +346,8 @@ function pickC(list,t,d){for(const [re,c] of list)if(re.test(t))return c;return 
 function simSpecs(){const id=Q.sec,lines=(Q.res?Q.res.lines:Q.lines).filter(l=>l.name&&String(l.name).trim());
  const all=lines.map(l=>l.name+' '+(l.note||'')).join(' '),tint=/عاكس/.test(all)?'mirror':/ملون|برونز/.test(all)?'bronze':/أخضر|اخضر/.test(all)?'green':/رمادي.*زجاج|زجاج.*رمادي/.test(all)?'gray':'clear',mesh=/سلك/.test(all)?1:0;
  const out=[],seen={};
- lines.forEach(l=>{const n=String(l.name).trim(),nt=String(l.note||''),t=n+' '+nt,sz=simSize(nt);let sp=null;
+ lines.forEach(l=>{if(l.u){const s=simU(l);if(s)out.push(s);return}
+  const n=String(l.name).trim(),nt=String(l.note||''),t=n+' '+nt,sz=simSize(nt);let sp=null;
   const ss=Q.sim?Q.sim[n+'|'+nt]:undefined;if(ss===null)return;
   if(ss){sp=Object.assign({},ss);sp.tint=sp.tint||tint}
   else if(id==='upvc'){
@@ -231,25 +373,30 @@ function simSpecs(){const id=Q.sec,lines=(Q.res?Q.res.lines:Q.lines).filter(l=>l
    if(sp)sp.color=pickC(SC,t,'black')}
   if(sp&&!seen[n+'|'+nt]){seen[n+'|'+nt]=1;if(sz&&sp.kind!=='kitchen'){sp.w=sz[0];sp.h=sz[1]}else if(sz&&sp.kind==='kitchen')sp.w=sz[0];out.push({label:n+(sz&&sp.kind!=='kitchen'?' '+sz[0]+'×'+sz[1]:''),spec:sp})}});
  return out}
+function simU(l){const u=l.u;if(u.cat!=='win'&&u.cat!=='door')return null;const t=u.f.type||'';
+ let ty;if(/جرار/.test(t))ty='sliding';else if(/قلاب/.test(t)&&!/مفصلي/.test(t))ty='tilt';else if(/٢/.test(t))ty='casement2';else ty='casement1';
+ const g=u.f.glass||'',sp={kind:u.cat==='win'?'window':'door',type:u.cat==='win'?ty:(ty==='sliding'?'sliding':'hinged'),color:pickC(SC,u.f.color||'','white'),tint:/عاكس/.test(g)?'mirror':/ملون/.test(g)?'bronze':'clear',mesh:u.f.screen?1:0};
+ if(+u.dims.w>=30&&+u.dims.h>=30){sp.w=+u.dims.w;sp.h=+u.dims.h}return{label:l.name,spec:sp}}
 function simBtns(multi){const a=simSpecs();if(!a.length)return '';if(!multi)return `<button type="button" class="pill" style="width:100%;margin:8px 0" data-q="sim:0">🧊 ${T('Preview your order in 3D','شوف شكل طلبك 3D')}</button>`;
  if(!a.length)return '';return `<div style="display:grid;gap:6px;margin:10px 0">${a.map((x,i)=>`<button type="button" class="btn" data-q="sim:${i}">🧊 ${T('Preview in 3D','شوف شكله 3D')}: ${E(x.label)}</button>`).join('')}</div>`}
 const WH={walnut:'#6B4423',oak:'#B58B52',white:'#EDEBE6',wenge:'#3A2A22',gray:'#8D9196'};
 function openSim(i){const a=simSpecs(),x=a[+i||0];if(x&&x.spec.kind==='bed'&&typeof hzLoad==='function'){const sp=x.spec;hzLoad('sec-3d').then(()=>{if(window.hz3d)hz3d.open('bed',{title:x.label,color:WH[sp.color]||'#8B5A2B',w:sp.w,l:sp.h})}).catch(()=>{});return}
  if(!x){if(typeof toast==='function')toast(T('Pick an item like a window, door or wardrobe first.','اختار بند زي شباك أو باب أو دولاب الأول.'));return}if(window.hzSim)hzSim.open(x.spec);else if(typeof toast==='function')toast(T('3D preview is not loaded yet.','العينة 3D لسه ما اتحمّلتش.'))}
 
-function draw(){ensureModal();$q('#qtBody').innerHTML=Q.res?resultHTML():formHTML()}
+function draw(){ensureModal();const sh=$q('#qtModal .sheet'),st=sh?sh.scrollTop:0;$q('#qtBody').innerHTML=Q.res?resultHTML():formHTML();if(sh)sh.scrollTop=st}
 
-const fixL=l=>{if(l&&l.sim!==undefined){(Q.sim=Q.sim||{})[String(l.name).trim()+'|'+(l.note||'')]=l.sim}const it=(Q.prices||[]).find(x=>x.group_key===l.g&&x.name===l.name);return{g:l.g,name:l.name,qty:l.area&&it&&it.unit==='m2'?l.area:(+l.qty>0?+l.qty:1),note:l.note||''}};
+const fixL=l=>{if(l&&l.sim!==undefined){(Q.sim=Q.sim||{})[String(l.name).trim()+'|'+(l.note||'')]=l.sim}if(Q.sec==='upvc'&&HU&&!l.u)return legacyU(l);
+ const it=(Q.prices||[]).find(x=>x.group_key===l.g&&x.name===l.name);return{g:l.g,name:l.name,qty:l.area&&it&&it.unit==='m2'?l.area:(+l.qty>0?+l.qty:1),note:l.note||''}};
 async function openQuote(secId,seed,opt){
  const id=MAP[secId]||secId;if(!sec(id)){return false}
  if(!OPEN_SECS.includes(id)){if(window.HZ_AVAIL)HZ_AVAIL.say();else if(typeof toast==='function')toast(T('Coming soon. We are focusing on UPVC and furniture for now.','قريبًا. دلوقتي بنركّز على UPVC والموبيليا.'));return true}
  if(!user){try{const g=await sb.auth.signInAnonymously({options:{data:{horizon_guest_quote:true}}});if(g.error)throw g.error;user=g.data.user||g.data.session?.user||null;if(!user)throw new Error('anonymous_session_missing')}catch(e){if(typeof toast==='function')toast('طلب الضيف يحتاج تفعيل Anonymous Sign-Ins في Supabase Auth.');Q.msg='تعذر بدء طلب ضيف. يلزم تفعيل Anonymous Sign-Ins في إعدادات Supabase.';return true}}
- Q.sec=id;Q.res=null;Q.msg='';Q.ok=0;Q.lines=[];Q.sim={};Q.custom=typeof seed==='string'?seed:'';Q.budget='';Q.origin='';Q.sent=0;Q.stats={};
+ Q.sec=id;Q.res=null;Q.msg='';Q.ok=0;Q.lines=[];Q.sim={};Q.cur=null;Q.open='';Q.custom=typeof seed==='string'?seed:'';Q.budget='';Q.origin='';Q.sent=0;Q.stats={};
  opt=opt||{};Q.step=1;Q.system=opt.system||'';Q.ftype=opt.type&&FT[opt.type]?opt.type:'';
  show();$q('#qtBody').innerHTML='<p class="hs-box">…</p>';
- await Promise.all([loadPrices(id),id==='upvc'&&!SYSX.loaded?loadSys():0]);Q.lines=[newLine()];
- if(opt.skip&&(Q.system||Q.ftype))Q.step=2;
- if(opt.lines&&opt.lines.length){Q.lines=opt.lines.map(fixL);Q.step=2}
+ await Promise.all([loadPrices(id),id==='upvc'&&!SYSX.loaded?loadSys():0]);if(isU()){Q.lines=[];Q.cur=newDraft('win');if(Q.system){Q.cur.sys=Q.system;Q.cur.origin=HU.originOf(Q.system)}}else Q.lines=[newLine()];
+ if(opt.skip&&(Q.system||Q.ftype)&&!isU())Q.step=2;
+ if(opt.lines&&opt.lines.length){Q.lines=opt.lines.map(fixL);Q.step=isU()?1:2}
  draw();return true}
 
 async function save(chosen){
@@ -257,7 +404,7 @@ async function save(chosen){
  if(!Q.contactName.trim()||!Q.contactPhone.trim()){Q.msg='اكتب اسمك ورقم موبايلك عشان نقدر نتابع معاك.';Q.step=3;draw();return}
  if(!user||!user.id){Q.msg='تعذر تأمين جلسة الطلب. جرّب تاني.';draw();return}
  if(!OPEN_SECS.includes(Q.sec)){if(window.HZ_AVAIL)HZ_AVAIL.say();else if(typeof toast==='function')toast(T('Coming soon. We are focusing on UPVC and furniture for now.','قريبًا. دلوقتي بنركّز على UPVC والموبيليا.'));return}Q.msg='…';Q.ok=0;draw();
- const body={user_id:user.id,contact_name:Q.contactName.trim(),contact_phone:Q.contactPhone.trim(),request_source:user.is_anonymous?'guest':'account',section:Q.sec,lines:r.lines,custom:[Q.custom,orgNote()].filter(Boolean).join('\\n')||null,budget:Q.budget?+Q.budget:null,city:Q.city||null,
+ const body={user_id:user.id,contact_name:Q.contactName.trim(),contact_phone:Q.contactPhone.trim(),request_source:user.is_anonymous?'guest':'account',section:Q.sec,lines:r.lines.map(l=>({g:l.g,name:l.name,qty:l.qty,note:l.note,cat:l.cat})),custom:[Q.custom,orgNote()].filter(Boolean).join('\\n')||null,budget:Q.budget?+Q.budget:null,city:Q.city||null,
   chosen_provider:chosen||null,quote:r.res.map(x=>({provider_id:x.id,total:x.total,covered:x.hit,full:x.full,price_date:x.upd||null})),status:'new'};
  try{
   const x=await sb.from('hz_quote_requests').insert(body).select('id,req_no').single();
@@ -291,15 +438,19 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('[data-q]');if(!a||!$q('#qtModal')||!$q('#qtModal').contains(a))return;
  const [k,v]=a.dataset.q.split(':');
  if(k==='add'){Q.lines.push(newLine());draw()}
- else if(k==='design'){if(window.hzDesigner)hzDesigner.open({sys:Q.system})}
+ else if(k==='ucat'){const keep=HU.cat(v).sector.kind==='origin'&&Q.cur&&HU.cat(Q.cur.cat).sector.kind==='origin'?Q.cur:null;Q.cur=newDraft(v,keep);Q.open='';Q.msg='';draw()}
+ else if(k==='uadd'){uAdd();draw()}
+ else if(k==='uedit'){const l=Q.lines[+v];if(l&&l.u){Q.cur=clone(l.u);Q.lines.splice(+v,1);Q.open='';Q.msg='';draw()}}
+ else if(k==='ddt'){Q.open=Q.open===v?'':v;draw()}
+ else if(k==='design'){if(Q.cur&&Q.cur.sys)Q.system=Q.cur.sys;if(window.hzDesigner)hzDesigner.open({sys:Q.system})}
   else if(k==='design2'){if(window.hzDesign2){const sid=Q.sec;hzDesign2.open(v,{onDone:ls=>{window.hzQuoteAdd(ls,Q.system,sid,ls[0]&&ls[0].g)}})}}
- else if(k==='sysadd'){(async()=>{const n=prompt(T('Profile / system name','اسم القطاع أو النظام (مثلاً: REHAU 70)'));if(!n)return;const d=prompt(T('Short description (optional)','وصف قصير (اختياري)'))||'';
-  let g2=(prompt(T('Group (optional)','المجموعة (اختياري). اكتب: المنشأ لو ده منشأ، أو سيبها فاضية للأنظمة'))||'').trim();if(g2==='المنشأ'||g2.toLowerCase()==='origin')g2=ORG_G;if(!g2)g2='الأنظمة';
+ else if(k==='sysadd'){(async()=>{const n=prompt(T('Sector name','اسم القطاع (مثلاً: كاترا)'));if(!n)return;const d=prompt(T('English name (optional)','الاسم بالإنجليزي (اختياري)'))||'';
+  let g2=(prompt(T('Origin','المنشأ (الخامة): اكتب مصري أو تركي أو بلجيكي'))||'').trim();if(!(HU&&HU.origins.some(o=>o.ar===g2)))g2='قطاعات إضافية';
   const x=await addSys(n,d,g2);if(x===-2&&typeof toast==='function')toast(T('Already exists.','موجود بالفعل.'));else if(x===0&&typeof toast==='function')toast(T('Saved on this device only. Run hz-hub.sql to share it with everyone.','اتحفظ على جهازك بس. شغّل hz-hub.sql عشان يظهر للكل.'));draw()})()}
  else if(k==='sysrm'){if(confirm(T('Delete it?','تحذف '+v+'؟')))delSys(v).then(()=>{if(Q.system===v)Q.system='';if(Q.origin===v)Q.origin='';draw()})}
  else if(k==='next')nextStep()
  else if(k==='prev')prevStep()
- else if(k==='del'){Q.lines.splice(+v,1);if(!Q.lines.length)Q.lines.push(newLine());draw()}
+ else if(k==='del'){Q.lines.splice(+v,1);if(!Q.lines.length&&!isU())Q.lines.push(newLine());draw()}
  else if(k==='calc'){if(!Q.contactName.trim()||!Q.contactPhone.trim()){Q.msg='اكتب اسمك ورقم موبايلك الأول.';Q.step=3;draw();return}calc();draw();qStats()}
  else if(k==='edit'){Q.res=null;Q.msg='';Q.step=3;draw()}
  else if(k==='sim')openSim(v)
@@ -308,9 +459,11 @@ document.addEventListener('click',e=>{
  else if(k==='mine'){hide();if(window.hzQuotes)hzQuotes('mine')}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#qtModal'))return;
  if(t.dataset.qi!=null){const l=Q.lines[+t.dataset.qi];l[t.dataset.f]=t.value;if(t.dataset.f==='g'){l.name='';draw()}}
+ else if(t.dataset.ud!=null&&isU())uChange(t,'change');
  else if(t.dataset.qf)Q[t.dataset.qf]=t.value});
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#qtModal'))return;
- if(t.dataset.qi!=null&&t.tagName==='INPUT')Q.lines[+t.dataset.qi][t.dataset.f]=t.value;
+ if(t.dataset.ud!=null&&isU())uChange(t,'input');
+ else if(t.dataset.qi!=null&&t.tagName==='INPUT')Q.lines[+t.dataset.qi][t.dataset.f]=t.value;
  else if(t.dataset.qf)Q[t.dataset.qf]=t.value});
 
 /* تحويل طلبات عرض السعر من بحث الـAI (قبل ما توصل لدالة askAI) */
@@ -343,5 +496,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qpick]');i
 window.hzQuote=openQuote;
 window.hzQuoteAdd=async(lines,sys,secId,g)=>{secId=secId||'upvc';const m=$q('#qtModal');
  if(!m||m.hidden||Q.sec!==secId||Q.res){await openQuote(secId,'',{system:sys||'',skip:1,lines,type:secId==='furniture'&&FT[g]?g:undefined});return}
- Q.lines=Q.lines.filter(l=>String(l.name).trim()).concat(lines.map(fixL));if(sys)Q.system=sys;Q.step=2;Q.msg='';draw()};
+ if(sys)Q.system=sys;Q.lines=Q.lines.filter(l=>String(l.name).trim()).concat(lines.map(fixL));Q.step=secId==='upvc'?1:2;Q.msg='';draw()};
 })();

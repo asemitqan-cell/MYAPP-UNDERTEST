@@ -8,12 +8,15 @@ const U={m2:'متر مربع',m:'متر طولي',piece:'قطعة',set:'طقم',
 const COL=['color','اللون','t'],BR=['brand','الماركة','t'],SZ=['size','المقاسات','t'],TH=['thick','السُمك (مم)','n'],MT=['mat','الخامة','t'];
 const INST=[['m2','piece'],['تركيب','فك وتركيب','تركيب وتشطيب']];
 const RM=['غرفة نوم','غرفة أطفال','غرفة سفرة','ركنة / أنتريه','غرفة معيشة','دولاب','دريسنج','مطبخ','سرير','تسريحة','ترابيزة','مكتب'];
-const S=[
-{id:'upvc',ico:'🪟',ar:'UPVC',groups:[
+const HU=window.HZ_UPVC;
+/* UPVC: الأقسام (شباك/باب/شتر/هاندريل/شاور/كريت وول) جاية من upvc-options.js، والإدخال بقوايم منسدلة. لو الملف مش متحمّل بنرجع للقايمة القديمة */
+const UPG=HU?HU.cats.map(c=>({k:c.k,ar:c.ar,u:c.units,pre:[],f:[],dd:'main',cat:c})).concat([{k:'extras',ar:'الإضافات',u:['piece','m2','m','set'],pre:[],f:[],dd:'extra'}]):[
  {k:'sector',ar:'القطاعات',u:['m2','piece'],pre:['شباك مفصلي','شباك سحاب','باب بلكونة','باب مفصلي','فيكس','قلاب'],f:[['system','النظام (SETI / FRANKFORT / ...)','t'],['origin','المنشأ',['بلجيكي','تركي','مصري']],BR,COL,SZ]},
  {k:'glass',ar:'الزجاج',u:['m2'],pre:['زجاج مفرد','دبل جلاس','سيكوريت','عاكس','ملون'],f:[TH,COL]},
  {k:'acc',ar:'الإكسسوارات',u:['piece','set'],pre:['مقبض','قفل','سلك حشرات'],f:[BR,COL]},
- {k:'install',ar:'التركيب',u:['m2','piece'],pre:INST[1],f:[]}]},
+ {k:'install',ar:'التركيب',u:['m2','piece'],pre:INST[1],f:[]}];
+const S=[
+{id:'upvc',ico:'🪟',ar:'UPVC',groups:UPG},
 {id:'furniture',ico:'🛋️',ar:'موبيليا',groups:[
  {k:'commission',ar:'عمولة (نجارين)',u:['piece','set','m'],pre:RM,f:[MT,['finish','التشطيب',['دوكو','بويه','لاكيه','قشرة','طبيعي']],['days','مدة التنفيذ (يوم)','n']]},
  {k:'finished',ar:'متشطبة جاهزة (معارض)',u:['piece','set'],pre:RM,f:[MT,['finish','التشطيب',['دوكو','بويه','لاكيه','قشرة','طبيعي']],COL,SZ]},
@@ -41,7 +44,7 @@ const S=[
 ];
 window.HZ_SECTIONS=S;window.HZ_UNITS=U;
 const OPENS=(window.HZ_AVAIL?HZ_AVAIL.tradeList():['upvc','furniture']);
-const PR={sec:null,gi:0,rows:null,del:[],msg:'',err:0,busy:0};
+const PR={sec:null,gi:0,rows:null,del:[],msg:'',err:0,busy:0,f:{origin:'',sys:'',nm:'',cx:'',price:'',unit:'',xc:'win',xf:'',xo:''}};
 const g$=()=>PR.sec.groups[PR.gi];
 const mk=(g,n,it,pre)=>({id:it?it.id:null,g:g.k,name:n,pre,unit:it?it.unit:g.u[0],price:it&&it.price!=null?it.price:'',specs:(it&&it.specs)||{},note:(it&&it.note)||'',open:0,vd:(it&&it.validity_days)||7,vu:it?it.valid_until:null,ua:it?it.updated_at:null});
 
@@ -52,7 +55,58 @@ function css(){const s=document.createElement('style');s.textContent=`
 .pr-r input,.pr-r select{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);width:100%}
 .pr-d,.pr-x{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;cursor:pointer}
 .pr-s{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.pr-s[hidden]{display:none}.pr-s label{font-size:12px;color:var(--mut);display:block}
-.pr-m{font-size:12px;color:var(--p);margin-top:6px}.pr-v{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12px}.pr-v select{flex:none;width:auto;padding:6px 8px}.pr-a{color:var(--mut)}.pr-a.ex{color:#DC2626;font-weight:700}.pr-f{padding:6px 18px 18px;display:grid;gap:8px}`;document.head.appendChild(s)}
+.pr-m{font-size:12px;color:var(--p);margin-top:6px}.pr-v{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12px}.pr-v select{flex:none;width:auto;padding:6px 8px}.pr-a{color:var(--mut)}.pr-a.ex{color:#DC2626;font-weight:700}.pr-f{padding:6px 18px 18px;display:grid;gap:8px}
+.pr-dd{display:grid;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px;margin:8px 18px}.pr-df{display:grid;gap:5px;margin:0}.pr-df>span{font-size:12px;color:var(--mut);font-weight:600}.pr-2{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.pr-sw{position:relative;display:block}.pr-sw select{appearance:none;-webkit-appearance:none;width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;padding-inline-end:38px;background:var(--bg);color:inherit;font:inherit;font-weight:600;cursor:pointer}.pr-sw::after{content:'';position:absolute;inset-inline-end:15px;top:50%;width:7px;height:7px;border:solid var(--mut);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}.pr-sw select:focus,.pr-dd input:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 22%,transparent)}.pr-sw select option{background:var(--card);color:inherit}.pr-dd input{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);width:100%;color:inherit;font:inherit}.pr-sw select,.pr-dd input{box-sizing:border-box}.pr-h{font-size:12px;color:var(--mut);margin:2px 18px 0}`;document.head.appendChild(s)}
+
+/* ---- إدخال أسعار الـUPVC بقوايم منسدلة ---- */
+const en=()=>typeof lang!=='undefined'&&lang==='en';
+const base=n=>String(n||'').split(' | ')[0];
+const opts=(a,v,ph)=>(ph!==undefined?`<option value="">${esc(ph)}</option>`:'')+a.map(o=>`<option value="${esc(o[0])}"${o[0]===v?' selected':''}>${esc(en()&&o[1]?o[1]:o[0])}</option>`).join('');
+const sel=(lbl,key,html)=>`<label class="pr-df"><span>${esc(lbl)}</span><span class="pr-sw"><select data-pf="${key}">${html}</select></span></label>`;
+function sectorsOf(origin){const out=[];if(!HU)return out;HU.origins.forEach(o=>{if(!origin||o.ar===origin)o.sectors.forEach(s=>out.push([s[0],s[1],o.ar]))});
+ const ex=window.hzSys?hzSys.get().filter(x=>!HU.origins.some(o=>o.sectors.some(s=>s[0]===x.n))):[];ex.forEach(x=>{if(!origin||x.g===origin)out.push([x.n,x.d||'',x.g])});return out}
+function ddMain(g){const c=g.cat,F=PR.f;
+ let names=c.nameField?c.fields.find(x=>x.k===c.nameField).opts.map(o=>[o[0],o[1]]):[[c.fixedName,c.en]];
+ const known=names.map(n=>n[0]);PR.rows.filter(r=>r.g===g.k).forEach(r=>{const b=base(r.name);if(b&&!known.includes(b)){known.push(b);names.push([b,''])}});
+ let h='<div class="pr-dd">';
+ if(c.sector.kind==='origin'){const sc=sectorsOf(F.origin);if(F.sys&&!sc.some(s=>s[0]===F.sys))F.sys='';
+  h+=sel(T('Origin (material)','المنشأ (الخامة)'),'origin',opts(HU.origins.map(o=>[o.ar,o.en]),F.origin,T('All origins','أي منشأ')));
+  h+=sel(T('Sector','القطاع'),'sys',opts(sc.map(s=>[s[0],s[1]]),F.sys,T('All sectors','كل القطاعات')))}
+ else if(c.sector.kind==='list')h+=sel(T(c.sector.en,c.sector.ar),'sys',opts(c.sector.opts,F.sys,T('All sectors','كل القطاعات')));
+ if(c.nameField){const f=c.fields.find(x=>x.k===c.nameField);
+  h+=sel(T(f.en,f.ar),'nm',opts(names,F.nm,T('Choose','اختار')+'…')+`<option value="__new"${F.nm==='__new'?' selected':''}>＋ ${T('Another item','بند تاني')}…</option>`);
+  if(F.nm==='__new')h+=`<label class="pr-df"><span>${T('Item name','اسم البند')}</span><input data-pf="cx" value="${esc(F.cx)}" placeholder="${T('Type the name','اكتب الاسم')}"></label>`}
+ h+=`<div class="pr-2"><label class="pr-df"><span>${T('Price','السعر')}</span><input type="number" inputmode="decimal" min="0" data-pf="price" value="${esc(F.price)}"></label>${sel(T('Unit','الوحدة'),'unit',g.u.map(u=>`<option value="${u}"${(F.unit||g.u[0])===u?' selected':''}>${U[u]}</option>`).join(''))}</div>`;
+ return h+`<button type="button" class="btn" data-pr="ddadd">+ ${T('Add price','أضف السعر')}</button></div>`}
+function ddExtra(g){const F=PR.f,cats=HU.cats,c=HU.cat(F.xc)||cats[0],fs=c.fields.filter(f=>f.priced),f=fs.find(x=>x.k===F.xf);
+ let h='<div class="pr-dd">'+sel(T('For','القسم'),'xc',cats.map(x=>`<option value="${x.k}"${x.k===c.k?' selected':''}>${esc(en()?x.en:x.ar)}</option>`).join(''))
+ +sel(T('Option','الخانة'),'xf',`<option value="">${T('Choose','اختار')}…</option>`+fs.map(x=>`<option value="${x.k}"${x.k===F.xf?' selected':''}>${esc(en()?x.en:x.ar)}</option>`).join(''));
+ if(f)h+=sel(T('Choice','الاختيار'),'xo',opts(f.opts,F.xo,T('Choose','اختار')+'…'));
+ h+=`<div class="pr-2"><label class="pr-df"><span>${T('Price','السعر')}</span><input type="number" inputmode="decimal" min="0" data-pf="price" value="${esc(F.price)}"></label>${sel(T('Unit','الوحدة'),'unit',g.u.map(u=>`<option value="${u}"${(F.unit||g.u[0])===u?' selected':''}>${U[u]}</option>`).join(''))}</div>`;
+ return h+`<button type="button" class="btn" data-pr="ddadd">+ ${T('Add price','أضف السعر')}</button></div><p class="pr-h">${T('Price of the extra options (glass, screen, fixed panels...) added on top of the main price.','سعر الخيارات الإضافية (زجاج، سلك، ثوابت...) بيتحسب فوق السعر الأساسي.')}</p>`}
+function cardDD(r,i,g){const sp=r.specs||{};
+ const title=g.dd==='main'?base(r.name)+(sp.system?' · '+sp.system+(sp.origin?' ('+sp.origin+')':''):' · '+T('all sectors','كل القطاعات')):r.name;
+ return `<div class="pr-r"><div class="pr-n"><b>${esc(title)}</b><button type="button" class="pr-x" data-pr="x:${i}">×</button></div>
+ <div class="pr-p"><input type="number" inputmode="decimal" min="0" data-pi="${i}" data-k="price" value="${esc(r.price)}" placeholder="${T('Price','السعر')}"><select data-pi="${i}" data-k="unit">${g.u.map(u=>`<option value="${u}"${u===r.unit?' selected':''}>${U[u]}</option>`).join('')}</select></div>
+ <div class="pr-v"><select data-pi="${i}" data-k="vd">${VD.map(o=>`<option value="${o[0]}"${o[0]===+r.vd?' selected':''}>${T(o[2],o[1])}</option>`).join('')}</select>${age(r)}</div></div>`}
+function rowsHTML(g){const rs=PR.rows.map((r,i)=>r.g===g.k?(g.dd?cardDD(r,i,g):card(r,i,g)):'').join('');
+ return g.dd?(g.dd==='main'?ddMain(g):ddExtra(g))+(rs||`<p class="pr-h">${T('No prices added here yet.','لسه ما ضفتش أسعار هنا.')}</p>`)+(rs?`<p class="pr-h">${T('Tap Save after adding or editing.','بعد الإضافة أو التعديل دوس حفظ.')}</p>`:''):rs}
+function ddAdd(){const g=g$(),F=PR.f,fail=m=>{PR.err=1;PR.msg=m;draw()};let name,sp={};
+ if(g.dd==='main'){const c=g.cat,nm=c.fixedName||(F.nm==='__new'?String(F.cx||'').trim():F.nm);if(!nm)return fail(T('Choose the item first.','اختار البند الأول.'));
+  if(F.sys){sp.system=F.sys;const o=c.sector.kind==='origin'?(HU.originOf(F.sys)||F.origin):'';if(o)sp.origin=o}else if(F.origin&&c.sector.kind==='origin')sp.origin=F.origin;
+  name=nm+(sp.system?' | '+sp.system:'')}
+ else{const f=(HU.cat(F.xc)||{fields:[]}).fields.find(x=>x.k===F.xf);name=f&&F.xo?HU.extraName(F.xc,F.xf,F.xo):'';if(!name)return fail(T('Choose the option first.','اختار الخانة والاختيار الأول.'))}
+ const p=Number(F.price);if(!(p>0))return fail(T('Enter a price.','اكتب السعر.'));
+ const unit=F.unit&&g.u.includes(F.unit)?F.unit:g.u[0],ex=PR.rows.find(r=>r.g===g.k&&r.name===name);
+ if(ex){ex.price=p;ex.unit=unit}else{const r=mk(g,name,null,0);r.price=p;r.unit=unit;r.specs=sp;PR.rows.push(r)}
+ F.price='';PR.err=0;PR.msg=T('Added. Tap Save to publish it.','اتضاف. دوس حفظ عشان يتنشر.');draw()}
+function onDD(e,t){const d=t.dataset;
+ if(d.pg!=null){PR.gi=+t.value;PR.f.nm='';PR.f.cx='';PR.f.unit='';draw();return}
+ const k=d.pf;PR.f[k]=t.value;if(e.type!=='change')return;
+ if(k==='origin'&&t.value&&PR.f.sys&&HU.originOf(PR.f.sys)&&HU.originOf(PR.f.sys)!==t.value)PR.f.sys='';
+ if(k==='xc'){PR.f.xf='';PR.f.xo=''}if(k==='xf')PR.f.xo='';
+ if(['origin','nm','xc','xf'].includes(k))draw()}
 
 function inst(r){const p=+r.price,sp=r.specs||{},m=+sp.months;if(!p||!m)return '';
  const fin=p*(1-(+sp.down||0)/100),tot=fin*(1+(+sp.rate||0)/100*m/12)+(+sp.fee||0);
@@ -89,10 +143,10 @@ function draw(){const b=document.getElementById('hsBody');if(!b)return;
  const s=PR.sec,g=g$();
  b.innerHTML=root(`<div class="hs-h"><button type="button" class="hs-b" data-pr="list">${bkA()}</button><h3>${s.ico} ${s.ar}</h3><span style="width:38px"></span></div>`
   +`<p class="hs-box" style="margin-bottom:6px">${T('Fill the price only for what you offer. Leave the rest empty.','اكتب السعر للي بتقدّمه بس، والباقي سيبه فاضي.')}${s.id==='nursing'&&PROV&&PROV.field!=='medical'?'<br><b>'+T('Medical services need a medical provider account with a license.','الخدمات الطبية محتاجة حساب مقدّم خدمة طبي بكارنيه.')+'</b>':''}</p>`
-  +`<div class="pr-t">${s.groups.map((x,i)=>`<button type="button" class="pr-c${i===PR.gi?' on':''}" data-pr="g:${i}">${x.ar}</button>`).join('')}</div>`
-  +(PR.rows?PR.rows.map((r,i)=>r.g===g.k?card(r,i,g):'').join('')+`<div class="pr-f"><button type="button" class="pr-c" data-pr="add">+ ${T('Add an item','إضافة بند')}</button><button type="button" class="pr-c" data-pr="bulk">↑ ${T('Adjust all my prices %','زوّد كل أسعاري %')}</button><p class="msg${PR.err?'':' ok'}">${esc(PR.msg)}</p><button type="button" class="btn" data-pr="save"${PR.busy?' disabled':''}>${T('Save','حفظ')}</button></div>`:'<p class="hs-box">…</p>'))}
+  +(s.groups[0].dd?`<div class="pr-dd"><label class="pr-df"><span>${T('Product','المنتج')}</span><span class="pr-sw"><select data-pg>${s.groups.map((x,i)=>`<option value="${i}"${i===PR.gi?' selected':''}>${esc(en()&&x.cat?x.cat.en:x.ar)}</option>`).join('')}</select></span></label></div>`:`<div class="pr-t">${s.groups.map((x,i)=>`<button type="button" class="pr-c${i===PR.gi?' on':''}" data-pr="g:${i}">${x.ar}</button>`).join('')}</div>`)
+  +(PR.rows?rowsHTML(g)+`<div class="pr-f">${g.dd?'':`<button type="button" class="pr-c" data-pr="add">+ ${T('Add an item','إضافة بند')}</button>`}<button type="button" class="pr-c" data-pr="bulk">↑ ${T('Adjust all my prices %','زوّد كل أسعاري %')}</button><p class="msg${PR.err?'':' ok'}">${esc(PR.msg)}</p><button type="button" class="btn" data-pr="save"${PR.busy?' disabled':''}>${T('Save','حفظ')}</button></div>`:'<p class="hs-box">…</p>'))}
 
-async function load(id,keep){PR.sec=S.find(x=>x.id===id);PR.gi=keep?PR.gi:0;PR.rows=null;PR.del=[];if(!keep){PR.msg='';PR.err=0}draw();
+async function load(id,keep){PR.sec=S.find(x=>x.id===id);if(id==='upvc'&&window.hzSys&&!hzSys._pl){hzSys._pl=1;hzSys.load().then(()=>{if(PR.sec&&PR.sec.id==='upvc')draw()}).catch(()=>{})}PR.gi=keep?PR.gi:0;PR.rows=null;PR.del=[];if(!keep){PR.msg='';PR.err=0}draw();
  let d=[];try{const r=await sb.from('hz_price_items').select('*').eq('provider_id',user.id).eq('section',id).order('created_at');if(r.error)throw r.error;d=r.data||[]}catch(e){PR.err=1;PR.msg=e.message||String(e)}
  const rows=[];PR.sec.groups.forEach(g=>{g.pre.forEach(n=>rows.push(mk(g,n,d.find(x=>x.group_key===g.k&&x.name===n),1)));
   d.filter(x=>x.group_key===g.k&&!g.pre.includes(x.name)).forEach(x=>rows.push(mk(g,x.name,x,0)))});
@@ -132,10 +186,11 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-pr]'
  else if(k==='t'){const r=PR.rows[+v];r.open=!r.open;a.closest('.pr-r').querySelector('.pr-s').hidden=!r.open}
  else if(k==='x'){const r=PR.rows[+v];if(r.id)PR.del.push(r.id);PR.rows.splice(+v,1);draw()}
  else if(k==='add'){PR.rows.push(mk(g$(),'',null,0));draw()}
+ else if(k==='ddadd')ddAdd()
  else if(k==='bulk')bulk()
  else if(k==='save')save()});
 
-const on=e=>{const t=e.target;if(!t.dataset||t.dataset.pi==null||!PR.rows)return;const r=PR.rows[+t.dataset.pi];if(!r)return;
+const on=e=>{const t=e.target;if(t&&t.dataset&&(t.dataset.pf!=null||t.dataset.pg!=null)){onDD(e,t);return}if(!t.dataset||t.dataset.pi==null||!PR.rows)return;const r=PR.rows[+t.dataset.pi];if(!r)return;
  if(t.dataset.sk)r.specs[t.dataset.sk]=t.value;else r[t.dataset.k]=t.value;
  if(g$().inst){const el=document.getElementById('pri'+t.dataset.pi);if(el)el.textContent=inst(r)}};
 document.addEventListener('input',on);document.addEventListener('change',on);

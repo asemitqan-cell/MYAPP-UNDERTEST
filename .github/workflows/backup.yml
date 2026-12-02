@@ -1,0 +1,46 @@
+name: Daily backup (DB + Storage, encrypted)
+# نسخة احتياطية يومية مشفّرة. مهم: النسخة مشفّرة بكلمة سر (BACKUP_PASSPHRASE) علشان الريبو لو Public مفيش حد يقدر يفتحها.
+on:
+  schedule: [{ cron: '30 2 * * *' }]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install Postgres client 17
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump database (public + auth schema data)
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          pg_dump "$DB_URL" --no-owner --no-privileges --schema=public --schema=auth -Fc -f db.dump
+          ls -l db.dump
+      - name: Download storage files
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/backup-storage.mjs storage-backup
+      - name: Pack + encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          tar czf backup.tgz db.dump storage-backup
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE -in backup.tgz -out backup-$(date +%F).tgz.enc
+          rm -rf db.dump storage-backup backup.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horizon-backup-encrypted
+          path: backup-*.tgz.enc
+          retention-days: 30

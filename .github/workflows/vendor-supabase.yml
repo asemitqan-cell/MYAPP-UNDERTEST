@@ -1,0 +1,36 @@
+name: Self-host supabase-js + add SRI
+# شغّله مرة واحدة يدويًا (Actions > Run workflow). بينزّل المكتبة، يحط hash حماية (SRI)، ويعدّل index.html و admin.html.
+on: { workflow_dispatch: {} }
+permissions:
+  contents: write
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Download, hash, patch
+        run: |
+          set -euo pipefail
+          VER=2.45.4
+          mkdir -p vendor
+          curl -fsSL "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@${VER}/dist/umd/supabase.min.js" -o vendor/supabase.min.js
+          SRI="sha384-$(openssl dgst -sha384 -binary vendor/supabase.min.js | openssl base64 -A)"
+          echo "SRI computed"
+          node -e '
+            const fs=require("fs"),sri=process.argv[1];
+            for(const f of ["index.html","admin.html"]){
+              let t=fs.readFileSync(f,"utf8");
+              t=t.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]*"[^>]*><\/script>/,
+                `<script src="vendor/supabase.min.js" integrity="${sri}" crossorigin="anonymous"></script>`);
+              fs.writeFileSync(f,t);
+            }' "$SRI"
+          grep -c 'vendor/supabase.min.js' index.html admin.html
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add vendor index.html admin.html
+          git commit -m "Self-host supabase-js with SRI" || echo "nothing to commit"
+          git push

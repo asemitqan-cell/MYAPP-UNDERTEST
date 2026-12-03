@@ -24,7 +24,7 @@ const st=document.createElement('style');st.textContent=`
 #hzTicker .tk{display:inline-flex;white-space:nowrap;animation:hztk 26s linear infinite;will-change:transform}
 #hzTicker .tk span{direction:rtl;padding:0 36px}
 #hzTicker button{position:absolute;inset-inline-end:0;top:0;height:30px;width:34px;border:0;background:linear-gradient(90deg,transparent,#0B5E58 40%);color:#fff;font-size:16px;cursor:pointer;right:0}
-@keyframes hztk{to{transform:translateX(-50%)}}
+@keyframes hztk{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){#hzTicker .tk{animation:none}}
 .sv-hero{background:linear-gradient(135deg,#0F766E,#0B3F44);color:#fff;border-radius:20px;padding:18px 16px;margin:4px 0 14px}
 .sv-hero h4{margin:0 0 4px;font-size:19px}.sv-hero p{margin:0 0 12px;font-size:13.5px;opacity:.92;line-height:1.7}

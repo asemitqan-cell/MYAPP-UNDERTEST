@@ -597,7 +597,7 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-fav]');if(
 const z=e.target.closest('[data-zk]');if(z){const n=Math.max(0,+z.dataset.n-1);z.dataset.n=n;z.querySelector('.zc').textContent=n;z.classList.toggle('done',n===0);return}
 const r=e.target.closest('[data-rel]');if(r){const v=r.dataset.rel;if(v==='compass'){relCompass();return}if(v===''){relV=null;render();return}relGo(v)}});
 document.addEventListener('click',e=>{const c=e.target.closest('#chips [data-c]');if(c&&c.dataset.c!=='religion')relV=null},true);
-(function(){const R=document.documentElement,fast=R.hasAttribute('data-upd'),t0=performance.now(),min=fast?900:900;
+(function(){const R=document.documentElement,fast=R.hasAttribute('data-upd'),t0=performance.now(),min=fast?700:3300;
 let fin=0;const done=()=>{if(fin)return;fin=1;$('#splash').classList.add('out');try{sessionStorage.removeItem('hz_upd')}catch(_){}R.removeAttribute('data-upd');window.__hzSplashAt=Math.round(performance.now())};
 /* السبلاش بيتشال أول ما الرئيسية تتدهن فعلًا (مش على مؤقت ثابت): الرئيسية جاهزة + بيانات الإخفاء/التعديل رجعت (بحد أقصى 0.4 ثانية) + دورتين رسم. شبكة وحشة: أقصى انتظار 2.5 ثانية */
 const homeReady=new Promise(r=>{const chk=()=>{if(document.body&&document.body.classList.contains('hzg')&&document.querySelector('#grid'))r();else requestAnimationFrame(chk)};chk()});
@@ -605,7 +605,7 @@ const gate=()=>Promise.race([Promise.all((window.__hzGate||[]).map(p=>Promise.re
 const paint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 const floor=new Promise(r=>setTimeout(r,min));
 homeReady.then(gate).then(paint).then(()=>floor).then(done,done);
-setTimeout(done,2500)})();setTimeout(()=>$('#chips').classList.remove('intro'),3000);
+setTimeout(done,4600)})();setTimeout(()=>$('#chips').classList.remove('intro'),3000);
 /* ===== My Store: listings, review flow, chat ===== */
 const O=s=>s.split(',').map(x=>x.split(':'));
 const CND=O('New:جديد,Used:مستعمل'),YN=O('Yes:نعم,No:لا'),MODE=O('Online:أونلاين,On site:حضوري,Both:الاتنين');

@@ -423,8 +423,23 @@ function curSim(){const d=Q.cur;if(!d||(d.cat!=='win'&&d.cat!=='door')||!d.f.typ
 const simPill=(i,label)=>`<button type="button" class="pill" data-q="sim:${i}">🧊 ${T('3D preview','3D')} · ${E(label)}</button>`;
 function simBtns(){const a=simSpecs();if(!a.length)return '';return `<div class="qd-des">${a.map((x,i)=>simPill(i,x.label)).join('')}</div>`}
 const WH={walnut:'#6B4423',oak:'#B58B52',white:'#EDEBE6',wenge:'#3A2A22',gray:'#8D9196'};
-function openSim(i){const a=simSpecs(),x=i==='cur'?curSim():a[+i||0];if(x&&x.spec.kind==='bed'&&typeof hzLoad==='function'){const sp=x.spec;hzLoad('sec-3d').then(()=>{if(window.hz3d)hz3d.open('bed',{title:x.label,color:WH[sp.color]||'#8B5A2B',w:sp.w,l:sp.h})}).catch(()=>{});return}
- if(!x){if(typeof toast==='function')toast(T('Pick an item like a window, door or wardrobe first.','اختار بند زي شباك أو باب أو دولاب الأول.'));return}if(window.hzSim)hzSim.open(x.spec);else if(typeof toast==='function')toast(T('3D preview is not loaded yet.','العينة 3D لسه ما اتحمّلتش.'))}
+const HEXU={white:'#F8FAFC',anth:'#3F454B',black:'#1F2937',oak:'#B58B52',brown:'#6B4423',gray:'#8D9196'},GLT={clear:'دبل جلاس',mirror:'عاكس',bronze:'ملون',green:'ملون',gray:'ملون'};
+/* المعاينة بتفتح على اللي العميل كتبه بالظبط، من غير أي اختيارات جواها (locked) */
+function sim3dArgs(x){const sp=x.spec,lab=x.label||'',k=sp.kind,wood=(k==='wardrobe'||k==='kitchen'||k==='bed'),col=wood?(WH[sp.color]||'#8B5A2B'):(HEXU[sp.color]||'#F8FAFC'),base={title:lab,locked:1,color:col};
+ if(k==='window'||k==='glass'){const w=sp.w||120,h=sp.h||120,ty=k==='glass'?'fixed':sp.type;let cw=[w],cells={'0-0':'fix'};
+  if(ty==='casement1')cells={'0-0':'hl'};else if(ty==='casement2'){cw=[w/2,w/2];cells={'0-0':'hl','0-1':'hr'}}else if(ty==='sliding'){cw=[w/2,w/2];cells={'0-0':'slide','0-1':'slide'}}else if(ty==='tilt')cells={'0-0':'tilt'};
+  return['wdesign',Object.assign(base,{w,h,cw,cells,tr:0,glass:GLT[sp.tint]||'دبل جلاس',mesh:sp.mesh?'1':'0'})]}
+ if(k==='door'){const sl=sp.type==='sliding',w=sp.w||(sl?180:90),h=sp.h||215,panel=sp.glass===0?'solid':(sl||/بلكونة|زجاج/.test(lab))?'glass':'half';
+  return['ddoor',Object.assign(base,{w,h,type:sl?'sliding':'single',panel})]}
+ if(k==='wardrobe'){const w=sp.w||180,h=sp.h||210,o=Object.assign(base,{w,h,d:60});if(sp.type==='sliding'){o.kind='sliding';o.doors=Math.max(2,Math.round(w/90))}else if(sp.type==='drawers'){o.doors=2;o.drawers=4}else o.doors=Math.max(2,Math.min(6,Math.round(w/60)));return['wardrobe',o]}
+ if(k==='kitchen')return['kitchen',Object.assign(base,{len:sp.w||240})];
+ if(k==='bed')return['bed',Object.assign(base,{w:sp.w,l:sp.h})];
+ return null}
+function openSim(i){const a=simSpecs(),x=i==='cur'?curSim():a[+i||0];
+ if(!x){if(typeof toast==='function')toast(T('Pick an item like a window, door or wardrobe first.','اختار بند زي شباك أو باب أو دولاب الأول.'));return}
+ const r=sim3dArgs(x),fb=()=>{if(window.hzSim)hzSim.open(x.spec);else if(typeof toast==='function')toast(T('3D preview is not loaded yet.','العينة 3D لسه ما اتحمّلتش.'))};
+ if(!r||typeof hzLoad!=='function'){fb();return}
+ hzLoad('sec-3d').then(()=>{if(window.hz3d)hz3d.open(r[0],r[1]);else fb()}).catch(fb)}
 
 function draw(){ensureModal();const sh=$q('#qtModal .sheet'),st=sh?sh.scrollTop:0;$q('#qtBody').innerHTML=Q.res?resultHTML():formHTML();if(sh)sh.scrollTop=st}
 

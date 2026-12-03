@@ -110,7 +110,7 @@ function panel(){const el=$('#h3p'),A=ANIMALS.includes(kind),sp=A?[]:specs(),sk=
  h+='<p class="h3t">'+(A?'دوس على الحيوان يطلّع صوته ويتحرك. جرّب تدوس على الضرع في البقرة 🥛':mode==='try'?'اضغط على أي جزء (باب، غطاء، علبة) عشان يتفتح أو يتحرك.':'المعاينة بتلف لوحدها. اسحب للف وقرّب بإصبعين.')+'</p>';
  h+='<div class="h3row"><button type="button" class="pill" data-h3a="1">افتح الكل</button><button type="button" class="pill" data-h3a="0">اقفل الكل</button>'+[['f','أمام'],['s','جنب'],['b','خلف'],['t','فوق'],['u','تحت']].map(v=>'<button type="button" class="pill" data-h3v="'+v[0]+'">'+v[1]+'</button>').join('')+'</div>';
  if(QK.includes(kind))h+='<button type="button" class="h3q" data-h3q="1">💬 اطلب عرض سعر عبر واتساب</button>';
- el.innerHTML=h;$('#h3v').dataset.bg=mode==='360'?'white':BG[kind]}
+ el.innerHTML=P.locked?'':h;$('#h3v').dataset.bg=mode==='360'?'white':BG[kind]}
 function css3(){if($('#h3css3'))return;const s=document.createElement('style');s.id='h3css3';s.textContent=`#h3p{display:block;padding:12px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card);max-height:46vh;overflow:auto}
 .h3seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:10px}
 .h3seg button{flex:1;border:0;background:none;padding:8px;border-radius:9px;font-family:inherit;font-weight:600;font-size:13px;color:var(--mut);cursor:pointer}
@@ -127,7 +127,7 @@ function css3(){if($('#h3css3'))return;const s=document.createElement('style');s
 #h3p .h3n,#h3p .h3t{margin:0 0 8px;font-size:12px;color:var(--mut);text-align:center}
 #h3hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.72);color:#fff;font-size:12px;padding:6px 12px;border-radius:99px;pointer-events:none;animation:h3f 4.6s forwards;white-space:nowrap}
 @keyframes h3f{0%,80%{opacity:1}100%{opacity:0}}
-#hz3d.fs #h3p,#hz3d.spin #h3r,#hz3d.spin #h3f{display:none}
+#hz3d.fs #h3p,#hz3d.spin #h3r,#hz3d.spin #h3f,#hz3d.lock #h3p{display:none!important}
 #h3v[data-bg=white]{background:radial-gradient(ellipse at 50% 38%,#fff 0,#eef3f1 58%,#dce6e3 100%)}
 [data-theme=dark] #h3v[data-bg=white]{background:radial-gradient(ellipse at 50% 38%,#223a3f 0,#122428 60%,#0b1416 100%)}`;document.head.appendChild(s)}
 function build(){if(R)R.shadowMap.needsUpdate=true;if(root)sc.remove(root);acts=[];ticks=[];root=new T.Group();sc.add(root);M[kind]();const b=new T.Box3().setFromObject(root),s=b.getSize(new T.Vector3());tgt=b.getCenter(new T.Vector3());view.fit=view.d=Math.max(s.x,s.y,s.z)*1.9+.4;shadow(b,s);studio(b,s)}
@@ -158,9 +158,9 @@ function wire(v0){const v=v0||$('#h3v');let pts={},moved=0,pd=0;
   if(t.dataset.h3v){const m={f:[0,.1],s:[1.57,.1],b:[3.14,.1],t:[.01,1.45],u:[.01,-1.4]}[t.dataset.h3v];goV(m[0],m[1])}})}
 function closeOv(){if(ov)ov.hidden=true;document.body.style.overflow='';if(pushed){pushed=0;skip=1;try{history.back()}catch(_){window.hz3dOpen=0}}else window.hz3dOpen=0}
 addEventListener('popstate',()=>{if(skip)skip=0;else if(ov&&!ov.hidden){ov.hidden=true;document.body.style.overflow='';pushed=0}setTimeout(()=>{window.hz3dOpen=0},0)});
-async function open(k,p){P=p||{};spinOn=0;kind=M[k]?k:'phone';mode=PRO.includes(kind)?'360':'try';css();css2();css3();
+async function open(k,p){P=p||{};spinOn=0;kind=M[k]?k:'phone';mode=(PRO.includes(kind)&&!P.locked)?'360':'try';css();css2();css3();
  if(!ov){ov=document.createElement('div');ov.id='hz3d';ov.innerHTML='<div class="h3h"><button id="h3x" type="button" aria-label="إغلاق">✕</button><b id="h3t"></b><span style="width:40px"></span></div><div id="h3v"><p class="empty" style="padding:30px;text-align:center">جاري تحميل المعاينة…</p></div><div id="h3p"></div>';document.body.appendChild(ov);wire()}
- ov.hidden=false;document.body.style.overflow='hidden';window.hz3dOpen=1;if(!pushed){try{history.pushState({hz3d:1},'');pushed=1}catch(_){}}ov.classList.remove('spin','fs');hdr();$('#h3t').textContent='معاينة: '+(P.title||NAMES[kind]);
+ ov.hidden=false;document.body.style.overflow='hidden';window.hz3dOpen=1;if(!pushed){try{history.pushState({hz3d:1},'');pushed=1}catch(_){}}ov.classList.remove('spin','fs');ov.classList.toggle('lock',!!P.locked);hdr();$('#h3t').textContent='معاينة: '+(P.title||NAMES[kind]);
  try{await loadT()}catch(_){$('#h3v').innerHTML='<p class="msg" style="padding:30px;text-align:center">محتاج إنترنت عشان تتحمّل المعاينة.</p>';return}
  T=window.THREE;const v=$('#h3v');
  if(!R){v.innerHTML='';R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(1.75,devicePixelRatio||1));v.appendChild(R.domElement);cvs=R.domElement;sc=new T.Scene();cam=new T.PerspectiveCamera(40,1,.05,100);sc.add(new T.HemisphereLight(0xffffff,0x667788,.8));R.shadowMap.enabled=true;R.shadowMap.autoUpdate=false;R.shadowMap.type=T.PCFSoftShadowMap;KL=new T.DirectionalLight(0xffffff,.85);KL.castShadow=true;KL.shadow.mapSize.set(1024,1024);KL.shadow.bias=-.0004;KL.position.set(2,4,3);sc.add(KL);sc.add(KL.target);const fl=new T.DirectionalLight(0xdbeafe,.28);fl.position.set(-3,2,-2);sc.add(fl);const rm=new T.DirectionalLight(0xffffff,.22);rm.position.set(-1,3,-4);sc.add(rm);addEventListener('resize',fit);loop()}
@@ -433,6 +433,7 @@ M.wdesign=function(){
     const o=cells[r+'-'+c]||'fix',[xa,xb]=colX[c],[ya,yb]=rowY(r),i1=c>0?mu/2:0,i2=c<nc-1?mu/2:0,j1=r<rows-1?mu/2:0,j2=r>0?mu/2:0;
     const cw=xb-xa-i1-i2,ch=yb-ya-j1-j2,cx=(xa+xb)/2+(i1-i2)/2,cy=(ya+yb)/2+(j2-j1)/2;
     if(o==='fix'){bx(cw,ch,.008,glm,cx,cy,0);if(dbl)bx(cw,ch,.006,glm,cx,cy,-.02);continue}
+    if(P.mesh==='1'||P.mesh===1||P.mesh===true)bx(cw,ch,.004,mat(0x2b2b2b,{transparent:true,opacity:.22,depthWrite:false}),cx,cy,.075);
     if(o==='hl'||o==='dl'){const pv=gp(cx-cw/2,cy,0),g=gp(cw/2,0,0,pv);sashG(g,cw-.01,ch-.01,.05,fm,glm,1,dbl);act(pv,t=>{pv.rotation.y=-t*1.6},.1);continue}
     if(o==='hr'||o==='dr'){const pv=gp(cx+cw/2,cy,0),g=gp(-cw/2,0,0,pv);sashG(g,cw-.01,ch-.01,.05,fm,glm,-1,dbl);act(pv,t=>{pv.rotation.y=t*1.6},.1);continue}
     if(o==='tilt'){const pv=gp(cx,cy-ch/2,0),g=gp(0,ch/2,0,pv);sashG(g,cw-.01,ch-.01,.05,fm,glm,0,dbl);bx(.14,.025,.04,mat(0x9ca3af,{metalness:.9,roughness:.3}),0,ch/2-.07,.04,g);act(pv,t=>{pv.rotation.x=t*.3},.1);continue}

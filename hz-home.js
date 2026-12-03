@@ -210,6 +210,7 @@ addEventListener('scroll',()=>{if(scrollY>0)autoOpen()},{passive:true});
 function home(){document.documentElement.classList.add('hz-on');style();tabs();phStart();const b=document.body,q=(($q('#q')||{}).value||'').trim(),noTyp=!(typeof typ!=='undefined'&&typ);
  const g=isHome()&&noTyp&&!q,c=!isHome()&&noTyp&&!q&&cat!=='fav';
  b.classList.toggle('hzg',g);b.classList.toggle('hzc',c);
+ document.documentElement.classList.add('hz-ready');
  ensureUI();
  if(!g&&!c)b.classList.remove('hzo');
  const pt=$q('#hzPT');

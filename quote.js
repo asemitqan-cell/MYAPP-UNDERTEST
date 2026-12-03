@@ -31,7 +31,7 @@ function ensureModal(){if($q('#qtModal'))return;
 #qtModal .qt-o label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;margin:6px 0;cursor:pointer}
 #qtModal .qt-b .qt-o input{width:auto;margin:0}#qtModal .qt-st{display:flex;gap:4px;margin:10px 0 14px}#qtModal .qt-st span{flex:1;text-align:center;font-size:11px;color:var(--mut)}#qtModal .qt-st i{display:grid;place-items:center;width:26px;height:26px;margin:0 auto 3px;border-radius:50%;background:var(--line);color:var(--mut);font-style:normal;font-weight:700}#qtModal .qt-st .on i{background:var(--p);color:#fff}#qtModal .qt-st .on{color:var(--p);font-weight:700}#qtModal .qt-st .ok i{background:#d1fae5;color:#065f46}
 #qtModal .qt-h{margin:6px 0 8px;font-size:16px}#qtModal .qt-tc{align-items:flex-start!important}#qtModal .qt-tc span{display:grid;gap:2px}#qtModal .qt-tc small{color:var(--mut);font-size:12px}#qtModal .qt-tc .qt-w{color:var(--p)}#qtModal .qt-gr{display:grid;grid-template-columns:1fr 1fr;gap:6px}#qtModal .qt-gr label{margin:0}
-#qtModal .qt-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}#qtModal .qt-nav .btn{flex:1}
+#qtModal .qt-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}#qtModal .qt-nav{position:sticky;bottom:0;z-index:6;background:var(--card,#fff);padding:10px 0 6px;box-shadow:0 -10px 14px -10px rgba(0,0,0,.28)}#qtModal .qt-nav .btn{flex:1}
 .qt-card{cursor:pointer}
 #qtModal .qt-chs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 6px}
 #qtModal .qt-ch{position:relative;display:block;margin:0}
@@ -202,9 +202,11 @@ function uHTML(){const d=Q.cur||(Q.cur=newDraft('win')),cat=HU.cat(d.cat);
  h+='<div class="qd-2">'+cat.dims.filter(x=>HU.shown(x,d.f)).map(x=>`<label class="qd-f"><span class="qd-l">${E(lb(x.ar,x.en))}${x.opt?'':' *'}</span><input type="number" inputmode="decimal" min="${x.min}" max="${x.max}" step="any" data-ud="d:${x.k}" value="${E(d.dims[x.k]==null?x.def:d.dims[x.k])}"></label>`).join('')
   +`<label class="qd-f"><span class="qd-l">${E(T('Quantity','الكمية'))} *</span><input type="number" inputmode="numeric" min="1" step="1" data-ud="qty" value="${E(d.qty)}"></label></div>`;
  h+=`<label class="qd-f"><span class="qd-l">${E(T('Notes (optional)','ملاحظات (اختياري)'))}</span><input data-ud="note" value="${E(d.note)}" placeholder="${E(T('Anything else about this item','أي حاجة تانية عن البند ده'))}"></label></div>`;
- h+=`<button type="button" class="btn qd-add" data-q="uadd">+ ${T('Add to my request','أضف للطلب')}</button>`;
+ const cs=curSim();
+ if(cs)h+=`<div class="qd-des" style="margin:6px 0 8px"><button type="button" class="pill" data-q="sim:cur" style="font-weight:700;border:2px solid #0f766e;padding:10px 16px">🧊 ${T('See it in 3D','شوفه 3D')} · ${E(cs.label)}</button></div>`;
+h+=`<button type="button" class="btn qd-add" data-q="uadd">+ ${T('Add to my request','أضف للطلب')}</button>`;
  if(Q.lines.length)h+=`<div class="qd-list"><div class="qd-l">${T('Added to your request','اللي اتضاف لطلبك')} (${Q.lines.length})</div>${Q.lines.map((l,i)=>`<div class="qd-it"><span><b>${E(l.name)} × ${E(l.qty)}</b><small>${(l.parts&&l.parts.length?l.parts:[l.note]).map(p=>E(p)).join('<br>')}</small></span><button type="button" data-q="uedit:${i}" title="${E(T('Edit','تعديل'))}">✎</button><button type="button" data-q="del:${i}" title="${E(T('Delete','حذف'))}">×</button></div>`).join('')}</div>`;
- h+=`<div class="qd-des"><button type="button" class="pill" data-q="design">🪟 ${T('Design a window','صمّم الشباك بالرسم')}</button><button type="button" class="pill" data-q="design2:door">${T('Design a door','صمّم باب')}</button><button type="button" class="pill" data-q="design2:shutter">${T('Design a shutter','صمّم شتر')}</button>${(()=>{const c=curSim();return c?simPill('cur',c.label):''})()}</div>${simBtns()}`;
+ h+=`<div class="qd-des"><button type="button" class="pill" data-q="design">🪟 ${T('Design a window','صمّم الشباك بالرسم')}</button><button type="button" class="pill" data-q="design2:door">${T('Design a door','صمّم باب')}</button><button type="button" class="pill" data-q="design2:shutter">${T('Design a shutter','صمّم شتر')}</button></div>${simBtns()}`;
  if(isOwner()&&cat.sector.kind==='origin')h+=`<div class="qt-own"><button type="button" class="pill" data-q="sysadd">＋ ${T('Add a sector','إضافة قطاع')}</button>${getSys().filter(x=>window.hzSys&&hzSys.custom(x.n)).map(x=>`<span class="pill">${E(x.n)}<u data-q="sysrm:${E(x.n)}" title="حذف">×</u></span>`).join('')}</div>`;
  return h}
 /* بنبني البند: الاسم للعرض + ملخص كل اختيارات العميل (عربي عشان المورد) + نسخة u للتسعير والتعديل */
@@ -387,9 +389,19 @@ function resultHTML(){const {res,lines}=Q.res,bud=+Q.budget||0,s=sec(Q.sec);
   ${r.full?`<div class="qt-t">${fmT(r)}</div>`:`<div class="qt-s" style="font-weight:700;color:#B45309">${T('Priced so far (NOT the final total)','المسعّر لحد دلوقتي (مش الإجمالي النهائي)')}</div><div class="qt-t">${fmT(r)}</div><p class="qt-s" style="color:#B45309;margin:4px 0">⚠ ${T('Not priced yet by this supplier','لسه مش مسعّر عند المورد')}: ${E(missL(r).join('، ')||T('some items','بعض البنود'))}. ${T('The final total will be higher once the supplier prices them.','الإجمالي النهائي هيبقى أعلى لما المورد يسعّرهم.')}</p>`}
   <table>${r.rows.map(rowH).join('')}</table>
   <button type="button" class="btn" style="margin-top:8px" data-q="send:${r.id}">${T('Send my request to this supplier','ابعت طلبي للمورد ده')}</button></div>`).join('');
- return `<div class="qt-b"><button type="button" class="pill" data-q="edit">${lang==='ar'?'› ':'‹ '}${T('Edit','تعديل')}</button><h3 style="margin:10px 0">${s.ico} ${T('Your quotes','عروض الأسعار')}</h3>${orgNote()?`<p class="qt-s">${E(orgNote())}</p>`:''}${head}${simBtns(1)}<p class="qt-s">🔒 بيانات تواصلك بتفضل مخفية عن المورد لحد ما تقبل عرضه. بعدها بتتابعوا التنفيذ والتقييم من أفق.</p>${contactHTML()}<button type="button" class="btn" data-q="sendall" style="margin:8px 0">📢 ابعت طلب عرض السعر لفريق Horizon والموردين المناسبين</button>${cards}<p class="msg${Q.ok?' ok':''}">${E(Q.msg)}</p>${Q.ok&&Q.sent?'<button type="button" class="btn" data-q="mine">🧾 تابع طلباتي وعروضك</button>':''}
+ return `<div class="qt-b"><button type="button" class="pill" data-q="edit">${lang==='ar'?'› ':'‹ '}${T('Edit','تعديل')}</button><h3 style="margin:10px 0">${s.ico} ${T('Your quotes','عروض الأسعار')}</h3>${orgNote()?`<p class="qt-s">${E(orgNote())}</p>`:''}${head}${simBtns(1)}<p class="qt-s">🔒 بيانات تواصلك بتفضل مخفية عن المورد لحد ما تقبل عرضه. بعدها بتتابعوا التنفيذ والتقييم من أفق.</p>${contactHTML()}<button type="button" class="btn" data-q="sendall" style="margin:8px 0">📢 ابعت طلب عرض السعر لفريق Horizon والموردين المناسبين</button>${cards}<p class="msg${Q.ok?' ok':''}">${E(Q.msg)}</p>${Q.ok&&Q.sent?'<button type="button" class="btn" data-q="mine">🧾 تابع طلباتي وعروضك</button>':''}${Q.ok&&Q.sent&&Q.reqNo?guestSaveHTML():''}
   <p class="qt-s">${T('Prices come from suppliers and may change at confirmation.','الأسعار من الموردين وممكن تتغير وقت التأكيد.')}</p></div>`}
 
+/* طلب الضيف: الرقم يبقى في إيده — نسخ + حفظ على واتساب + توضيح إنه محفوظ على الجهاز */
+function guestSaveHTML(){const msg=encodeURIComponent('رقم طلبي في أفق: '+Q.reqNo);
+ return `<div style="margin:10px 0;padding:14px;border:1.5px dashed #0f766e;border-radius:16px;text-align:center">`
+ +`<div class="qt-s" style="margin:0 0 6px">${T('Your request number','رقم طلبك')}</div>`
+ +`<div style="font-size:23px;font-weight:800;letter-spacing:.5px;margin:0 0 12px">${E(Q.reqNo)}</div>`
+ +`<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">`
+ +`<button type="button" class="pill" data-q="copyreq">📋 ${T('Copy the number','انسخ الرقم')}</button>`
+ +`<a class="pill" href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">💬 ${T('Save it on WhatsApp','احفظه على واتساب')}</a>`
+ +`</div>`
+ +`<p class="qt-s" style="margin:12px 0 0">${T('It is saved on this device under My requests. If you clear your browser data, keep this number to follow it up.','محفوظ على الجهاز ده في طلباتي. لو مسحت بيانات المتصفح، احتفظ بالرقم ده عشان تتابع طلبك.')}</p></div>`}
 /* ---- عينة 3D لطلب العميل (بتشتغل من taxonomy.js: window.hzSim) ---- */
 const SC=[[/أنثراسيت|انثراسيت/,'anth'],[/أسود|اسود/,'black'],[/بلوط|دهبي|ذهبي|خشبي/,'oak'],[/بني/,'brown'],[/رمادي|جراي/,'gray'],[/أبيض|ابيض/,'white']];
 const SW=[[/جوز/,'walnut'],[/بلوط|زان|موسكي/,'oak'],[/ونجي/,'wenge'],[/رمادي/,'gray'],[/أبيض|ابيض/,'white']];
@@ -511,7 +523,7 @@ async function save(chosen){
   const x=await sb.from('hz_quote_requests').insert(body).select('id,req_no').single();
   if(x.error)throw x.error;
   Q.ok=1;Q.sent=1;
-  const reqNo=x.data.req_no;try{const pr=(r.res||[]).find(z=>z.id===chosen);window.HZ_LAST_REQ={no:reqNo,sec:Q.sec,city:Q.city||'',prov:pr?pr.name:'',provs:(r.res||[]).slice(0,5).map(z=>z.name)}}catch(_){}
+  const reqNo=x.data.req_no;Q.reqNo=reqNo;try{const pr=(r.res||[]).find(z=>z.id===chosen);window.HZ_LAST_REQ={no:reqNo,sec:Q.sec,city:Q.city||'',prov:pr?pr.name:'',provs:(r.res||[]).slice(0,5).map(z=>z.name)}}catch(_){}
   const media=Array.isArray(window.HZ_PENDING_MEDIA)?window.HZ_PENDING_MEDIA.slice(0,6):[];
   let mediaError=false;
   for(let i=0;i<media.length;i++){
@@ -557,7 +569,8 @@ document.addEventListener('click',e=>{
  else if(k==='sim')openSim(v)
  else if(k==='send'){if(contactOk())hzConfirm(T('Send your quote request?','تأكيد إرسال طلب عرض السعر؟')).then(go=>{if(go)save(v)})}
  else if(k==='sendall'){if(contactOk())hzConfirm(T('Send your quote request to suitable suppliers?','تأكيد إرسال طلب عرض السعر إلى الموردين المناسبين؟')).then(go=>{if(go)save(null)})}
- else if(k==='mine'){hide();if(window.hzQuotes)hzQuotes('mine')}});
+ else if(k==='mine'){hide();if(window.hzQuotes)hzQuotes('mine')}
+ else if(k==='copyreq'){const t=String(Q.reqNo||'');const okm=()=>{if(typeof toast==='function')toast(T('Copied','اتنسخ'))};try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(okm,okm);else throw 0}catch(_){try{const i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();okm()}catch(__){}}}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#qtModal'))return;
  if(t.dataset.qi!=null){const l=Q.lines[+t.dataset.qi];l[t.dataset.f]=t.value;if(FURK.includes(t.dataset.f)){if(l.nt===undefined&&t.dataset.f!=='nt')l.nt=l.note||'';furSync(l)}if(t.dataset.f==='g'){l.name='';draw()}}
  else if(t.dataset.ud!=null&&isU())uChange(t,'change');

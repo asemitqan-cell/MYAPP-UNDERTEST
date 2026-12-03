@@ -282,7 +282,7 @@ addEventListener('load',()=>{init();setTimeout(init,600)});
  const t=setInterval(()=>{const g=document.getElementById('grid'),q=document.getElementById('q');if(!g||!q)return;clearInterval(t);
   const chk=()=>{const old=g.querySelector('.hz-sh'),v=(q.value||'').trim();
    if(!v){if(old)old.remove();return}
-   const txt=g.textContent||'';if(!/مفيش نتيج|لا توجد نتائج|No results|Nothing found/i.test(txt)){if(old)old.remove();return}
+   const emp=document.getElementById('empty');const none=(!g.children.length)||(emp&&!emp.hidden)||/مفيش نتيج|لا توجد نتائج|No results|Nothing found/i.test(g.textContent||'');if(!none){if(old)old.remove();return}
    const hit=KW.filter(k=>k[1].test(v));if(!hit.length||old)return;
    g.insertAdjacentHTML('beforeend','<div class="hz-sh" style="grid-column:1/-1;text-align:center;padding:14px"><p style="margin:0 0 10px;font-weight:700">'+T('Looking for this? Request quotes from suppliers:','بتدوّر على ده؟ اطلب عرض سعر من الموردين:')+'</p>'+hit.map(k=>'<button type="button" class="pill" data-hzs="'+k[0]+'">'+(k[0]==='upvc'?'🪟 UPVC':'🛋️ '+T('Furniture','موبيليا'))+'</button>').join(' ')+'</div>');
    g.querySelectorAll('[data-hzs]').forEach(b=>b.onclick=()=>{if(window.hzQuote)hzQuote(b.dataset.hzs)})};

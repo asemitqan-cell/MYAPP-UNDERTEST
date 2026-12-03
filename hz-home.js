@@ -280,11 +280,11 @@ addEventListener('load',()=>{init();setTimeout(init,600)});
 /* البحث: لو مفيش نتيجة والكلمة تخص قسم (شباك/باب/UPVC/موبيليا...) نعرض اختصار للقسم */
 (function(){const KW=[['upvc',/upvc|يو ?بي ?في ?سي|شباك|شبابيك|باب|ابواب|أبواب|شتر|سلك|دبل|زجاج|كريت|سلم|شاور|هاندريل|window|door/i],['furniture',/موبيليا|غرفة|غرف|مطبخ|دولاب|ركنة|سفرة|سرير|furniture|kitchen|bedroom/i]];
  const t=setInterval(()=>{const g=document.getElementById('grid'),q=document.getElementById('q');if(!g||!q)return;clearInterval(t);
-  const chk=()=>{const old=g.querySelector('.hz-sh'),v=(q.value||'').trim();
+  const chk=()=>{const old=document.querySelector('.hz-sh'),v=(q.value||'').trim();
    if(!v){if(old)old.remove();return}
-   const emp=document.getElementById('empty');const none=(!g.children.length)||(emp&&!emp.hidden)||/مفيش نتيج|لا توجد نتائج|No results|Nothing found/i.test(g.textContent||'');if(!none){if(old)old.remove();return}
+   const emp=document.getElementById('empty');const none=(!g.children.length)||(emp&&!emp.hidden)||/مفيش نتيج|لا توجد نتائج|No results|Nothing found/i.test(g.textContent||'');if(!none){if(old)old.remove();if(emp&&!g.children.length)emp.hidden=false;return}
    const hit=KW.filter(k=>k[1].test(v));if(!hit.length||old)return;
-   g.insertAdjacentHTML('beforeend','<div class="hz-sh" style="grid-column:1/-1;text-align:center;padding:14px"><p style="margin:0 0 10px;font-weight:700">'+T('Looking for this? Request quotes from suppliers:','بتدوّر على ده؟ اطلب عرض سعر من الموردين:')+'</p>'+hit.map(k=>'<button type="button" class="pill" data-hzs="'+k[0]+'">'+(k[0]==='upvc'?'🪟 UPVC':'🛋️ '+T('Furniture','موبيليا'))+'</button>').join(' ')+'</div>');
+   const host=emp||g;host.insertAdjacentHTML('afterend','<div class="hz-sh" style="grid-column:1/-1;text-align:center;padding:14px"><p style="margin:0 0 10px;font-weight:700">'+T('Looking for this? Request quotes from suppliers:','بتدوّر على ده؟ اطلب عرض سعر من الموردين:')+'</p>'+hit.map(k=>'<button type="button" class="pill" data-hzs="'+k[0]+'">'+(k[0]==='upvc'?'🪟 UPVC':'🛋️ '+T('Furniture','موبيليا'))+'</button>').join(' ')+'</div>');if(emp)emp.hidden=true;
    g.querySelectorAll('[data-hzs]').forEach(b=>b.onclick=()=>{if(window.hzQuote)hzQuote(b.dataset.hzs)})};
   new MutationObserver(chk).observe(g,{childList:true,subtree:true});q.addEventListener('input',()=>setTimeout(chk,150))},400)})();
 })();

@@ -493,7 +493,7 @@ const g=CATALOG.find(c=>c.id==='g_culture');if(g)['tools','kitchen','aid'].forEa
 const it=CATALOG.find(c=>c.id==='itx');if(it&&!it.grp.includes('itlearn'))it.grp.push('itlearn');
 Object.assign(IC,{tools:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',kitchen:'<path d="M4 11h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/><path d="M9 4v4M13 4v4"/>',aid:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M12 11v5M9.5 13.5h5M9 7V5h6v2"/>',itlearn:IC.learning});
 const ST={};
-function draw(){if(typeof cat==='undefined')return;const c=CATS.find(x=>x.id===cat);if(!c)return;const gr=$('#grid');if(!gr)return;const v=ST[cat]||'',key=cat+'|'+v;const r=gr.querySelector('.gx-root');if(r&&r.dataset.k===key)return;
+function draw(){if(typeof cat==='undefined')return;const c=CATS.find(x=>x.id===cat);if(!c){Object.keys(ST).forEach(k=>ST[k]='');return;}const gr=$('#grid');if(!gr)return;const v=ST[cat]||'',key=cat+'|'+v;const r=gr.querySelector('.gx-root');if(r&&r.dataset.k===key)return;
  const bk=(t)=>`<button type="button" class="pill" data-gx="${c.id}:" style="margin-bottom:12px">← ${t}</button>`;
  let h;const it=c.items.find(x=>x[0]===v);
  if(it)h=`<div class="rl gx-root" data-k="${key}" style="grid-column:1/-1">${bk(E(c.ar))}<div class="rt-hd" style="--a:${c.a};--b:${c.b}"><span class="rt-i">${it[1]}</span><div><h3>${E(it[2])}</h3></div></div>${it[3]}</div>`;

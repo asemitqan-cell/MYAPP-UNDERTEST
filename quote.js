@@ -14,7 +14,7 @@ const PRICEW=/(بكام|بكم|كام\s*سعر|سعر|اسعار|أسعار|تك
 const SEC_WORDS=[['installment',/(قسط|تقسيط|بالقسط|installment)/i],['nursing',/(تمريض|ممرض|حقن|كانيولا|رعاية مسنين|nursing)/i],['accessories',/(مفصلة|كالون|ترباس|مقبض|عين سحرية|اكسسوار|إكسسوار)/i],['upvc',/(upvc|يو\s*بي\s*في\s*سي|قطاع|قطاعات|شباك|شبابيك|شتر|بلكونة|دبل جلاس|سيكوريت|زجاج)/i],['furniture',/(موبيليا|اثاث|أثاث|غرفة نوم|غرف نوم|أوضة|اوضة|سفرة|ركنة|انتريه|أنتريه|دولاب|دريسنج|مطبخ|سرير|تسريحة)/i],['wood',/(خشب|أبلكاش|ابلكاش|mdf)/i],['paints',/(بويات|بويه|بوية|دهان|دهانات|نقاش)/i],['iron',/(حديد|حدادة|درابزين|بوابة|سلم)/i]];
 const ORG_G='حسب المنشأ';
 const OR={belgian:['بلجيكي','الخامات عالية الجودة'],turkish:['تركي','عالي - متوسط'],egyptian:['مصري','متوسط - أقل']};
-const Q={sec:null,step:1,system:'',ftype:'',origin:'',stats:{},sent:0,lines:[],custom:'',budget:'',city:'',contactName:'',contactPhone:'',prices:null,res:null,busy:0,msg:'',cmsg:''};
+const Q={sec:null,step:1,system:'',ftype:'',origin:'',stats:{},sent:0,lines:[],custom:'',intent:'',pay:'',budget:'',city:'',contactName:'',contactPhone:'',prices:null,res:null,busy:0,msg:'',cmsg:''};
 let AVAIL={};
 
 function ensureModal(){if($q('#qtModal'))return;
@@ -330,6 +330,7 @@ function step2HTML(){const s=sec(Q.sec),fur=Q.sec==='furniture';
 function step3HTML(){return `<h4 class="qt-h">${T('Details','تفاصيل الطلب')}</h4>
  <label style="display:block"><span>${T('Extra notes (optional)','ملاحظات إضافية (اختياري)')}</span><textarea data-qf="custom" rows="3" placeholder="${T('Anything else the supplier should know','أي تفاصيل تانية عايز المورد يعرفها (مش لازم)')}">${E(Q.custom)}</textarea></label>
  <div class="qt-2" style="margin-top:10px"><label><span>${T('Budget (optional)','ميزانيتك كام (اختياري)')}</span><input type="number" min="0" inputmode="decimal" data-qf="budget" value="${E(Q.budget)}"></label><label><span>${T('City','المدينة')}</span><input data-qf="city" value="${E(Q.city)}"></label></div>
+ <div class="qt-2" style="margin-top:10px"><label><span>${T('Request type','نوع الطلب')}</span><select data-qf="intent"><option value="buy"${Q.intent==='browse'?'':' selected'}>${T('Ready to buy','جاهز للتنفيذ')}</option><option value="browse"${Q.intent==='browse'?' selected':''}>${T('Just checking prices','بستطلع الأسعار بس')}</option></select></label><label><span>${T('Preferred payment (optional)','طريقة الدفع المفضلة (اختياري)')}</span><select data-qf="pay"><option value=""${Q.pay?'':' selected'}>${T('Not set','مش محدد')}</option><option value="cash"${Q.pay==='cash'?' selected':''}>${T('Cash on delivery','كاش عند الاستلام')}</option><option value="wallet"${Q.pay==='wallet'?' selected':''}>${T('Mobile wallet','محفظة إلكترونية')}</option><option value="instapay"${Q.pay==='instapay'?' selected':''}>${T('InstaPay','انستاباي')}</option><option value="bank"${Q.pay==='bank'?' selected':''}>${T('Bank transfer','تحويل بنكي')}</option></select></label></div>
  ${simBtns(1)}`}
 function formHTML(){const s=sec(Q.sec),st=Q.step,last=st===3;
  const body=st===1?(isU()?uHTML():step1HTML()):st===2?step2HTML():step3HTML();
@@ -504,7 +505,7 @@ async function openQuote(secId,seed,opt){
  const id=MAP[secId]||secId;if(!sec(id)){return false}
  if(!OPEN_SECS.includes(id)){if(window.HZ_AVAIL)HZ_AVAIL.say();else if(typeof toast==='function')toast(T('Coming soon. We are focusing on UPVC and furniture for now.','قريبًا. دلوقتي بنركّز على UPVC والموبيليا.'));return true}
  if(!user){try{const g=await sb.auth.signInAnonymously({options:{data:{horizon_guest_quote:true}}});if(g.error)throw g.error;user=g.data.user||g.data.session?.user||null;if(!user)throw new Error('anonymous_session_missing')}catch(e){if(typeof toast==='function')toast('طلب الضيف يحتاج تفعيل Anonymous Sign-Ins في Supabase Auth.');Q.msg='تعذر بدء طلب ضيف. يلزم تفعيل Anonymous Sign-Ins في إعدادات Supabase.';return true}}
- Q.sec=id;Q.res=null;Q.msg='';Q.cmsg='';Q.ok=0;Q.lines=[];Q.sim={};Q.cur=null;Q.open='';Q.custom=typeof seed==='string'?seed:'';Q.budget='';Q.origin='';Q.sent=0;Q.stats={};
+ Q.sec=id;Q.res=null;Q.msg='';Q.cmsg='';Q.ok=0;Q.lines=[];Q.sim={};Q.cur=null;Q.open='';Q.custom=typeof seed==='string'?seed:'';Q.intent='';Q.pay='';Q.budget='';Q.origin='';Q.sent=0;Q.stats={};
  opt=opt||{};Q.step=1;Q.system=opt.system||'';Q.ftype=opt.type&&FT[opt.type]?opt.type:'';
  show();$q('#qtBody').innerHTML='<p class="hs-box">…</p>';
  await Promise.all([loadPrices(id),id==='upvc'&&!SYSX.loaded?loadSys():0]);if(isU()){Q.lines=[];Q.cur=newDraft('win');if(Q.system){Q.cur.sys=Q.system;Q.cur.origin=HU.originOf(Q.system)}}else Q.lines=[newLine()];
@@ -517,7 +518,7 @@ async function save(chosen){
  if(!contactOk())return;
  if(!user||!user.id){Q.msg='تعذر تأمين جلسة الطلب. جرّب تاني.';draw();return}
  if(!OPEN_SECS.includes(Q.sec)){if(window.HZ_AVAIL)HZ_AVAIL.say();else if(typeof toast==='function')toast(T('Coming soon. We are focusing on UPVC and furniture for now.','قريبًا. دلوقتي بنركّز على UPVC والموبيليا.'));return}Q.msg='…';Q.ok=0;draw();
- const body={user_id:user.id,contact_name:Q.contactName.trim(),contact_phone:Q.contactPhone.trim(),request_source:user.is_anonymous?'guest':'account',section:Q.sec,lines:r.lines.map(l=>({g:l.g,name:l.name,qty:l.qty,note:l.note,cat:l.cat})),custom:[Q.custom,orgNote()].filter(Boolean).join('\\n')||null,budget:Q.budget?+Q.budget:null,city:Q.city||null,
+ const body={user_id:user.id,contact_name:Q.contactName.trim(),contact_phone:Q.contactPhone.trim(),request_source:user.is_anonymous?'guest':'account',section:Q.sec,lines:r.lines.map(l=>({g:l.g,name:l.name,qty:l.qty,note:l.note,cat:l.cat})),custom:[Q.custom,orgNote(),Q.intent==='browse'?'نوع الطلب: استطلاع أسعار بس':'',Q.pay?('طريقة الدفع المفضلة: '+({cash:'كاش عند الاستلام',wallet:'محفظة إلكترونية',instapay:'انستاباي',bank:'تحويل بنكي'})[Q.pay]):''].filter(Boolean).join('\\n')||null,budget:Q.budget?+Q.budget:null,city:Q.city||null,
   chosen_provider:chosen||null,quote:r.res.map(x=>({provider_id:x.id,total:x.total,covered:x.hit,full:x.full,price_date:x.upd||null})),status:'new'};
  try{
   const x=await sb.from('hz_quote_requests').insert(body).select('id,req_no').single();

@@ -45,7 +45,8 @@ const SECS={
  priceguide:{file:'sec-market',en:'Price Guide',ar:'دليل الأسعار',e:'📊',c:['#0EA5E9','#0369A1'],grp:'g_products',ic:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'},
  neighbors:{file:'sec-market',en:'Ask the Neighbors',ar:'اسأل أهل المنطقة',e:'🏘️',c:['#16A34A','#14532D'],grp:'g_culture',ic:'<path d="M3 11 12 3l9 8M5 10v10h14V10M10 20v-6h4v6"/>'},
  jobs:{file:'sec-jobs',en:'Jobs',ar:'وظائف',e:'💼',c:['#2563EB','#1E3A8A'],grp:'g_services',ic:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'}};
-const PRE={learning:'sec-learn'}; /* أساسيات بتتضاف فوق قسم الكتب والتعلم */
+const PRE={learning:'sec-learn',finishing:'finishing'}; /* أساسيات بتتضاف فوق قسم الكتب والتعلم + لوحة مستويات ومراحل التشطيب فوق قسم التشطيبات */
+HZS.finishing=function(){return '<div class="hzx-w"><h3>🎯 مستويات التشطيب (مقارنة تقريبية)</h3>'+'<div class="hzx-b"><b>اقتصادي</b><small>الأساس (100%) · تشطيب عملي بخامات أساسية</small></div>'+'<div class="hzx-b"><b>متوسط</b><small>أغلى بحوالي 30–50% من الاقتصادي</small></div>'+'<div class="hzx-b"><b>فوق متوسط</b><small>أغلى بحوالي 60–90% من الاقتصادي</small></div>'+'<div class="hzx-b"><b>سوبر لوكس</b><small>أغلى بحوالي 100–150% من الاقتصادي</small></div>'+'<p class="hzx-n">النسب استرشادية للمقارنة على نفس المساحة، والأسعار بتتغيّر حسب الخامات والمنطقة.</p>'+'<h3>🧱 ترتيب مراحل التشطيب</h3>'+'<div class="hzx-b"><b>الترتيب الصح</b><ul><li>تأسيس الكهرباء والسباكة</li><li>اللياسة (المحارة)</li><li>الأرضيات</li><li>النجارة</li><li>الدهانات</li><li>التركيبات: حمامات ومطابخ وأجهزة</li><li>الفرش</li></ul></div>'+'<p class="hzx-n">⚠️ كل صنعة تستنى اللي قبلها تخلص: دخول صنعة بدري بيبوّظ شغل اللي قبلها وبيضيّع فلوسك.</p></div>'};
 try{
  Object.keys(SECS).forEach(id=>{const s=SECS[id];if(!CATALOG.some(c=>c.id===id))CATALOG.push({id,en:s.en,ar:s.ar,e:s.e,c:s.c,list:[],sub:1});
   const g=CATALOG.find(c=>c.id===s.grp);if(g&&g.grp&&!g.grp.includes(id))g.grp.push(id);IC[id]=s.ic;if(typeof GEN!=='undefined'&&!GEN.includes(id))GEN.push(id)});
@@ -55,7 +56,7 @@ const R=window.render;
 function hzBackBtn(){try{const g=$q('#grid');if(!g)return;let b=$q('#hzCb');if(!b){b=document.createElement('button');b.id='hzCb';b.type='button';b.className='pill';g.before(b)}
  const par=(CATALOG.find(c=>c.grp&&c.grp.includes(cat))||{}).id;b.hidden=cat==='all';b.dataset.to=par||'all';b.textContent=(lang==='ar'?'› ':'‹ ')+L('Back','رجوع')}catch(_){}}
 window.render=function(){
- if(cat!==lastCat){depth=0;lastCat=cat}
+ if(cat!==lastCat){depth=0;try{if(lastCat==='religion'&&typeof relV!=='undefined')relV=null;if(lastCat==='kids'&&typeof KD!=='undefined'&&KD){KD.v='home';KD.s=null;KD.p=null}if(lastCat==='sports'&&typeof SP!=='undefined'&&SP)SP.v='home'}catch(_){}lastCat=cat}
  const q=$q('#q'),t=q&&q.value.trim(),g=$q('#grid');
  const s=SECS[cat];
  /* قسم محتاج ملفات لسه ما اتحمّلتش: حالة تحميل صغيرة في القسم نفسه، وبعد التحميل بيترسم لوحده */

@@ -107,7 +107,7 @@ function panel(){const el=$('#h3p'),A=ANIMALS.includes(kind),sp=A?[]:specs(),sk=
  if(sp.length)h+='<div class="h3sp">'+sp.map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>';
  if(demo&&sp.length)h+='<p class="h3n">نموذج توضيحي بأبعاد افتراضية</p>';
  if(sk)h+='<div class="h3sw"><span>اللون</span>'+sk.map(c=>'<button type="button" class="h3c'+(cur===c[0].toLowerCase()?' on':'')+'" data-h3c="'+c[0]+'" style="--c:'+c[0]+'" aria-label="'+c[1]+'" title="'+c[1]+'"></button>').join('')+'</div>';
- h+='<p class="h3t">'+(A?'دوس على الحيوان يطلّع صوته ويتحرك. جرّب تدوس على الضرع في البقرة 🥛':mode==='try'?'اضغط على أي جزء (باب، غطاء، علبة) عشان يتفتح أو يتحرك.':'المعاينة بتلف لوحدها. اسحب للف وقرّب ببصباعين.')+'</p>';
+ h+='<p class="h3t">'+(A?'دوس على الحيوان يطلّع صوته ويتحرك. جرّب تدوس على الضرع في البقرة 🥛':mode==='try'?'اضغط على أي جزء (باب، غطاء، علبة) عشان يتفتح أو يتحرك.':'المعاينة بتلف لوحدها. اسحب للف وقرّب بإصبعين.')+'</p>';
  h+='<div class="h3row"><button type="button" class="pill" data-h3a="1">افتح الكل</button><button type="button" class="pill" data-h3a="0">اقفل الكل</button>'+[['f','أمام'],['s','جنب'],['b','خلف'],['t','فوق'],['u','تحت']].map(v=>'<button type="button" class="pill" data-h3v="'+v[0]+'">'+v[1]+'</button>').join('')+'</div>';
  if(QK.includes(kind))h+='<button type="button" class="h3q" data-h3q="1">💬 اطلب عرض سعر عبر واتساب</button>';
  el.innerHTML=h;$('#h3v').dataset.bg=mode==='360'?'white':BG[kind]}

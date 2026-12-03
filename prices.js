@@ -88,7 +88,7 @@ function ddExtra(g){const F=PR.f,cats=HU.cats,c=HU.cat(F.xc)||cats[0],fs=c.field
 function cardDD(r,i,g){const sp=r.specs||{};
  const title=g.dd==='main'?base(r.name)+(sp.system?' · '+sp.system+(sp.origin?' ('+sp.origin+')':''):' · '+T('all sectors','كل القطاعات')):r.name;
  return `<div class="pr-r"><div class="pr-n"><b>${esc(title)}</b><button type="button" class="pr-x" data-pr="x:${i}">×</button></div>
- <div class="pr-p"><input type="number" inputmode="decimal" min="0" data-pi="${i}" data-k="price" value="${esc(r.price)}" placeholder="${T('Price','السعر')}"><select data-pi="${i}" data-k="unit">${g.u.map(u=>`<option value="${u}"${u===r.unit?' selected':''}>${U[u]}</option>`).join('')}</select></div>
+ <div class="pr-p"><input type="number" inputmode="decimal" min="0" data-pi="${i}" data-k="price" value="${esc(r.price)}" placeholder="${T('Price (EGP)','السعر (جنيه)')}" aria-label="${T('Price in EGP','السعر بالجنيه')}"><select data-pi="${i}" data-k="unit">${g.u.map(u=>`<option value="${u}"${u===r.unit?' selected':''}>${U[u]}</option>`).join('')}</select></div>
  <div class="pr-v"><select data-pi="${i}" data-k="vd">${VD.map(o=>`<option value="${o[0]}"${o[0]===+r.vd?' selected':''}>${T(o[2],o[1])}</option>`).join('')}</select>${age(r)}</div></div>`}
 function rowsHTML(g){const rs=PR.rows.map((r,i)=>r.g===g.k?(g.dd?cardDD(r,i,g):card(r,i,g)):'').join('');
  return g.dd?(g.dd==='main'?ddMain(g):ddExtra(g))+(rs||`<p class="pr-h">${T('No prices added here yet.','لسه ما ضفتش أسعار هنا.')}</p>`)+(rs?`<p class="pr-h">${T('Tap Save after adding or editing.','بعد الإضافة أو التعديل دوس حفظ.')}</p>`:''):rs}
@@ -110,7 +110,7 @@ function onDD(e,t){const d=t.dataset;
 
 function inst(r){const p=+r.price,sp=r.specs||{},m=+sp.months;if(!p||!m)return '';
  const fin=p*(1-(+sp.down||0)/100),tot=fin*(1+(+sp.rate||0)/100*m/12)+(+sp.fee||0);
- return `القسط الشهري ≈ ${Math.round(tot/m).toLocaleString()} (إجمالي ${Math.round(tot+p-fin).toLocaleString()})`}
+ return `القسط الشهري ≈ ${Math.round(tot/m).toLocaleString('en-US')} (إجمالي ${Math.round(tot+p-fin).toLocaleString('en-US')})`}
 
 const VD=[[3,'ساري 3 أيام','3 days'],[7,'ساري أسبوع','1 week'],[30,'ساري شهر','1 month']];
 function age(r){if(!r.id||!r.ua)return '';const d=Math.floor((Date.now()-new Date(r.ua))/864e5),ex=r.vu&&new Date(r.vu)<Date.now();
@@ -124,9 +124,9 @@ function fld(f,i,r){const v=r.specs[f[0]]==null?'':r.specs[f[0]],a=`data-pi="${i
 
 function card(r,i,g){return `<div class="pr-r"><div class="pr-n">${r.pre?`<b>${esc(r.name)}</b>`
  :`<input data-pi="${i}" data-k="name" value="${esc(r.name)}" placeholder="${T('Item name','اسم البند')}"><button type="button" class="pr-x" data-pr="x:${i}">×</button>`}</div>
- <div class="pr-p"><input type="number" inputmode="decimal" min="0" data-pi="${i}" data-k="price" value="${esc(r.price)}" placeholder="${T('Price','السعر')}"><select data-pi="${i}" data-k="unit">${g.u.map(u=>`<option value="${u}"${u===r.unit?' selected':''}>${U[u]}</option>`).join('')}</select><button type="button" class="pr-d" data-pr="t:${i}">⋯</button></div>
+ <div class="pr-p"><input type="number" inputmode="decimal" min="0" data-pi="${i}" data-k="price" value="${esc(r.price)}" placeholder="${T('Price (EGP)','السعر (جنيه)')}" aria-label="${T('Price in EGP','السعر بالجنيه')}"><select data-pi="${i}" data-k="unit">${g.u.map(u=>`<option value="${u}"${u===r.unit?' selected':''}>${U[u]}</option>`).join('')}</select><button type="button" class="pr-d" data-pr="t:${i}">⋯</button></div>
  <div class="pr-v"><select data-pi="${i}" data-k="vd">${VD.map(o=>`<option value="${o[0]}"${o[0]===+r.vd?' selected':''}>${T(o[2],o[1])}</option>`).join('')}</select>${age(r)}</div>
- <div class="pr-s"${r.open?'':' hidden'}>${g.f.map(f=>fld(f,i,r)).join('')}<label style="grid-column:1/-1">${T('Note','ملاحظة')}<input data-pi="${i}" data-k="note" value="${esc(r.note)}"></label></div>
+ <div class="pr-s"${r.open?'':' hidden'}>${g.f.map(f=>fld(f,i,r)).join('')}${fld(['price_max',T('Highest price (EGP, optional) if the price varies','أعلى سعر بالجنيه (اختياري لو السعر بيتغير)'),'n'],i,r)}<label style="grid-column:1/-1">${T('Note','ملاحظة')}<input data-pi="${i}" data-k="note" value="${esc(r.note)}"></label></div>
  ${g.inst?`<div class="pr-m" id="pri${i}">${inst(r)}</div>`:''}</div>`}
 
 let PROV=null;
@@ -138,7 +138,7 @@ function draw(){const b=document.getElementById('hsBody');if(!b)return;
  if(!PR.sec){
   const gate=!user?T('Sign in first.','سجّل دخول الأول.'):!PROV?T('Register your provider details first (My store > Provider), then add your prices.','سجّل بياناتك كمورد الأول (متجري > مقدّم الخدمة) وبعدها ضيف أسعارك.')
    :(PROV.verified?'':T('Your prices appear in quotes after your account is verified.','أسعارك بتظهر في عروض الأسعار بعد توثيق حسابك.'));
-  b.innerHTML=root(`<div class="hs-h"><button type="button" class="hs-b" data-pr="back">${bkA()}</button><h3>${T('My products & prices','منتجاتي وأسعاري')}</h3><span style="width:38px"></span></div>`+(gate?`<p class="hs-box">${gate}</p>`:'')
+  b.innerHTML=root(`<div class="hs-h"><button type="button" class="hs-b" data-pr="back">${bkA()}</button><h3>${T('My products & prices','منتجاتي وأسعاري')}</h3><span style="width:38px"></span></div>`+(gate?`<p class="hs-box">${gate}</p>`:'')+(user&&!PROV?`<button type="button" class="btn" data-pr="join">${T('Register as a supplier','سجّل كمورد')}</button>`:'')
    +`<div class="hs-g">`+(user&&PROV?S.map(s=>OPENS.includes(s.id)?`<button type="button" class="hs-r" data-pr="o:${s.id}"><span class="hs-i" style="--c:#0F766E">${s.ico}</span><span class="hs-t">${s.ar}</span><i class="hs-c">${fwA()}</i></button>`:`<div class="hs-r" style="opacity:.45;filter:grayscale(1);pointer-events:none"><span class="hs-i" style="--c:#0F766E">${s.ico}</span><span class="hs-t">${s.ar} · ${T('Coming soon','قريبًا')}</span></div>`).join(''):'')+`</div>`);return}
  const s=PR.sec,g=g$();
  b.innerHTML=root(`<div class="hs-h"><button type="button" class="hs-b" data-pr="list">${bkA()}</button><h3>${s.ico} ${s.ar}</h3><span style="width:38px"></span></div>`
@@ -152,10 +152,10 @@ async function load(id,keep){PR.sec=S.find(x=>x.id===id);if(id==='upvc'&&window.
   d.filter(x=>x.group_key===g.k&&!g.pre.includes(x.name)).forEach(x=>rows.push(mk(g,x.name,x,0)))});
  PR.rows=rows;draw()}
 
-async function bulk(){const v=prompt(T('Adjust ALL your prices (all sections) by % (e.g. 5 or -3):','زوّد (أو نزّل) كل أسعارك في كل الأقسام بنسبة % (مثال: 5 أو -3):'),'5');
+async function bulk(){const v=await hzAsk(T('Adjust ALL your prices (all sections) by % (e.g. 5 or -3):','زوّد (أو نزّل) كل أسعارك في كل الأقسام بنسبة % (مثال: 5 أو -3):'),'5',{type:'text'});
  if(v===null)return;const pct=parseFloat(String(v).replace(',','.'));
  if(isNaN(pct)||pct<-50||pct>100){PR.err=1;PR.msg=T('Invalid percentage','نسبة غير صحيحة');draw();return}
- if(!confirm(T('Apply '+pct+'% to all your prices?','تطبيق '+pct+'% على كل أسعارك؟')))return;
+ if(!(await hzConfirm(T('Apply '+pct+'% to all your prices?','تطبيق '+pct+'% على كل أسعارك؟'))))return;
  PR.busy=1;PR.err=0;PR.msg='…';draw();
  try{const r=await sb.rpc('hz_bulk_adjust_prices',{p_pct:pct});if(r.error)throw r.error;
   PR.busy=0;await load(PR.sec.id,1);PR.msg='✓ '+T('Updated '+r.data+' prices','تم تحديث '+r.data+' سعر');draw()
@@ -179,7 +179,8 @@ async function save(){const s=PR.sec,ins=[],upd=[],del=PR.del.slice();
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-pr]'),hb=document.getElementById('hsBody');if(!a||!hb||!hb.contains(a))return;
  const [k,v]=a.dataset.pr.split(':');
  if(k==='home'){PR.sec=null;PR.rows=null;PROV=await getProv();draw()}
- else if(k==='back'){PR.sec=null;if(typeof syncUI==='function')syncUI();else if(window.syncUI)window.syncUI()}
+ else if(k==='join'){const m=document.getElementById('setModal');if(m)m.hidden=true;if(typeof showStore==='function')showStore('prov')}
+  else if(k==='back'){PR.sec=null;if(typeof syncUI==='function')syncUI();else if(window.syncUI)window.syncUI()}
  else if(k==='list'){PR.sec=null;draw()}
  else if(k==='o'){load(v)}
  else if(k==='g'){PR.gi=+v;draw()}

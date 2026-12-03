@@ -73,7 +73,7 @@ if(sb)sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){RECOVERING=t
 if(RECOVERING){$('#lf').hidden=true;$('#rf').hidden=false}
 $('#rf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),pw=String(f.get('pw')||''),m=$('#rm');if(pw.length<8){m.textContent='كلمة المرور لازم 8 حروف على الأقل.';return}if(pw!==String(f.get('pw2')||'')){m.textContent='كلمتا المرور غير متطابقتين.';return}m.textContent='…';const r=await sb.auth.updateUser({password:pw});if(r.error){m.textContent=r.error.message;return}RECOVERING=false;history.replaceState(null,'',location.pathname);$('#rf').hidden=true;$('#lf').hidden=false;await sb.auth.signOut();$('#lm').textContent='تم تغيير كلمة المرور. سجّل الدخول بالجديدة.'};
 async function enter(u){me=u;const a=await sb.from('hz_admins').select('user_id').eq('user_id',u.id).maybeSingle();
-if(a.data)IS_OWNER=true;else{const g=await sb.from('hz_staff').select('*').eq('user_id',u.id).eq('active',true).maybeSingle();if(!g.data){await sb.auth.signOut();$('#lm').textContent='الحساب ده مش مدير ولا مدير قسم.';return}ST=g.data;view='pend'}
+if(a.data)IS_OWNER=true;else{const g=await sb.from('hz_staff').select('*').eq('user_id',u.id).eq('active',true).maybeSingle();if(!g.data){$('#lm').innerHTML='الحساب ده مش مدير ولا مدير قسم. <a href="index.html" style="color:inherit;font-weight:700">رجوع للتطبيق ›</a>';return}ST=g.data;view='pend'}
 $('#lf').hidden=true;$('#app').hidden=false;$('#out').hidden=false;$('#me').textContent=u.email;$('#refr').hidden=false;await load();draw()}
 async function load(){const qa=sb.from('hz_listings').select('*').order('created_at',{ascending:false}).limit(1000),[a,b]=await Promise.all([IS_OWNER?qa:qa.in('cat',ST.sections||[]),sb.from('hz_profiles').select('*').order('created_at',{ascending:false}).limit(2000)]);
 if(a.error||(IS_OWNER&&b.error)){$('#v').innerHTML='<div class="note">جداول قاعدة البيانات مش جاهزة. شغّل ملف horizon_setup.sql وبعده hz_setup.sql في Supabase الأول. ('+esc((a.error||b.error).message)+')</div>';LS=[];PR={};return}
@@ -113,7 +113,7 @@ const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.data
 if(a==='ok')r=await sb.from('hz_listings').update({status:'approved',reject_reason:null}).eq('id',id);
 else if(a==='pend')r=await sb.from('hz_listings').update({status:'pending'}).eq('id',id);
 else if(a==='no'){const why=prompt('سبب الرفض (هيظهر للعميل):');if(why===null)return;r=await sb.from('hz_listings').update({status:'rejected',reject_reason:why||'غير مطابق'}).eq('id',id)}
-else if(a==='del'){if(!confirm('تمسح الإعلان نهائي؟'))return;r=await sb.from('hz_listings').delete().eq('id',id)}
+else if(a==='del'){if(!(await hzConfirm('تمسح الإعلان نهائي؟')))return;r=await sb.from('hz_listings').delete().eq('id',id)}
 if(r&&r.error){hzE(r.error);return}await load();draw()});
 if(sb)sb.auth.getSession().then(({data})=>{if(data.session&&!RECOVERING)enter(data.session.user)});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
@@ -143,14 +143,14 @@ toast(prop?'اتبعت للمدير العام يوافق عليه.':'تم.',1);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-st]');if(!b)return;const k=b.dataset.st,id=b.dataset.id;
 if(k==='open')showStaff(id);else if(k==='new')showForm(null,id||'');else if(k==='edit')showForm(STAFF.find(x=>x.id===id));else if(k==='cancel')$('#sd').innerHTML='';
 else if(k==='tog'){const s=STAFF.find(x=>x.id===id),r=await sb.from('hz_staff').update({active:!s.active}).eq('id',id);if(r.error){hzE(r.error);return}await load();draw();showStaff(id)}
-else if(k==='del'){if(!confirm('تشيله من الشجرة؟ التابعين ليه هيتبعوا المدير العام.'))return;const r=await sb.from('hz_staff').delete().eq('id',id);if(r.error){hzE(r.error);return}await load();draw()}});
+else if(k==='del'){if(!(await hzConfirm('تشيله من الشجرة؟ التابعين ليه هيتبعوا المدير العام.')))return;const r=await sb.from('hz_staff').delete().eq('id',id);if(r.error){hzE(r.error);return}await load();draw()}});
 document.addEventListener('submit',async e=>{const f=e.target.closest('#sf');if(!f)return;e.preventDefault();const m=$('#sm');m.textContent='…';const d=new FormData(f),sid=f.dataset.id;
 const row={full_name:(d.get('name')||'').trim()||null,role:d.get('role'),parent_id:d.get('parent')||null,sections:d.getAll('sec'),permissions:d.getAll('perm'),needs_approval:!!d.get('appr'),notes:(d.get('notes')||'').trim()||null};let r;
 if(sid)r=await sb.from('hz_staff').update(row).eq('id',sid);else{const em=String(d.get('email')).trim().toLowerCase(),p=Object.values(PR).find(x=>(x.email||'').toLowerCase()===em);if(!p){m.textContent='المستخدم ده مش مسجّل في التطبيق. خليه يسجّل الأول.';return}row.user_id=p.id;row.email=p.email;if(!row.full_name)row.full_name=p.full_name||null;r=await sb.from('hz_staff').insert(row)}
 if(r.error){m.textContent=/duplicate|unique/i.test(r.error.message)?'المستخدم ده مضاف قبل كده.':r.error.message;return}
 await load();draw();if(sid)showStaff(sid)});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-px]');if(!b)return;const x=LOG.find(l=>l.id===b.dataset.id);if(!x)return;let r;
-if(b.dataset.px==='yes'){const id=x.listing_id;if(x.action==='ok')r=await sb.from('hz_listings').update({status:'approved',reject_reason:null}).eq('id',id);else if(x.action==='pend')r=await sb.from('hz_listings').update({status:'pending'}).eq('id',id);else if(x.action==='no')r=await sb.from('hz_listings').update({status:'rejected',reject_reason:x.detail||'غير مطابق'}).eq('id',id);else if(x.action==='del'){if(!confirm('تمسح الإعلان نهائي؟'))return;r=await sb.from('hz_listings').delete().eq('id',id)}if(r&&r.error){hzE(r.error);return}}
+if(b.dataset.px==='yes'){const id=x.listing_id;if(x.action==='ok')r=await sb.from('hz_listings').update({status:'approved',reject_reason:null}).eq('id',id);else if(x.action==='pend')r=await sb.from('hz_listings').update({status:'pending'}).eq('id',id);else if(x.action==='no')r=await sb.from('hz_listings').update({status:'rejected',reject_reason:x.detail||'غير مطابق'}).eq('id',id);else if(x.action==='del'){if(!(await hzConfirm('تمسح الإعلان نهائي؟')))return;r=await sb.from('hz_listings').delete().eq('id',id)}if(r&&r.error){hzE(r.error);return}}
 const g=await sb.from('hz_staff_log').update({status:b.dataset.px==='yes'?'approved':'rejected',decided_at:new Date().toISOString()}).eq('id',x.id);if(g.error){hzE(g.error);return}await load();draw()});
 
 

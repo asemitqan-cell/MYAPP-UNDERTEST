@@ -97,7 +97,7 @@ function shown(x,vals){if(!x.showIf)return true;return x.showIf.some(c=>{const v
 
 /* اسم بند الإضافات اللي المورد بيسعّره: «شباك · السلك: ثابت» */
 function extraName(cat,field,opt){const c=byK[cat],f=c&&c.fields.find(x=>x.k===field);return c&&f?c.ar+' · '+f.ar+': '+opt:''}
-function extraList(){const out=[];CATS.forEach(c=>c.fields.forEach(f=>{if(f.priced)f.opts.forEach(o=>out.push({cat:c.k,field:f.k,fieldAr:f.ar,opt:o[0],optEn:o[1],name:extraName(c.k,f.k,o[0])}))}));return out}
+function extraList(){const out=[];CATS.forEach(c=>c.fields.forEach(f=>{if(f.priced)f.opts.forEach(o=>{if(o[0]==='لا')return;out.push({cat:c.k,field:f.k,fieldAr:f.ar,opt:o[0],optEn:o[1],name:extraName(c.k,f.k,o[0])})})}));return out}
 
 window.HZ_UPVC={origins:ORIGINS,cats:CATS,cat:k=>byK[k],shown:shown,extraName:extraName,extraList:extraList,
  originOf:s=>{const o=ORIGINS.find(x=>x.sectors.some(y=>y[0]===s));return o?o.ar:''}};

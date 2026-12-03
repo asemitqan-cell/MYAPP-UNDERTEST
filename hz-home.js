@@ -267,4 +267,12 @@ const init=()=>{try{home();dock();if(!fed&&$q('#feed')){fed=1;feedRefresh()}
  const q=$q('#q');if(q&&!qb){qb=1;q.addEventListener('input',()=>{try{render()}catch(_){}})}}catch(e){}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 addEventListener('load',()=>{init();setTimeout(init,600)});
+
+/* تاب "المتاح الآن" لو مفيهوش منشورات: رسالة وأزرار بدل شاشة فاضية */
+(function(){const t=setInterval(()=>{const g=document.getElementById('grid');if(!g)return;clearInterval(t);
+ const chk=()=>{if(!isHome())return;const ex=g.querySelector('.hz-empty'),has=[...g.children].some(c=>!c.classList.contains('hz-empty')&&!c.classList.contains('qt-card'));
+  if(has){if(ex)ex.remove();return}if(ex)return;
+  g.insertAdjacentHTML('afterbegin','<div class="hz-empty" style="grid-column:1/-1;text-align:center;padding:26px 14px"><p style="margin:0 0 12px;font-weight:700">'+T('Nothing posted here yet.','لسه مفيش منشورات هنا.')+'</p><p style="margin:0 0 14px;opacity:.75">'+T('You can still request quotes from suppliers.','تقدر تطلب عرض سعر من الموردين دلوقتي.')+'</p><button type="button" class="pill" data-hzq="upvc">🪟 UPVC</button> <button type="button" class="pill" data-hzq="furniture">🛋️ '+T('Furniture','موبيليا')+'</button></div>');
+  g.querySelectorAll('[data-hzq]').forEach(b=>b.onclick=()=>{if(window.hzQuote)hzQuote(b.dataset.hzq);else{const c=document.querySelector('.qt-card[data-qs="'+b.dataset.hzq+'"]');if(c)c.click()}})};
+ new MutationObserver(chk).observe(g,{childList:true});chk()},400)})();
 })();

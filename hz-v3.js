@@ -136,7 +136,7 @@ function showModal(id){const el=$q(id);if(!el)return;
 /* ---------- مشاركة التطبيق ---------- */
 window.hzShare=function(){const u=location.href.split('#')[0];
  if(navigator.share){navigator.share({title:'Horizon',text:T('Join me on Horizon','انضم معايا على أفق'),url:u}).catch(()=>{})}
- else if(navigator.clipboard){navigator.clipboard.writeText(u).then(()=>say(T('Link copied','اللينك اتنسخ'))).catch(()=>{})}
+ else if(navigator.clipboard){navigator.clipboard.writeText(u).then(()=>say(T('Link copied','اللينك اتنسخ'))).catch(()=>{if(window.hzAsk)hzAsk(T('Copy the link','انسخ اللينك'),u,{ok:'تمام'})})}
  else say(u)};
 
 /* ---------- الطلبات ---------- */
@@ -272,9 +272,9 @@ window.hzOwner=function(){ownEnsure();showModal('#ownModal');ownDraw()};
 document.addEventListener('click',async e=>{
  const od=e.target.closest&&e.target.closest('[data-owd]');if(od&&$q('#ownModal')&&$q('#ownModal').contains(od)){const kk=od.dataset.owd;if(kk==='back')ownDraw();else owDetail(kk);return}
  const pay=e.target.closest&&e.target.closest('[data-owpay]');
- if(pay){const s=SBC();if(!s||!confirm('تأكيد إن المورد سدّد العمولة دي؟'))return;const r=await s.rpc('hzq_mark_commission',{p_deal:pay.dataset.owpay,p_paid:true});if(r.error)say(r.error.message);else{say('اتسجّل ✓');ownDraw()}return}
+ if(pay){const s=SBC();if(!s||!(await hzConfirm('تأكيد إن المورد سدّد العمولة دي؟')))return;const r=await s.rpc('hzq_mark_commission',{p_deal:pay.dataset.owpay,p_paid:true});if(r.error)say(r.error.message);else{say('اتسجّل ✓');ownDraw()}return}
  const pl=e.target.closest&&e.target.closest('[data-owplan]');
- if(pl){const s=SBC();if(!s)return;const [uid,d]=pl.dataset.owplan.split(':');if(!confirm(+d?'تفعيل الاشتراك لمدة '+d+' يوم؟':'إيقاف الاشتراك؟'))return;const r=await s.rpc('hzq_set_plan',{p_user:uid,p_days:+d});if(r.error)say(r.error.message);else{say('اتحدّث ✓');ownDraw()}return}
+ if(pl){const s=SBC();if(!s)return;const [uid,d]=pl.dataset.owplan.split(':');if(!(await hzConfirm(+d?'تفعيل الاشتراك لمدة '+d+' يوم؟':'إيقاف الاشتراك؟')))return;const r=await s.rpc('hzq_set_plan',{p_user:uid,p_days:+d});if(r.error)say(r.error.message);else{say('اتحدّث ✓');ownDraw()}return}
  if(e.target.closest&&e.target.closest('[data-owtest]')){window.hzSelfTest()}});
 
 /* ---------- فحص سريع (بعد أي رفع): ?selftest=1 أو من لوحة المالك ---------- */

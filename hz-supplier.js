@@ -63,7 +63,7 @@ const STEPS=[
  ['ضيف أسعارك ومنتجاتك','بعد القبول تضيف بنود الأسعار والمقاسات وتعدّلها أو تحذفها وقت ما تحب. أي تعديل في السعر بيظهر للعملاء على طول.'],
  ['استقبل طلبات العملاء','العميل بيطلب عرض سعر، وبيوصلك إشعار في التطبيق' +(CFG.TG_BOT?' وعلى تليجرام':'')+' فيه تفاصيل الطلب. كل ما تردّ أسرع، كل ما فرصتك أكبر.'],
  ['اتفق وقفّل الصفقة','بيانات تواصل العميل بتظهر لك لما يقبل عرضك. وبعد التنفيذ العميل بيقيّمك، والتقييم الحقيقي هو اللي بيبني سمعتك.'],
- ['العمولة','أول ٣ صفقات مجانية. بعدها بتتحاسب على عمولة بنتفق عليها معاك بعد توثيق حسابك، وبتتحدد لكل مورد على حدة، وبتتعرف قبل ما تتحاسب عليها.']
+ ['الرسوم','أول ٣ صفقات مجانية. بعدها بتحتاج اشتراك عشان تكمّل ترد على الطلبات، وبنعرّفك بالتفاصيل قبل ما تتحاسب على أي حاجة.']
 ];
 function howModal(){let m=document.getElementById('hzHow');
  if(!m){m=document.createElement('div');m.className='modal';m.id='hzHow';m.hidden=true;
@@ -96,7 +96,7 @@ function enhance(){const b=$q('#stBody'),f=$q('#pvForm');if(!b||!f||f.dataset.sv
   const c=chips(pf,o,v=>{pf.value=v});const cur=pf.value;c.mark(cur);l.querySelector('span').textContent='تخصصك';pf.placeholder='أو اكتب تخصصك بنفسك';pf.addEventListener('input',()=>c.mark(pf.value));l.before(c.el);l.style.marginTop='0'}
  /* 4) الحقل الطبي مخفي إلا لو المورد طبي أصلًا */
  const fl=lab('fld');if(fl){const med=f.querySelector('[name=fld]').value==='medical';
-  if(!med){fl.style.display='none';const a=document.createElement('button');a.type='button';a.className='sv-link';a.textContent='أنا مقدم خدمة طبية / صحية';a.onclick=()=>{fl.style.display='';a.remove()};fl.after(a)}}
+  if(!med){fl.style.display='none'}}
  /* 5) الأساسي ظاهر، والباقي في "تفاصيل تزوّد ثقة العملاء" */
  const more=document.createElement('details');more.className='sv-more';more.innerHTML='<summary>تفاصيل تزوّد ثقة العملاء (اختياري)</summary>';
  ['bn','cr','wh','ab'].forEach(n=>{const l=lab(n);if(l)more.appendChild(l)});
@@ -108,7 +108,7 @@ function enhance(){const b=$q('#stBody'),f=$q('#pvForm');if(!b||!f||f.dataset.sv
  /* 6) توضيح المطلوب وبعد الإرسال إيه */
  const go=$q('#pvGo');if(go){go.textContent=T('Send join request','ابعت طلب الانضمام');
   const n=document.createElement('div');n.className='sv-note';
-  n.innerHTML='<b>المطلوب:</b> الاسم، التخصص، رقم واتساب. <br><b>اختياري:</b> سجل تجاري أو بطاقة ضريبية، ونبذة عن شغلك.<br><b>بعد الإرسال:</b> حسابك بيبقى «قيد المراجعة» و'+E(CFG.REVIEW_TIME)+' بنقولك القبول أو بنطلب منك حاجة ناقصة. بعد القبول تقدر تضيف أسعارك وتستقبل الطلبات.<br><b>العمولة:</b> أول ٣ صفقات مجانية، وبعدها بنتفق معاك على نسبة بتتحدد لكل مورد بعد التوثيق.';go.before(n)}
+  n.innerHTML='<b>المطلوب:</b> الاسم، التخصص، رقم واتساب. <br><b>اختياري:</b> سجل تجاري أو بطاقة ضريبية، ونبذة عن شغلك.<br><b>بعد الإرسال:</b> حسابك بيبقى «قيد المراجعة» و'+E(CFG.REVIEW_TIME)+' بنقولك القبول أو بنطلب منك حاجة ناقصة. بعد القبول تقدر تضيف أسعارك وتستقبل الطلبات.<br><b>الرسوم:</b> أول ٣ صفقات مجانية، وبعدها اشتراك عشان تكمّل ترد على الطلبات (بنعرّفك بالتفاصيل قبل ما تتحاسب).';go.before(n)}
  /* 7) تليجرام */
  tgCard(f)}
 

@@ -73,11 +73,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ad]');if(b
  else if(k==='im')pick(v);else if(k==='save')save();
  else if(k==='rf')stats();
  else if(k==='finrf')fin();
- else if(k==='paid'){if(!confirm('تأكيد إن العمولة دي اتسدّدت؟'))return;sb.rpc('hzq_mark_commission',{p_deal:v,p_paid:true}).then(r=>{if(r.error)alert(r.error.message);else{toast&&toast('اتسجّل');fin()}})}
+ else if(k==='paid'){hzConfirm('تأكيد إن العمولة دي اتسدّدت؟').then(go=>{if(!go)return;sb.rpc('hzq_mark_commission',{p_deal:v,p_paid:true}).then(r=>{if(r.error)alert(r.error.message);else{toast&&toast('اتسجّل');fin()}})})}
  else if(k==='dres'){const [id,st]=v.split(':'),n=prompt('ملاحظة للطرفين (اختياري)')||'';sb.rpc('hzq_resolve_dispute',{p_id:id,p_status:st,p_note:n}).then(r=>{if(r.error)alert(r.error.message);else{toast&&toast('اتحفظ');fin()}})}
  else if(k==='cp'){if(window.HZ_STATS){const t=summary(window.HZ_STATS);try{navigator.clipboard.writeText(t);toast&&toast('اتنسخ')}catch(_){prompt('انسخ الملخص',t)}}}
  else if(k==='comm'){const v=parseFloat(($q('#adCm')||{}).value);if(!(v>=0&&v<=30)){alert('اكتب نسبة من 0 لـ 30');return}sb.from('hz_settings').upsert({key:'commission',value:{rate:Math.round(v*10)/1000},updated_at:new Date().toISOString()}).then(r=>{if(r.error)alert('مش قادر أحفظ: '+r.error.message);else{toast&&toast('اتحفظ');stats()}})}
- else if(k==='reset'&&confirm('ترجع للترتيب والأسماء الأصلية؟')){window.HZ_LAYOUT={order:[],hidden:[],img:S().img,names:{}};save().then(()=>location.reload())}
+ else if(k==='reset'){hzConfirm('ترجع للترتيب والأسماء الأصلية؟').then(go=>{if(!go)return;window.HZ_LAYOUT={order:[],hidden:[],img:S().img,names:{}};save().then(()=>location.reload())})}
  return}
  if(window.HZ_EDIT&&!panel){const t=e.target.closest('#grid .thumb');if(t){const cd=t.closest('.card'),bt=cd&&cd.querySelector('[data-item]'),k=cd&&cd.dataset.c?'c:'+cd.dataset.c:bt?'i:'+bt.dataset.cat+':'+bt.dataset.item:null;if(k){e.preventDefault();e.stopPropagation();pick(k)}}}},true);
 /* سحب وإفلات بالـpointer (شغال على الموبايل) */

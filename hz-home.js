@@ -233,7 +233,7 @@ document.addEventListener('click',e=>{
   else if(k==='quote'&&window.hzQuote)window.hzQuote(typeof cat==='undefined'?'':cat);
   else if(k==='app'){const ib=$q('#installBtn');if(ib)ib.click()}
   return}
- const tb=e.target.closest('[data-tb]');if(tb){goTab(tb.dataset.tb);return}
+ const tb=e.target.closest('#hzTabs [data-tb]');if(tb){goTab(tb.dataset.tb);return}
  const d=e.target.closest('[data-dk]');const m=$q('#hzDock .dk-m');
  if(d){const k=d.dataset.dk;
   if(k==='tg'&&m)m.hidden=!m.hidden;
@@ -273,8 +273,8 @@ addEventListener('load',()=>{init();setTimeout(init,600)});
 (function(){const t=setInterval(()=>{const g=document.getElementById('grid');if(!g)return;clearInterval(t);
  const chk=()=>{if(!isHome())return;const ex=g.querySelector('.hz-empty'),has=[...g.children].some(c=>!c.classList.contains('hz-empty')&&!c.classList.contains('qt-card'));
   if(has){if(ex)ex.remove();return}if(ex)return;
-  g.insertAdjacentHTML('afterbegin','<div class="hz-empty" style="grid-column:1/-1;text-align:center;padding:26px 14px"><p style="margin:0 0 12px;font-weight:700">'+T('Nothing posted here yet.','لسه مفيش منشورات هنا.')+'</p><p style="margin:0 0 14px;opacity:.75">'+T('You can still request quotes from suppliers.','تقدر تطلب عرض سعر من الموردين دلوقتي.')+'</p><button type="button" class="pill" data-hzq="upvc">🪟 UPVC</button> <button type="button" class="pill" data-hzq="furniture">🛋️ '+T('Furniture','موبيليا')+'</button></div>');
-  g.querySelectorAll('[data-hzq]').forEach(b=>b.onclick=()=>{if(window.hzQuote)hzQuote(b.dataset.hzq);else{const c=document.querySelector('.qt-card[data-qs="'+b.dataset.hzq+'"]');if(c)c.click()}})};
+  g.insertAdjacentHTML('afterbegin','<div class="hz-empty" style="grid-column:1/-1;text-align:center;padding:26px 14px"><p style="margin:0 0 12px;font-weight:700">'+T('Nothing posted here yet.','لسه مفيش منشورات هنا.')+'</p><p style="margin:0 0 14px;opacity:.75">'+T('You can still request quotes from suppliers.','تقدر تطلب عرض سعر من الموردين دلوقتي.')+'</p><button type="button" class="pill" data-hzs="upvc">🪟 UPVC</button> <button type="button" class="pill" data-hzs="furniture">🛋️ '+T('Furniture','موبيليا')+'</button></div>');
+  g.querySelectorAll('[data-hzs]').forEach(b=>b.onclick=()=>{if(window.hzQuote)hzQuote(b.dataset.hzs);else{const c=document.querySelector('.qt-card[data-qs="'+b.dataset.hzs+'"]');if(c)c.click()}})};
  new MutationObserver(chk).observe(g,{childList:true});chk()},400)})();
 
 /* البحث: لو مفيش نتيجة والكلمة تخص قسم (شباك/باب/UPVC/موبيليا...) نعرض اختصار للقسم */

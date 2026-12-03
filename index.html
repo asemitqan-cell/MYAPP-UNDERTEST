@@ -205,7 +205,7 @@ label select{display:block;width:100%;margin-top:4px;border:1px solid var(--line
 /* v13: splash logo without the square, only sun + lines */
 #splash .lg{width:116px!important;height:90px!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important;background:none!important}
 .mark{background:none!important;border-radius:0!important;box-shadow:none!important;color:var(--ink)!important;width:34px!important;height:30px!important}
-</style><script src="hz-security.js?v=e50d2c52"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous" data-sri="pending"></script><link rel="stylesheet" href="horizon-polish.css?v=83b37812"><style id="hzV16">
+</style><script src="hz-security.js?v=f8c60e99"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous" data-sri="pending"></script><link rel="stylesheet" href="horizon-polish.css?v=efa3438c"><style id="hzV16">
 .pb .pbt .btn.alt{background:transparent;color:var(--p);border:1.5px solid var(--p)}
 .sl small .fr{display:inline-block;margin-inline-start:2px;transform-origin:50% 90%;animation:hzFire 1.1s ease-in-out infinite;filter:drop-shadow(0 0 5px #f97316)}
 #qMic{background:transparent!important;color:var(--mut)!important;padding:0}
@@ -311,8 +311,9 @@ const ico=id=>`<svg viewBox="0 0 24 24" class="gi">${IC[id]||IC.all}</svg>`;
 function renderChips(){$('#chips').innerHTML=[{id:'all',c:['#0F766E','#155E75'],en:'Home',ar:'الرئيسية'}].concat(CATALOG.filter(c=>!c.sub)).map(c=>{const src=((window.HZ_DEMO_PHOTOS||{})[c.id]||[])[0]||((window.HZ_DEMO_PHOTOS||{}).architecture||[])[0]||'';return `<button class="tile ${c.id===cat||(c.grp&&c.grp.includes(cat))?'on':''}" data-c="${c.id}"><span class="ti" style="--a:${c.c[0]};--b:${c.c[1]};background-image:url('${src}')">${src?'':ico(c.id)}</span><b>${c.id==='all'?L('Home','الرئيسية'):N(c)}</b></button>`}).join('')}
 const GEN=['news','religion','countries','kids'];const buyL=c=>GEN.includes(c)?'':['furniture','wood','glass','upvc','perfumes','offers','electronics','appliances'].includes(c)?L('Buy','اشتري'):c==='edu'?L('Book a lesson','احجز حصة'):['services','consulting','health','events'].includes(c)?L('Book','احجز'):L('Request','اطلب','Anfragen');
 const photoCard=(p,c,cid)=>`<article class="card"><div class="thumb">${ph(p,c.c)}</div><div class="cb"><h3>${N(p)}</h3><small class="demo-photo-tag">${L('Reference photo · add your listing details','صورة استرشادية · أضف بيانات المنتج عند النشر')}</small>${buyL(cid)?`<button class="btn" data-item="${p.en}" data-cat="${cid}">${buyL(cid)}</button>`:''}</div></article>`;
+function hzMt(s,q){s=String(s).toLowerCase();return q.split(/\s+/).filter(Boolean).every(w=>s.includes(w))}
 function render(){const t=$('#q').value.trim().toLowerCase(),g=$('#grid'),cr=$('#crumb');cr.hidden=true;let h='';
-if(t){CATALOG.forEach(c=>{if(window.HZ_AVAIL&&!HZ_AVAIL.open(c.id))return;(c.types||[]).forEach(ty=>ty.photos.forEach(p=>{if((p.en+p.ar+ty.en+ty.ar+c.en+c.ar).toLowerCase().includes(t))h+=photoCard(p,c,c.id)}));(c.list||[]).forEach(x=>{const p={en:x[0],ar:x[1],src:((window.HZ_DEMO_PHOTOS||{})[c.id]||[])[0]||''};if((x[0]+x[1]+c.en+c.ar).toLowerCase().includes(t))h+=photoCard(p,c,c.id)})})}
+if(t){CATALOG.forEach(c=>{if(window.HZ_AVAIL&&!HZ_AVAIL.open(c.id))return;(c.types||[]).forEach(ty=>ty.photos.forEach(p=>{if(hzMt(p.en+p.ar+ty.en+ty.ar+c.en+c.ar,t))h+=photoCard(p,c,c.id)}));(c.list||[]).forEach(x=>{const p={en:x[0],ar:x[1],src:((window.HZ_DEMO_PHOTOS||{})[c.id]||[])[0]||''};if(hzMt(x[0]+x[1]+c.en+c.ar,t))h+=photoCard(p,c,c.id)})})}
 else if(cat==='all'){h=CATALOG.filter(c=>!c.sub).map(c=>`<article class="card" data-c="${c.id}"><div class="thumb">${ph(null,c.c,c.e)}</div><div class="cb"><h3>${N(c)}</h3><button class="btn" data-c="${c.id}">${L('Open','افتح')}</button></div></article>`).join('')}
 else if(cat==='fav'){h=favHTML()}else if(cat==='religion'){h=relUI()}else if(cat==='sports'){h=window.hzSports()}else if(cat==='kids'){h=window.hzKids()}else if((CATALOG.find(x=>x.id===cat)||{}).grp){h=window.hzGroup(cat)}else{const c=CATALOG.find(x=>x.id===cat);
  if(c.list){h=c.list.map((x,i)=>photoCard({en:x[0],ar:x[1],src:((window.HZ_DEMO_PHOTOS||{})[c.id]||[])[i%(((window.HZ_DEMO_PHOTOS||{})[c.id]||[]).length||1)]||''},c,c.id)).join('')}
@@ -1578,11 +1579,11 @@ syncUI();
 })();
 </script>
 <script src="hz-avail.js?v=7a08603a"></script>
-<script src="upvc-options.js?v=7b37b871"></script><script src="prices.js?v=dd96f1d0"></script>
-<script src="sec-quotes.js?v=e7d2c729"></script><script src="quote.js?v=43a093a2"></script><script src="taxonomy.js?v=4ab25eaa"></script><script src="hz-core.js?v=1489bfb1"></script><script src="hz-focus.js?v=adac0aa2"></script><script src="hz-share.js?v=0e1be3a3"></script><script>/* المصممين (شبابيك/أبواب/موبيليا) بيتحمّلوا أول ما تدوس عليهم بس */
+<script src="upvc-options.js?v=cb39414b"></script><script src="prices.js?v=7ebe5f16"></script>
+<script src="sec-quotes.js?v=306e56e6"></script><script src="quote.js?v=7f0ec9bd"></script><script src="taxonomy.js?v=4ab25eaa"></script><script src="hz-core.js?v=1489bfb1"></script><script src="hz-focus.js?v=adac0aa2"></script><script src="hz-share.js?v=0e1be3a3"></script><script>/* المصممين (شبابيك/أبواب/موبيليا) بيتحمّلوا أول ما تدوس عليهم بس */
 (function(){function mk(n,f){var S={__stub:1,open:function(){var a=arguments;try{delete window[n]}catch(_){window[n]=undefined}
 hzLoad(f).then(function(){var R=window[n];if(R&&!R.__stub)R.open.apply(R,a);else window[n]=S}).catch(function(){window[n]=S;alert('تعذر التحميل. تأكد من الاتصال وحاول تاني.')})}};window[n]=S}
-mk('hzDesigner','sec-designer');mk('hzDesign2','sec-designer2')})();</script><script src="sec-hub.js?v=d646902f"></script><script src="hz-home.js?v=066e85e5"></script><script src="hz-v2.js?v=9b6f98f7"></script><script src="hz-v3.js?v=a407a67d"></script><script src="hz-supplier.js?v=d04b8c1a"></script><script src="sec-quran.js?v=cdf752b9"></script>
+mk('hzDesigner','sec-designer');mk('hzDesign2','sec-designer2')})();</script><script src="sec-hub.js?v=d646902f"></script><script src="hz-home.js?v=60a2ca99"></script><script src="hz-v2.js?v=9b6f98f7"></script><script src="hz-v3.js?v=00d0d7c6"></script><script src="hz-supplier.js?v=98b12374"></script><script src="sec-quran.js?v=cdf752b9"></script>
 <script>
 /* ===== v15: phone back button = one step back inside the app (sections, kids/sports screens, popups, chat).
    Works alongside hz-core.js (hzDeeper) and sec-*.js: any pushState made by them is tracked too. ===== */

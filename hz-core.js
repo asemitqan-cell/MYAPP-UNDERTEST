@@ -92,7 +92,7 @@ function h3for(c){
  if(m){if(typeof UL==='undefined')return null;const l=UL.find(x=>x.id===m.dataset.msg);if(!l)return null;const a=l.attrs||{};
   if(a._3m==='spin'&&Array.isArray(a._3s)&&a._3s.length>=6)return{k:'spin',spin:a._3s,n:l.title,own:1};
   if(a._3m==='param'&&a._3k)return{k:a._3k,p:Object.assign({title:l.title},a._3p||{}),own:1};
-  if(l.kind==='product'){const r=h3k(l.title,l.cat);if(r)return{k:r.k,p:Object.assign({},r.p,{title:l.title+' · نموذج توضيحي'})}}
+  if(l.kind==='product'&&a._3m){const r=h3k(l.title,l.cat);if(r)return{k:r.k,p:Object.assign({},r.p,{title:l.title+' · نموذج توضيحي'})}}
   return null}
  const b=c.querySelector('[data-item][data-cat]');if(!b)return null;
  const r=h3k(b.dataset.item,b.dataset.cat);return r?{k:r.k,p:Object.assign({},r.p)}:null}

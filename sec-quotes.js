@@ -4,9 +4,10 @@
 const E=s=>typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $q=s=>document.querySelector(s);
 const secOf=id=>(window.HZ_SECTIONS||[]).find(x=>x.id===id);
-const secName=id=>{const s=secOf(id);return s?s.ico+' '+s.ar:E(id)};
+const SEN={upvc:'UPVC',furniture:'Furniture',wood:'Wood',iron:'Ironwork',paints:'Paints & coatings',accessories:'Accessories',installment:'Installment sales',nursing:'Nursing',glass:'Glass'};
+const secName=id=>{const s=secOf(id);return s?s.ico+' '+((typeof lang!=='undefined'&&lang!=='ar'&&SEN[s.id])?SEN[s.id]:s.ar):E(id)};
 const fm=n=>Math.round(+n||0).toLocaleString('en-US'),fmc=n=>fm(n)+' جنيه';
-const ago=d=>{const s=(Date.now()-new Date(d))/1000;return s<60?'دلوقتي':s<3600?'من '+Math.floor(s/60)+' دقيقة':s<86400?'من '+Math.floor(s/3600)+' ساعة':'من '+Math.floor(s/86400)+' يوم'};
+const ago=d=>{const s=(Date.now()-new Date(d))/1000,en=typeof lang!=='undefined'&&lang!=='ar';return s<60?(en?'just now':'دلوقتي'):s<3600?(en?Math.floor(s/60)+' min ago':'من '+Math.floor(s/60)+' دقيقة'):s<86400?(en?Math.floor(s/3600)+' h ago':'من '+Math.floor(s/3600)+' ساعة'):(en?Math.floor(s/86400)+' d ago':'من '+Math.floor(s/86400)+' يوم')};
 const RS={new:['جديد','#64748B'],offered:['وصلت عروض','#0F766E'],accepted:['اتقبل عرض','#2563EB'],closed:['اتقفل ✓','#067647'],cancelled:['ملغي','#B42318']};
 const DS={accepted:'اتقبل العرض',in_progress:'قيد التنفيذ',delivered:'تم التسليم',closed:'اتقفلت ✓',cancelled:'اتلغت'};
 const STEPS=['accepted','in_progress','delivered','closed'];
@@ -45,6 +46,8 @@ function ensure(){if($q('#qxModal'))return;
 const show=()=>{ensure();$q('#qxModal').hidden=false};
 const hide=()=>{const m=$q('#qxModal');if(m)m.hidden=true};
 
+const HZ_EN={"متابعة عروض الأسعار": "Quote follow-up", "🧾 طلباتي": "🧾 My requests", "📥 طلبات العملاء (للموردين)": "📥 Customer requests (suppliers)", "طلبات مفتوحة": "Open requests", "عروضي": "My offers", "صفقاتي": "My deals", "التفاصيل": "Details", "إخفاء التفاصيل": "Hide details", "اقبل العرض ده": "Accept this offer", "إلغاء الطلب": "Cancel request", "إلغاء الصفقة": "Cancel deal", "إلغاء": "Cancel", "قدّم عرض": "Make an offer", "قدّم عرضك": "Your offer", "عدّل عرضك": "Edit your offer", "لسه ما طلبتش عرض سعر. افتح قسم UPVC أو موبيليا أو تمريض واضغط \"طلب عرض سعر\".": "You have not requested a quote yet. Open UPVC, furniture or nursing and tap \"Request a quote\".", "لسه مفيش عروض. طلبك اتبعت، وهتوصلك إشعار أول ما مورد مناسب يرد.": "No offers yet. Your request was sent and you will be notified when a suitable supplier replies.", "لسه مفيش صفقات.": "No deals yet.", "لسه ما بعتّش عروض.": "You have not sent offers yet.", "وصلت عروض": "Offers received", "اتقبل عرض": "Offer accepted", "اتقفل ✓": "Closed ✓", "ملغي": "Cancelled", "اتقبل العرض": "Offer accepted", "قيد التنفيذ": "In progress", "تم التسليم": "Mark delivered", "اتقفلت ✓": "Closed ✓", "اتلغت": "Cancelled", "مستني رد العميل": "Waiting for the customer", "اتقبل ✓": "Accepted ✓", "اتقفل": "Closed", "اتسحب": "Withdrawn", "انتهت صلاحيته": "Expired", "سحب العرض": "Withdraw offer", "جدّد العرض": "Renew offer", "بدأت التنفيذ": "Start work", "أكّد إني استلمت الطلب": "Confirm I received the order", "قيّم المورد": "Rate the supplier", "ابعت التقييم": "Send rating", "تقييمك:": "Your rating:", "مستند الصفقة": "Deal document", "طباعة / حفظ PDF": "Print / save PDF", "› رجوع": "‹ Back", "إعادة المحاولة": "Retry", "التحميل أبطأ من المعتاد…": "Loading is slower than usual…", "سجّل كمورد": "Register as a supplier", "موجّه ليك": "Sent to you", "ملاحظات المورد:": "Supplier notes:", "ضمان Horizon": "Horizon guarantee", "الإجمالي بالجنيه": "Total (EGP)", "مدة التنفيذ بالأيام": "Duration in days", "جنيه": "EGP", "ميزانية": "Budget", "بيانات التواصل بتظهر هنا بعد قبول العرض.": "Contact details appear here after the offer is accepted.", "مستنيين العميل يأكّد الاستلام.": "Waiting for the customer to confirm receipt.", "العمولة المتوقعة": "Expected commission", "حسابك قيد المراجعة.": "Your account is under review.", "مورد جديد على Horizon": "New supplier on Horizon", "صفقة اتقفلت": "deals closed", "دلوقتي": "just now"};
+const trEn=h=>{if(typeof lang==='undefined'||lang==='ar')return h;Object.keys(HZ_EN).sort((a,b)=>b.length-a.length).forEach(k=>{if(HZ_EN[k]!=='')h=h.split(k).join(HZ_EN[k])});return h};
 const lineTxt=l=>E(l.name||'')+' × '+E(l.qty==null?'':l.qty)+(l.note?' <span class="qx-s">('+E(l.note)+')</span>':'');
 const linesHTML=ls=>'<ul style="margin:6px 0;padding-inline-start:18px">'+(Array.isArray(ls)?ls:[]).map(l=>'<li>'+lineTxt(l)+'</li>').join('')+'</ul>';
 const chip=(t,c)=>`<span class="qx-chip" style="background:${c}">${E(t)}</span>`;
@@ -104,7 +107,7 @@ function mineHTML(){if(X.loading&&!X.mine)return skel();
    if(deal)h+=dealCust(deal,r);
    else{
     h+=offs.length?offs.map(o=>`<div class="qx-o${o.status==='accepted'?' win':''}"><div class="qx-h"><b>${E(nm(o.provider_id))}</b><span class="qx-k">${fmc(o.total)}</span></div>${statTxt(o.provider_id)}
-      <div class="qx-s">${o.days!=null?'التنفيذ خلال '+o.days+' يوم · ':''}${ago(o.created_at)}${valTxt(o)}${adjTxt(o)}</div>${o.note?`<p>${E(o.note)}</p>`:''}
+      <div class="qx-s">${o.days!=null?'التنفيذ خلال '+o.days+' يوم · ':''}${ago(o.created_at)}${valTxt(o)}</div>${o.note?`<p><b>ملاحظات المورد:</b> ${E(o.note)}</p>`:''}${o.price_adjust_pct?`<p class="qx-s">⚠️ السعر قابل للتعديل لو سعر المادة زاد أكتر من ${E(o.price_adjust_pct)}%</p>`:''}
       ${o.status==='sent'&&r.status!=='cancelled'&&!expired(o)?`<button type="button" class="btn" data-qx="accept:${o.id}">اقبل العرض ده</button>`:chip(o.status==='sent'||o.status==='expired'?'انتهت صلاحيته':o.status==='rejected'?'اتقفل':o.status==='withdrawn'?'اتسحب':'اتقبل',o.status==='sent'||o.status==='expired'?'#B42318':'#64748B')}</div>`).join('')
      :'<p class="qx-s">لسه مفيش عروض. طلبك اتبعت، وهتوصلك إشعار أول ما مورد مناسب يرد.</p>';
     if(r.status==='new'||r.status==='offered')h+=`<button type="button" class="pill" data-qx="cancelreq:${r.id}">إلغاء الطلب</button>`}}
@@ -185,9 +188,9 @@ async function invHTML(){const id=X.inv;let d=null,r=null;
 
 /* ---------------- الرسم ---------------- */
 async function draw(){ensure();const b=$q('#qxBody');if(!b)return;
- if(X.inv){b.innerHTML=await invHTML();return}
+ if(X.inv){b.innerHTML=trEn(await invHTML());return}
  const tabs=`<div class="qx-t"><button type="button" class="qx-c${X.tab==='mine'?' on':''}" data-qx="tab:mine">🧾 طلباتي</button><button type="button" class="qx-c${X.tab==='prov'?' on':''}" data-qx="tab:prov">📥 طلبات العملاء (للموردين)</button></div>`;
- b.innerHTML=`<h3 style="margin:0">متابعة عروض الأسعار</h3>${tabs}${X.msg?`<p class="msg${X.ok?' ok':''}">${E(X.msg)}</p>`:''}${X.tab==='mine'?GUAR+mineHTML():provHTML()}`}
+ b.innerHTML=trEn(`<h3 style="margin:0">متابعة عروض الأسعار</h3>${tabs}${X.msg?`<p class="msg${X.ok?' ok':''}">${E(X.msg)}</p>`:''}${X.tab==='mine'?GUAR+mineHTML():provHTML()}`)}
 function open(tab){if(typeof user==='undefined'||!user){try{typeof toast==='function'&&toast('سجّل دخول الأول');typeof needLogin==='function'&&needLogin()}catch(_){}return}
  X.tab=tab||'mine';X.ptab=X.ptab||'open';X.msg='';X.ok=0;X.inv=null;X.myname=(typeof PROF!=='undefined'&&PROF&&PROF.full_name)||'';show();draw();X.tab==='mine'?loadMine():loadProv()}
 window.hzQuotes=open;

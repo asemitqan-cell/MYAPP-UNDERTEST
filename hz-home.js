@@ -218,6 +218,15 @@ function home(){document.documentElement.classList.add('hz-on');style();tabs();p
 }
  emptyUI();syncMore();hdrSync()}
 
+/* ---- مشاركة التطبيق: دايماً الرابط الحالي، مش رابط قديم ولا اسم ثابت ---- */
+window.hzShare=window.hzShare||function(){
+ const u=location.origin+location.pathname;
+ const t=(document.title||'').split('|')[0].split('·')[0].trim()||'Horizon';
+ const fb=()=>{if(window.hzAsk)hzAsk(T('Copy the link','انسخ اللينك'),u,{ok:T('Done','تمام')});else{alert(u)}};
+ if(navigator.share){try{navigator.share({title:t,text:t,url:u}).catch(()=>{})}catch(_){fb()}return}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(()=>{if(window.hzAsk)hzAsk(T('Link copied','اللينك اتنسخ'),u,{ok:T('Done','تمام')});else alert(u)}).catch(fb);return}
+ fb()};
+
 /* ---- زر المساعدة الواحد (القايمة الجانبية) ---- */
 function dock(){if($q('#hzDock'))return;style();
  document.body.insertAdjacentHTML('beforeend',`<div id="hzDkBk" aria-hidden="true"></div><div id="hzDock"><div class="dk-m" hidden><button type="button" data-dk="ai"><i>✦</i>${T('Ask the assistant','اسأل المساعد')}</button><button type="button" data-dk="wa"><i>💬</i>${T('WhatsApp support','واتساب خدمة العملاء')}</button><button type="button" data-dk="ord"><i>📦</i>${T('Orders','الطلبات')}</button><button type="button" data-dk="share"><i>↗</i>${T('Share Horizon','شارك Horizon')}</button></div><button type="button" class="dk-b" data-dk="tg" aria-label="${T('Help','مساعدة')}">💬</button></div>`);
@@ -279,12 +288,16 @@ addEventListener('load',()=>{init();setTimeout(init,600)});
 
 /* البحث: لو مفيش نتيجة والكلمة تخص قسم (شباك/باب/UPVC/موبيليا...) نعرض اختصار للقسم */
 (function(){const KW=[['upvc',/upvc|يو ?بي ?في ?سي|شباك|شبابيك|باب|ابواب|أبواب|شتر|سلك|دبل|زجاج|كريت|سلم|شاور|هاندريل|window|door/i],['furniture',/موبيليا|غرفة|غرف|مطبخ|دولاب|ركنة|سفرة|سرير|furniture|kitchen|bedroom/i]];
+ const feEmpty=()=>{const fe=document.getElementById('hzEmpty'),fd=document.getElementById('feed');if(fe&&fd)fe.hidden=!!fd.children.length};
  const t=setInterval(()=>{const g=document.getElementById('grid'),q=document.getElementById('q');if(!g||!q)return;clearInterval(t);
-  const chk=()=>{const old=document.querySelector('.hz-sh'),v=(q.value||'').trim();
-   if(!v){if(old)old.remove();return}
-   const emp=document.getElementById('empty');const none=(!g.children.length)||(emp&&!emp.hidden)||/مفيش نتيج|لا توجد نتائج|No results|Nothing found/i.test(g.textContent||'');if(!none){if(old)old.remove();if(emp&&!g.children.length)emp.hidden=false;return}
+  const chk=()=>{const old=document.querySelector('.hz-sug'),v=(q.value||'').trim();
+   if(!v){if(old)old.remove();feEmpty();return}
+   const emp=document.getElementById('empty');const none=(!g.children.length)||(emp&&!emp.hidden)||/مفيش نتيج|لا توجد نتائج|No results|Nothing found/i.test(g.textContent||'');if(!none){if(old)old.remove();feEmpty();return}
    const hit=KW.filter(k=>k[1].test(v));if(!hit.length||old)return;
-   const host=emp||g;host.insertAdjacentHTML('afterend','<div class="hz-sh" style="grid-column:1/-1;text-align:center;padding:14px"><p style="margin:0 0 10px;font-weight:700">'+T('Looking for this? Request quotes from suppliers:','بتدوّر على ده؟ اطلب عرض سعر من الموردين:')+'</p>'+hit.map(k=>'<button type="button" class="pill" data-hzs="'+k[0]+'">'+(k[0]==='upvc'?'🪟 UPVC':'🛋️ '+T('Furniture','موبيليا'))+'</button>').join(' ')+'</div>');if(emp)emp.hidden=true;
-   g.querySelectorAll('[data-hzs]').forEach(b=>b.onclick=()=>{if(window.hzQuote)hzQuote(b.dataset.hzs)})};
-  new MutationObserver(chk).observe(g,{childList:true,subtree:true});q.addEventListener('input',()=>setTimeout(chk,150))},400)})();
+   const host=emp||g;
+   host.insertAdjacentHTML('afterend','<div class="hz-sug" style="display:block;position:static;width:100%;max-width:100%;box-sizing:border-box;text-align:center;padding:14px 12px;margin:10px 0 4px"><p style="margin:0 0 10px;font-weight:700">'+T('Looking for this? Request quotes from suppliers:','بتدوّر على ده؟ اطلب عرض سعر من الموردين:')+'</p>'+hit.map(k=>'<button type="button" class="pill" data-hzs="'+k[0]+'">'+(k[0]==='upvc'?'🪟 UPVC':'🛋️ '+T('Furniture','موبيليا'))+'</button>').join(' ')+'</div>');
+   if(emp)emp.hidden=true;
+   const fe=document.getElementById('hzEmpty');if(fe)fe.hidden=true;
+   document.querySelectorAll('.hz-sug [data-hzs]').forEach(b=>b.onclick=()=>{if(window.hzQuote)hzQuote(b.dataset.hzs);else{const c=document.querySelector('.qt-card[data-qs="'+b.dataset.hzs+'"]');if(c)c.click()}})};
+  new MutationObserver(chk).observe(g,{childList:true,subtree:true});q.addEventListener('input',()=>setTimeout(chk,150));chk()},400)})();
 })();

@@ -1,11 +1,44 @@
 /* Horizon: لودر الأقسام الجديدة (بيحمّل ملف القسم لما تدخله بس) + إصلاح عدّاد الأذكار */
 (function(){'use strict';
-const $q=s=>document.querySelector(s),V='10',done={};
+const $q=s=>document.querySelector(s),V='11',done={};
 window.HZS=window.HZS||{};const HZB=window.HZB={};let depth=0,lastCat=null;
 window.hzDeeper=()=>{try{history.pushState({hz:1},'')}catch(_){}depth++};
 window.hzUp=()=>{if(depth>0)history.back();else{if(HZB[cat])HZB[cat]();render()}};
 addEventListener('popstate',()=>{if(window.hz3dOpen)return;if(depth>0){depth--;if(HZB[cat]){HZB[cat]();render()}}});
 window.hzLoad=n=>done[n]||(done[n]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+V;s.onload=ok;s.onerror=()=>{delete done[n];no()};document.head.appendChild(s)}));
+/* ===== v11: ملفات بتتحمّل أول ما تتطلب بس (بدل ما كلها تتحمّل مع الشاشة الرئيسية) =====
+   quote = عرض السعر + الأسعار + الطلبات + شاشة قسم UPVC/الموبيليا · ai = المساعد + المصحف · photos = صور الأقسام
+   الجلب متوازي والتنفيذ بالترتيب الأصلي. لو فشل التحميل بتتعاد المحاولة من الأول. */
+const GR={quote:['upvc-options','prices','sec-quotes','quote','sec-hub'],ai:['hz-assist','sec-quran'],photos:['horizon-section-photos']},grp={};
+const QCATS=['upvc','glass','wood','furniture','health','iron','paints'];
+const loadSeq=fs=>Promise.all(fs.map(n=>done[n]||(done[n]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+V;s.async=false;s.onload=ok;s.onerror=()=>{delete done[n];no()};document.head.appendChild(s)}))));
+window.hzNeed=k=>grp[k]||(grp[k]=loadSeq(GR[k]).then(()=>{grp[k].ok=1;try{render()}catch(_){}},e=>{delete grp[k];throw e}));
+const isOk=k=>grp[k]&&grp[k].ok;
+const failMsg=()=>{try{toast('تعذر التحميل. تأكد من الاتصال وحاول تاني.')}catch(_){alert('تعذر التحميل. تأكد من الاتصال وحاول تاني.')}};
+/* دوال عرض السعر: لو اتندهت قبل التحميل بتحمّل الملفات وبعدين تكمّل نفس النداء */
+['hzQuote','hzQuotes','hzQuoteAdd'].forEach(n=>{const st=function(){const a=arguments,me=this;return hzNeed('quote').then(()=>{const f=window[n];if(f&&!f.__stub)return f.apply(me,a)}).catch(failMsg)};st.__stub=1;window[n]=st});
+/* المساعد/البحث: أول لمسة على البحث أو الشات بتحمّل المساعد وعرض السعر (علشان تحويل الطلب لنموذج الأسئلة يشتغل). لو دوس إرسال قبل ما يخلص، بنوقفه ونعيده بعد التحميل */
+(function(){const need=()=>Promise.all([hzNeed('ai'),hzNeed('quote')]);
+ const SEL='#q,#cIn,#micBtn,#fab,#aiGo,#cGo';
+ const warm=e=>{if(isOk('ai')&&isOk('quote'))return;const t=e.target&&e.target.closest&&e.target.closest(SEL);if(t)need().catch(()=>{})};
+ document.addEventListener('focusin',warm,true);document.addEventListener('pointerdown',warm,true);
+ const hold=(e,redo)=>{if(isOk('ai')&&isOk('quote'))return;e.preventDefault();e.stopImmediatePropagation();need().then(redo,failMsg)};
+ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#aiGo,#cGo');if(t)hold(e,()=>t.click())},true);
+ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(t&&(t.id==='q'||t.id==='cIn'))hold(e,()=>t.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true})))},true);
+ const ch=document.getElementById('chat');if(ch)new MutationObserver(()=>{if(!ch.hidden&&!ch.classList.contains('min'))need().catch(()=>{})}).observe(ch,{attributes:true,attributeFilter:['hidden','class']});
+ const sm=document.getElementById('setModal');if(sm)new MutationObserver(()=>{if(!sm.hidden)hzNeed('quote').catch(()=>{})}).observe(sm,{attributes:true,attributeFilter:['hidden']});
+ if(/[?&]req=/.test(location.search))hzNeed('quote').catch(()=>{});
+})();
+/* السوق/الطلبات (marketplace.js): الزرار فوق ظاهر زي ما هو، والملف نفسه بيتحمّل أول ضغطة */
+(function(){const top=document.querySelector('header.top'),acts=top&&top.querySelector('.acts'),theme=top&&top.querySelector('#themeBtn');
+ if(!acts||document.getElementById('hmp-market-button')||document.getElementById('hmp-root'))return;
+ const ar=document.documentElement.lang==='ar'||document.body.classList.contains('ar'),lb=ar?'الطلبات':'Orders';
+ const b=document.createElement('button');b.type='button';b.id='hmp-market-button';b.className='hmp-tab ib2';b.dataset.stub='1';
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6M9 10h6M9 14h6M9 18h3.5"/></svg><span class="hmp-market-dot" aria-hidden="true"></span>';
+ b.setAttribute('aria-label',lb);b.title=lb;b.setAttribute('aria-controls','hmp-root');b.setAttribute('aria-pressed','false');
+ if(theme)acts.insertBefore(b,theme);else acts.insertAdjacentElement('afterbegin',b);
+ b.addEventListener('click',()=>{if(b.dataset.busy)return;b.dataset.busy=1;b.style.opacity='.55';
+  b.id='hmp-market-stub';hzLoad('marketplace').then(()=>{b.remove();const real=document.getElementById('hmp-market-button');if(real)real.click()},()=>{b.id='hmp-market-button';delete b.dataset.busy;b.style.opacity='';failMsg()})})})();
 const SECS={
  preachers:{file:'sec-preachers',en:'Preachers',ar:'الخطباء',e:'🎙️',c:['#047857','#064E3B'],grp:'g_culture',ic:'<path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>'},
  library:{file:'sec-library',en:'Comprehensive Library',ar:'المكتبة الشاملة',e:'📚',c:['#0F766E','#134E4A'],grp:'g_culture',ic:'<path d="M4 4h5v16H4zM10 4h5v16h-5z"/><path d="m17 5 3.5 1-4 14.5L13 19.500"/>'},
@@ -25,6 +58,10 @@ window.render=function(){
  if(cat!==lastCat){depth=0;lastCat=cat}
  const q=$q('#q'),t=q&&q.value.trim(),g=$q('#grid');
  const s=SECS[cat];
+ /* قسم محتاج ملفات لسه ما اتحمّلتش: حالة تحميل صغيرة في القسم نفسه، وبعد التحميل بيترسم لوحده */
+ const nd=[];if(cat!=='all'||t){if(!isOk('photos'))nd.push('photos');if(QCATS.includes(cat)&&!isOk('quote'))nd.push('quote');if(cat==='religion'&&!isOk('ai'))nd.push('ai')}
+ if(nd.length&&g){const c=cat;g.innerHTML='<p class="empty" style="grid-column:1/-1">جاري التحميل…</p>';
+  Promise.all(nd.map(hzNeed)).then(()=>{if(cat===c)render()}).catch(()=>{if(cat===c)g.innerHTML='<p class="msg" style="grid-column:1/-1">محتاج إنترنت. جرّب تاني.</p>'});return}
  if(s&&!t&&g){const c=cat;$q('#crumb').hidden=true;hzBackBtn();
   if(HZS[c]){g.innerHTML=HZS[c]();$q('#empty').hidden=true;return}
   g.innerHTML='<p class="empty" style="grid-column:1/-1">جاري التحميل…</p>';

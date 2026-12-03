@@ -98,7 +98,7 @@ function chips(){const c=document.getElementById('cB'),i=document.getElementById
 function rps(){document.querySelectorAll('article.post:not([data-v2])').forEach(a=>{a.dataset.v2=1;const m=a.querySelector('[data-msg]'),pb=a.querySelector('.pb');if(!m||!pb)return;const b=document.createElement('button');b.type='button';b.className='v2rp';b.dataset.v2rl=m.dataset.msg;b.dataset.t=((a.querySelector('h3')||{}).textContent||'').slice(0,80);b.textContent='\u2691';pb.append(b)});
  document.querySelectorAll('.v2rp').forEach(b=>{const t=T('Report this listing','بلّغ عن الإعلان ده','Dieses Angebot melden');b.title=t;b.setAttribute('aria-label',t)})}
 let PH=null;
-function probe(){if(PH)return;PH=[];setTimeout(()=>{const e=document.createElement('script');e.src='hz-bg.js?v=1';e.onload=()=>{PH=(window.HZ_BG||[]).slice();q()};document.head.appendChild(e)},600)}
+function probe(){if(PH)return;PH=[];const go=()=>{const e=document.createElement('script');e.src='hz-bg.js?v=1';e.onload=()=>{PH=(window.HZ_BG||[]).slice();q()};document.head.appendChild(e)};/* صور الخلفية (230 ك.ب) بتتحمّل بعد ما الرئيسية تتدهن والسبلاش يتشال، مش وهي بتنافس على الشبكة */const w=()=>{window.__hzSplashAt?setTimeout(go,300):setTimeout(w,150)};w()}
 const SEC={upvc:[1,5],glass:[1,5],furniture:[0,8,4,9],wood:[0,8,4,9],cars:[2,6],realestate:[3,7]};
 function photos(){probe();if(!PH.length)return;const R=document.documentElement,c=typeof cat==='undefined'?'all':cat,home=document.body.classList.contains('hzg');
  R.style.setProperty('--ph-upvc','url('+PH[1]+')');R.style.setProperty('--ph-furn','url('+PH[0]+')');

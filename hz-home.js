@@ -155,7 +155,7 @@ function bgTick(){if(document.hidden||!document.body.classList.contains('hzg'))r
 
 /* ---- المنشورات حسب الصفحة ---- */
 if(typeof feedFilter==='function'){const _ff=feedFilter;feedFilter=function(){const a=_ff.apply(this,arguments),k=feedIds();return a.filter(it=>it.c&&k.includes(it.c.id))}}
-function feedRefresh(){try{if(typeof feedMore==='function'&&document.body.classList.contains('hzo')){if(window.ulWake)ulWake(feedIds());feedMore(true)}}catch(_){}emptyUI();panelSync()}
+function feedRefresh(){try{if(typeof feedMore==='function'){if(window.ulWake)ulWake(feedIds());feedMore(true)}}catch(_){}emptyUI();panelSync()}
 function emptyUI(){const f=$q('#feed');if(!f)return;let p=$q('#hzEmpty');
  if(!p){p=document.createElement('p');p.id='hzEmpty';p.textContent=T('Nothing here yet, coming soon','لسه مفيش منشورات هنا، قريبًا');f.insertAdjacentElement('afterend',p);
   if(!obs&&window.MutationObserver){obs=1;new MutationObserver(emptyUI).observe(f,{childList:true})}}

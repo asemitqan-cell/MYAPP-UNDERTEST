@@ -44,7 +44,8 @@ const CATS=[
   fixedName:'شتر',
   fields:[
    {k:'motor',ar:'نوع الماتور',en:'Motor type',opts:[['سوفت','Soft'],['زانكاليوم','Zankalium']],priced:1},
-   {k:'torque',ar:'النيوتن للماتور',en:'Motor torque',opts:TORQUE,priced:1}],
+   {k:'torque',ar:'النيوتن للماتور',en:'Motor torque',opts:TORQUE,priced:1},
+   {k:'color',ar:'لون الشرائح',en:'Slat color',opts:COLORS}],
   dims:[{k:'w',ar:'العرض (سم)',en:'Width (cm)',min:60,max:600,def:''},{k:'h',ar:'الارتفاع (سم)',en:'Height (cm)',min:60,max:500,def:''}]},
  {k:'handrail',ar:'هاندريل',en:'Handrail',units:['m','piece'],
   sector:{kind:'none'},

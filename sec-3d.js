@@ -3,7 +3,7 @@
 (function(){'use strict';
 const $=s=>document.querySelector(s);
 let EMBED=null,T,R,sc,cam,root,acts=[],cvs,ov,raf=0,kind='phone',mode='try',tgt,pushed=0,skip=0,P={},spinOn=0,ticks=[];
-const view={y:.5,p:.15,d:5,fit:5,vy:0};let drag=0,lastT=0,VT=null,KL=null;const UP=['window','door','shutter','profile'],FU=['wardrobe','bed','kitchen','sofa','table'],PRO=UP.concat(FU);
+const view={y:.5,p:.15,d:5,fit:5,vy:0};let drag=0,lastT=0,VT=null,KL=null;const UP=['window','door','shutter','profile','handrail','curtain','shower'],FU=['wardrobe','bed','kitchen','sofa','table','desk','dresser','tvunit','bookcase','commode','bunk','shoe','console'],PRO=UP.concat(FU);
 function goV(y,p,d){const k=Math.PI*2;VT={y:y+k*Math.round((view.y-y)/k),p:p,d:d};view.vy=0}
 const NAMES={phone:'موبايل',laptop:'لابتوب',pc:'كمبيوتر',fridge:'ثلاجة',washer:'غسالة',pot:'حلة',plates:'أطباق وصيني',pharmacy:'علبة وشريط وزجاجة دواء',perfume:'عطر',tv:'شاشة تلفزيون',microwave:'ميكروويف',earbuds:'سماعات أذن (علبة وسماعتين)'};
 const BG={phone:'desk',laptop:'desk',pc:'desk',fridge:'kitchen',washer:'kitchen',pot:'kitchen',plates:'kitchen',pharmacy:'pharm',perfume:'room',tv:'living',microwave:'kitchen',earbuds:'desk'};
@@ -76,9 +76,9 @@ perfume(){const gl=glass(0xfbcfe8,.55),gd=mat(0xb8860b,{metalness:.9,roughness:.
  const cp=gp(0,.78,0);cy(.16,.16,.35,gd,0,.175,0,cp);act(cp,t=>{cp.position.y=.78+t*.6;cp.rotation.z=t*.4})}};
 function css(){if($('#h3css'))return;const s=document.createElement('style');s.id='h3css';s.textContent=`#hz3d[hidden]{display:none!important}#hz3d{position:fixed;inset:0;z-index:99999;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;direction:rtl}#hz3d .h3h{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}#hz3d .h3h b{flex:1;text-align:center}#hz3d .h3h button{border:1px solid var(--line);background:var(--card);border-radius:12px;width:40px;height:36px;font-size:16px;cursor:pointer}#h3v{flex:1;min-height:200px;touch-action:none;position:relative;background:#fff}#h3v canvas{display:block;width:100%;height:100%}#h3v[data-bg=white]{background:#fff}#h3v[data-bg=desk]{background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 30%),linear-gradient(#e4ebf1 0 62%,#c9d3dc 62% 64%,#a47448 64% 100%)}#h3v[data-bg=kitchen]{background:repeating-linear-gradient(90deg,transparent 0 69px,rgba(0,0,0,.07) 69px 70px),repeating-linear-gradient(0deg,transparent 0 69px,rgba(0,0,0,.07) 69px 70px),linear-gradient(#f1f5f6 0 58%,#8f959b 58% 61%,#d9c9ae 61% 100%)}#h3v[data-bg=pharm]{background:linear-gradient(#e6f4f1 0 60%,#b9ddd6 60% 63%,#f8fafa 63% 100%)}#h3v[data-bg=room]{background:linear-gradient(#efe4d3 0 64%,#d8c7ad 64% 66%,#a9805a 66% 100%)}#h3v[data-bg=living]{background:linear-gradient(#e9e4dc 0 66%,#cfc6b8 66% 68%,#8a6a4a 68% 100%)}#h3p{padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#h3p .pill.on{background:var(--p,#0F766E);color:#fff;border-color:var(--p,#0F766E)}#h3p .pill{cursor:pointer}#h3p p{flex-basis:100%;margin:0;text-align:center;font-size:13px;color:var(--mut)}`;document.head.appendChild(s)}
 const SW={up:[['#F8FAFC','أبيض'],['#E8DCC0','بيج'],['#3F454B','رمادي غامق'],['#8B5A2B','شكل خشب']],fu:[['#8B5A2B','جوزي'],['#C9A06A','بلوط فاتح'],['#F3F4F6','أبيض'],['#475569','رمادي']],sf:[['#64748B','رمادي'],['#1E3A5F','كحلي'],['#C8B89A','بيج'],['#3F6B4E','أخضر زيتي']],ki:[['#E5E7EB','أبيض رمادي'],['#8B5A2B','جوزي'],['#1F2937','أسود'],['#B8A88A','بيج']]};
-const SK={window:'up',door:'up',shutter:'up',profile:'up',wardrobe:'fu',bed:'fu',table:'fu',sofa:'sf',kitchen:'ki'};
-const DEF={window:'#f8fafc',door:'#a16207',shutter:'#f1f5f9',profile:'#f8fafc',wardrobe:'#8B5A2B',bed:'#8B5A2B',table:'#8B5A2B',sofa:'#64748b',kitchen:'#e5e7eb'};
-const QK=['window','door','shutter','profile','glass','wardrobe','bed','kitchen','sofa','table','planks'];
+const SK={window:'up',door:'up',shutter:'up',profile:'up',handrail:'up',curtain:'up',shower:'up',wardrobe:'fu',bed:'fu',table:'fu',desk:'fu',dresser:'fu',tvunit:'fu',bookcase:'fu',commode:'fu',bunk:'fu',shoe:'fu',console:'fu',sofa:'sf',kitchen:'ki'};
+const DEF={window:'#f8fafc',door:'#a16207',shutter:'#f1f5f9',profile:'#f8fafc',handrail:'#cfd4da',curtain:'#6b7280',shower:'#c7ccd1',wardrobe:'#8B5A2B',bed:'#8B5A2B',table:'#8B5A2B',desk:'#8B5A2B',dresser:'#8B5A2B',tvunit:'#8B5A2B',bookcase:'#8B5A2B',commode:'#8B5A2B',bunk:'#8B5A2B',shoe:'#8B5A2B',console:'#8B5A2B',sofa:'#64748b',kitchen:'#e5e7eb'};
+const QK=['window','door','shutter','profile','handrail','curtain','shower','glass','wardrobe','bed','kitchen','sofa','table','desk','dresser','tvunit','bookcase','commode','bunk','shoe','console','planks'];
 const WA='201040930136';
 const nv=(k,d)=>(P[k]!=null&&P[k]!==''&&!isNaN(+P[k]))?+P[k]:d;
 function colName(){const l=SW[SK[kind]]||[],c=String(P.color||DEF[kind]||'').toLowerCase(),m=l.find(x=>x[0].toLowerCase()===c);return m?m[1]:(P.color?'مخصص':'')}
@@ -87,6 +87,11 @@ function specs(){const a=[];
  if(kind==='window'){const ns=Math.round(cv('sashes',2,1,3));a.push(['المقاس',cv('w',120,50,300)+' × '+cv('h',120,50,250)+' سم'],['عدد الضلف',ns],['الفتح',P.open==='slide'&&ns>1?'جرّار':'مفصلي'])}
  else if(kind==='door')a.push(['المقاس',cv('w',90,60,140)+' × '+cv('h',210,180,260)+' سم'],['الزجاج',P.glass==='1'?'بزجاج':'بدون زجاج']);
  else if(kind==='shutter')a.push(['المقاس',cv('w',150,60,300)+' × '+cv('h',150,60,300)+' سم']);
+ else if(kind==='handrail')a.push(['الطول',cv('len',3,.5,200)+' م'],['الارتفاع',cv('h',100,60,150)+' سم']);
+ else if(kind==='curtain')a.push(['المقاس',cv('w',600,100,5000)+' × '+cv('h',600,100,5000)+' سم']);
+ else if(kind==='shower')a.push(['المقاس',cv('w',90,50,300)+' × '+cv('d',90,50,300)+' × '+cv('h',200,150,260)+' سم']);
+ else if(kind==='desk'||kind==='dresser'||kind==='tvunit'||kind==='bookcase'||kind==='commode'||kind==='shoe'||kind==='console'){const d0={desk:[140,75],dresser:[120,78],tvunit:[200,45],bookcase:[100,200],commode:[50,55],shoe:[80,120],console:[110,80]}[kind];a.push(['العرض',cv('w',d0[0],30,400)+' سم'],['الارتفاع',cv('h',d0[1],30,260)+' سم'])}
+ else if(kind==='bunk')a.push(['العرض',cv('w',90,70,120)+' سم'],['الطول','200 سم']);
  else if(kind==='wardrobe')a.push(['المقاس',cv('w',180,60,400)+' × '+cv('h',210,100,300)+' × '+cv('d',60,30,100)+' سم'],['عدد الضلف',Math.round(cv('doors',3,1,6))],['الأدراج',Math.round(cv('drawers',2,0,5))],['الأرفف',Math.round(cv('shelves',4,0,10))],['شماعة',P.rod!=='0'?'موجودة':'بدون']);
  else if(kind==='bed')a.push(['المقاس',cv('w',160,90,220)+' × '+cv('l',200,160,230)+' سم'],['ارتفاع الراس',cv('hb',110,60,160)+' سم'],['التخزين',P.storage!=='0'?'بصندوق تخزين':'بدون']);
  else if(kind==='kitchen'){const L0=cv('len',240,120,480);a.push(['الطول',L0+' سم'],['عدد الوحدات',Math.max(2,Math.round(L0/60))])}
@@ -187,8 +192,8 @@ async function mount(el,k,p){
  fit();setTimeout(fit,60)}
 function unmount(){EMBED=null}
 /* ===== v16: new 3D kinds (parametric: they read P = supplier/product params) + 360 photo viewer ===== */
-Object.assign(NAMES,{wardrobe:'دولاب',bed:'سرير',door:'باب',window:'شباك UPVC',kitchen:'مطبخ',sofa:'ركنة / كنب',table:'سفرة',car:'سيارة',shutter:'شتر',profile:'قطاع UPVC',planks:'خشب',glass:'زجاج',house:'عقار (نموذج مبسّط)'});
-Object.assign(BG,{wardrobe:'room',bed:'room',door:'wall',window:'wall',kitchen:'kitchen',sofa:'living',table:'living',car:'garage',shutter:'wall',profile:'white',planks:'shop',glass:'shop',house:'living'});
+Object.assign(NAMES,{wardrobe:'دولاب',bed:'سرير',door:'باب',window:'شباك UPVC',kitchen:'مطبخ',sofa:'ركنة / كنب',table:'سفرة',car:'سيارة',desk:'مكتب',dresser:'تسريحة',tvunit:'وحدة تلفزيون',bookcase:'مكتبة / نيش',commode:'كومودينو',bunk:'سرير دورين',shoe:'جزامة / وحدة أحذية',console:'كونسول',handrail:'هاندريل',curtain:'كريت وول',shower:'شاور',shutter:'شتر',profile:'قطاع UPVC',planks:'خشب',glass:'زجاج',house:'عقار (نموذج مبسّط)'});
+Object.assign(BG,{wardrobe:'room',bed:'room',door:'wall',window:'wall',kitchen:'kitchen',sofa:'living',table:'living',car:'garage',shutter:'wall',desk:'room',dresser:'room',tvunit:'living',bookcase:'living',commode:'room',bunk:'room',shoe:'wall',console:'wall',handrail:'white',curtain:'wall',shower:'white',profile:'white',planks:'shop',glass:'shop',house:'living'});
 const nn=(v,d,a,b)=>Math.max(a,Math.min(b,(+v)||d)),cl=d=>P.color||d;
 const wallM=()=>mat(0xe7e0d3,{roughness:.95,metalness:0});
 M.wardrobe=function(){
@@ -468,6 +473,130 @@ M.shutter=function(){
   if(P.motor==='1'||P.motor===true){const mm=mat(0x1f2937,{roughness:.5,metalness:.3});bx(.2,.2,.16,mm,W/2-.15,H+.11,.05);bx(.03,.03,.05,mat(0x22c55e,{roughness:.4,metalness:0}),W/2-.15,H+.03,.14);const c=cy(.008,.008,H*.9,dk,W/2+.12,H*.5,-.02);}
   act(g,t=>{S.forEach((s,i)=>{s.position.y=H-(i+.5)*hh*(1-t)+t*.12})},.07)
 };}
+/* ===== v17: معاينة 3D للهاندريل والكريت وول والشاور (parametric: بتقرا P زي الشباك والباب) ===== */
+const hbar=(g,x0,x1,y,z,r,m)=>{const o=cy(r,r,x1-x0,m,(x0+x1)/2,y,z,g);o.rotation.z=Math.PI/2;return o};
+M.handrail=function(){
+ const H=nn(P.h,100,60,150)/100,stair=P.place==='stair',ang=stair?nn(P.angle,33,10,55)*Math.PI/180:0,shown=stair?Math.round(nn(P.steps,8,3,10)):0,run=.28,st=P.style||'rails',tp=P.top||'round';
+ const L=stair?shown*run/Math.cos(ang):Math.max(1.2,Math.min(4,nn(P.len,3,.5,200))),
+  mt=mat(cl('#cfd4da'),{metalness:.85,roughness:.3}),wd=mat(0x8B5A2B,{roughness:.6,metalness:0}),cn=mat(0xcbc6bd,{roughness:.9,metalness:0}),
+  gt=P.glass==='frost'?glass(0xe6eef2,.75):glass(0xbfe3ff,.38),thk=P.gthick==='12'?.012:.01;
+ const g=gp();
+ if(stair){const rise=run*Math.tan(ang);for(let i=0;i<shown;i++)bx(run,rise*(i+1),.9,cn,-shown*run/2+run*(i+.5),rise*(i+1)/2,0,g);g.position.set(0,0,0)}
+ else bx(L+.2,.1,.4,cn,0,-.05,0,g);
+ const r=gp(stair?-shown*run/2:-L/2,0,stair?.36:0,g);if(stair)r.rotation.z=ang;
+ const np=Math.max(2,Math.round(L/1)+1),dx=L/(np-1),ty=H;
+ const post=x=>{bx(.045,H,.045,mt,x,H/2,0,r)};
+ if(st==='glass'){const n=Math.max(1,Math.round(L/1.1)),w=L/n;for(let i=0;i<n;i++){bx(w-.03,H-.12,thk,gt,w*(i+.5),H/2-.02,0,r);[.2,H-.2].forEach(y=>[.12,w-.12].forEach(x=>cy(.03,.03,.02,mt,w*i+x,y,0,r).rotation.x=Math.PI/2))}bx(L,.03,.06,mt,L/2,.03,0,r)}
+ else{for(let i=0;i<np;i++)post(i*dx);
+  if(st==='glassposts'){for(let i=0;i<np-1;i++)bx(dx-.07,H-.2,thk,gt,dx*(i+.5),H/2-.04,0,r);hbar(r,0,L,.1,0,.018,mt)}
+  else if(st==='balusters'){const nb=Math.floor(L/.12);for(let i=1;i<nb;i++)cy(.01,.01,H-.08,mt,i*L/nb,H/2-.04,0,r);hbar(r,0,L,.08,0,.02,mt)}
+  else if(st==='cable'){for(let k=1;k<=8;k++)hbar(r,0,L,.1+k*(H-.2)/8,0,.006,mt)}
+  else{[.3,.62].forEach(f=>hbar(r,0,L,H*f,0,.02,mt))}}
+ if(tp==='square')bx(L+.05,.045,.05,mt,L/2,H+.02,0,r);else if(tp==='wood')bx(L+.05,.05,.075,wd,L/2,H+.025,0,r);else hbar(r,-.02,L+.02,H+.02,0,.028,mt)
+};
+M.curtain=function(){
+ const w0=nn(P.w,600,100,5000),h0=nn(P.h,600,100,5000),s=Math.min(1,7/(Math.max(w0,h0)/100)),W=w0/100*s,Hh=h0/100*s,mw=nn(P.mw,150,30,400),mh=nn(P.mh,300,30,600),
+  cols=Math.max(1,Math.min(12,Math.ceil(w0/mw))),rows=Math.max(1,Math.min(12,Math.ceil(h0/mh))),cw=W/cols,ch=Hh/rows,sy=P.system||'stick',
+  al=mat(cl('#6b7280'),{metalness:.7,roughness:.4}),dk=mat(0x1f2937,{roughness:.8,metalness:.1}),sl=mat(0x94a3b8,{metalness:.9,roughness:.3}),tn=P.tint||'clear',
+  gl=glass(tn==='reflective'?0x7aa6c2:tn==='lowe'?0xa7d8d0:0xbfe3ff,(tn==='reflective'?.6:tn==='lowe'?.45:.34)+(P.gtype==='igu'?.08:0)),
+  flush=sy==='sg'||sy==='spider',capped=P.cover!=='flush'&&!flush,solid=P.panels&&P.panels.indexOf('solid')>-1;
+ bx(W+.5,.18,.7,mat(0xb8b2a6,{roughness:.95,metalness:0}),0,-.09,-.1);bx(W+.5,.18,.7,mat(0xb8b2a6,{roughness:.95,metalness:0}),0,Hh+.09,-.1);
+ const X=i=>-W/2+i*cw,Y=j=>j*ch;
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const cx=X(i)+cw/2,cy_=Y(j)+ch/2,sp=solid&&j===0&&rows>1;
+  if(sp)bx(cw-.02,ch-.02,.05,mat(0x4b5563,{metalness:.6,roughness:.5}),cx,cy_,0);
+  else bx(cw-(flush?.02:.06),ch-(flush?.02:.06),.01,gl,cx,cy_,flush?.04:0)}
+ if(!flush){for(let i=0;i<=cols;i++){bx(sy==='unit'&&i>0&&i<cols?.09:.06,Hh,.12,al,X(i),Hh/2,-.02);if(capped)bx(.08,Hh,.02,sl,X(i),Hh/2,.065);if(sy==='unit'&&i>0&&i<cols)bx(.008,Hh,.125,dk,X(i),Hh/2,-.02)}
+  for(let j=0;j<=rows;j++){bx(W,.06,.12,al,0,Y(j),-.02);if(capped)bx(W,.07,.02,sl,0,Y(j),.065)}}
+ else{for(let i=0;i<=cols;i++)bx(.012,Hh,.02,dk,X(i),Hh/2,.05);for(let j=0;j<=rows;j++)bx(W,.012,.02,dk,0,Y(j),.05);
+  if(sy==='spider'){for(let i=0;i<=cols;i++)for(let j=0;j<=rows;j++){const o=cy(.03,.03,.05,sl,X(i),Y(j),.07);o.rotation.x=Math.PI/2;bx(.02,.02,.12,sl,X(i),Y(j),-.02)}}
+  else{for(let i=0;i<=cols;i++)bx(.05,Hh,.1,al,X(i),Hh/2,-.04)}}
+ const vt=String(P.vents||'');if(vt){const ty=/tilt/.test(vt)?'tilt':/project/.test(vt)?'project':'hinged',row=rows>1?1:0,list=[];for(let i=cols>1?1:0;i<cols&&list.length<3;i+=3)list.push(i);
+  list.forEach(i=>{const cx=X(i)+cw/2,cy_=Y(row)+ch/2,pv=ty==='hinged'?gp(X(i)+.02,cy_,.05):ty==='project'?gp(cx,Y(row)+ch-.02,.05):gp(cx,Y(row)+.02,.05),
+    off=ty==='hinged'?[(cw-.04)/2,0]:ty==='project'?[0,-(ch-.04)/2]:[0,(ch-.04)/2],sg=gp(off[0],off[1],0,pv),w=cw-.06,h=ch-.06,f=.04;
+   bx(w,f,.04,sl,0,h/2-f/2,0,sg);bx(w,f,.04,sl,0,-h/2+f/2,0,sg);bx(f,h,.04,sl,-w/2+f/2,0,0,sg);bx(f,h,.04,sl,w/2-f/2,0,0,sg);bx(w-.06,h-.06,.008,glass(0xdbeafe,.3),0,0,0,sg);bx(.03,.12,.03,dk,w/2-.08,0,.03,sg);
+   act(pv,t=>{if(ty==='hinged')pv.rotation.y=-t*1.2;else pv.rotation.x=-t*(ty==='project'?.5:.35)},.1)})}
+};
+M.shower=function(){
+ const W=nn(P.w,90,50,300)/100,lo=P.layout||'straight',D=lo==='straight'?nn(P.d,90,50,300)/100:(lo==='bath'?.75:nn(P.d,90,50,300)/100),Hs=lo==='bath'?nn(P.h,150,100,200)/100:nn(P.h,200,150,260)/100,ty=P.door||'hinged',fr=P.frame==='1',
+  tn=P.tint||'clear',gl=tn==='frost'?glass(0xe6eef2,.78):tn==='bronze'?glass(0xb08d57,.5):tn==='grey'?glass(0x8a949c,.5):tn==='pattern'?glass(0xdbe7ee,.62):glass(0xbfe3ff,.3),
+  hw=mat(P.hw||'#c7ccd1',{metalness:.9,roughness:.25}),wall=mat(0xe6e1d8,{roughness:.9,metalness:0}),tray=mat(0xf3f4f6,{roughness:.6,metalness:0}),fm=mat(0x9ca3af,{metalness:.8,roughness:.35});
+ const pane=(g,w,h)=>{bx(w,h,.012,gl,0,0,0,g);if(fr){const f=.03;bx(w,f,.03,fm,0,h/2-f/2,0,g);bx(w,f,.03,fm,0,-h/2+f/2,0,g);bx(f,h,.03,fm,-w/2+f/2,0,0,g);bx(f,h,.03,fm,w/2-f/2,0,0,g)}};
+ const handle=(g,x)=>{bx(.02,.3,.025,hw,x,0,.03,g)};
+ if(lo==='bath'){bx(W,.55,D,mat(0xffffff,{roughness:.4,metalness:.05}),0,.275,0);bx(W-.12,.02,D-.12,mat(0xdfe7ee,{roughness:.3,metalness:0}),0,.56,0)}
+ else{bx(W,.08,D,tray,0,.04,0)}
+ const yb=lo==='bath'?.55:.08,Hp=Hs-(lo==='bath'?.55:.08)*(lo==='bath'?0:0);
+ const base=lo==='bath'?.55:.08,Hg=lo==='bath'?Hs-.55+.55:Hs-.08;
+ const front=(x0,x1,z)=>{const span=x1-x0,cx=(x0+x1)/2,hy=base+Hg/2;
+  if(ty==='fixed'){pane(gp(cx,hy,z),span,Hg);return}
+  if(ty==='sliding'){const a=gp(cx-span/4,hy,z-.02);pane(a,span/2+.03,Hg);const b=gp(cx+span/4,hy,z+.02);pane(b,span/2+.03,Hg);handle(b,-span/4+.08);act(b,t=>{b.position.x=cx+span/4-t*span*.46},.1);return}
+  const dw=Math.min(.9,span*.6),fw=span-dw;if(fw>.05)pane(gp(x0+fw/2,hy,z),fw,Hg);
+  const pv=gp(x0+fw,hy,z),g=gp(dw/2,0,0,pv);
+  if(ty==='folding'){const l1=dw/2-.005,g1=gp(l1/2,0,0,pv);pane(g1,l1,Hg);const pv2=gp(l1/2,0,0,g1),g2=gp(l1/2,0,0,pv2);pane(g2,l1,Hg);handle(g2,l1/2-.06);act(pv,t=>{pv.rotation.y=-t*1.1;pv2.rotation.y=t*2.1},.1);g.visible=false}
+  else{pane(g,dw-.01,Hg);handle(g,dw/2-.06);act(pv,t=>{pv.rotation.y=-t*1.5},.1)}};
+ const side=(x,z0,z1)=>{const d=z1-z0;const g=gp(x,base+Hg/2,(z0+z1)/2);g.rotation.y=Math.PI/2;pane(g,d,Hg)};
+ const wl=(x,w,z,d)=>bx(w,Hs,d,wall,x,Hs/2,z);
+ wl(0,W+.1,-D/2-.025,.05);
+ if(lo==='straight'){wl(-W/2-.025,.05,0,D);wl(W/2+.025,.05,0,D);front(-W/2,W/2,D/2)}
+ else if(lo==='bath'){wl(-W/2-.025,.05,0,D);wl(W/2+.025,.05,0,D);front(-W/2,W/2,D/2-.04)}
+ else if(lo==='corner'){wl(-W/2-.025,.05,0,D);front(-W/2,W/2,D/2);side(W/2,-D/2,D/2)}
+ else if(lo==='u'){side(-W/2,-D/2,D/2);side(W/2,-D/2,D/2);front(-W/2,W/2,D/2)}
+ else{wl(-W/2-.025,.05,0,D);const R=Math.min(W,D),cx=-W/2,cz=-D/2,gm=gl.clone();gm.side=T.DoubleSide;
+  const arc=(r,a0,a1)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,Hg,36,1,true,a0,a1-a0),gm);o.position.set(cx,base+Hg/2,cz);root.add(o);return o};
+  arc(R,0,Math.PI/4);const dr=gp(cx,0,cz);const o=new T.Mesh(new T.CylinderGeometry(R+.03,R+.03,Hg,36,1,true,Math.PI/4,Math.PI/4),gm);o.position.set(0,base+Hg/2,0);dr.add(o);bx(.025,.3,.025,hw,Math.sin(Math.PI*.4)*(R+.04),base+Hg/2,Math.cos(Math.PI*.4)*(R+.04),dr);
+  bx(.04,.03,.04,hw,cx,Hs,cz);act(dr,t=>{dr.rotation.y=-t*Math.PI/4},.1)}
+};
+/* ===== v18: موبيليا: مكتب، تسريحة، وحدة تلفزيون، مكتبة / نيش / بوفيه، كومودينو، سرير دورين، جزامة، كونسول ===== */
+const fwood=()=>mat(cl('#8B5A2B'),{roughness:.55,metalness:0}),fhd=()=>mat(0x9ca3af,{metalness:.9,roughness:.3}),finn=()=>mat(0xdcc7a0,{roughness:.7,metalness:0});
+const fdrawer=(g,x,y,z,w,h,d,body,hd,out)=>{const dr=gp(x,y,z,g);bx(w,h,.02,body,0,0,0,dr);bx(Math.min(.2,w*.5),.02,.03,hd,0,0,.025,dr);bx(w-.04,h-.04,d,finn(),0,0,-d/2,dr);act(dr,t=>{dr.position.z=z+t*(out||.3)},.1);return dr};
+M.desk=function(){
+ const W=nn(P.w,140,80,260)/100,D=nn(P.d,70,40,100)/100,H=nn(P.h,75,60,90)/100,b=fwood(),hd=fhd(),th=.035,pw=Math.min(.45,W*.35);
+ bx(W,th,D,b,0,H-th/2,0);bx(th,H-th,D-.04,b,-W/2+th/2,(H-th)/2,0);bx(W-pw-th*2,H*.5,.02,b,-pw/2,H-th-H*.25,-D/2+.03);
+ const px=W/2-pw/2;bx(pw,H-th,D-.04,finn(),px,(H-th)/2,0);bx(th,H-th,D-.04,b,W/2-th/2,(H-th)/2,0);
+ for(let i=0;i<3;i++)fdrawer(gp(),px,.12+i*((H-th-.1)/3),D/2-.02,pw-.02,(H-th-.1)/3-.01,D-.1,b,hd,.3)
+};
+M.dresser=function(){
+ const W=nn(P.w,120,70,200)/100,D=nn(P.d,45,35,60)/100,H=.78,b=fwood(),hd=fhd(),th=.035;
+ bx(W,th,D,b,0,H-th/2,0);[-1,1].forEach(s=>bx(th,H-th,D-.02,b,s*(W/2-th/2),(H-th)/2,0));bx(W,H*.5,.02,b,0,H*.4,-D/2+.02);
+ const n=3,h=(H*.55)/n;for(let i=0;i<n;i++)fdrawer(gp(),W*.18,.1+h*(i+.5)+.02,D/2-.02,W*.55-.02,h-.01,D-.1,b,hd,.28);
+ bx(W*.28,H*.55,D-.1,finn(),-W*.34,.1+H*.275,0);
+ const mh=Math.min(1.1,W*.9),mir=mat(0xcfe3f5,{metalness:.1,roughness:.1,emissive:0x3b4f63});bx(W*.7,mh,.025,b,0,H+mh/2+.02,-D/2+.02);bx(W*.7-.06,mh-.06,.012,mir,0,H+mh/2+.02,-D/2+.04);
+ bx(.4,.05,.3,mat(0xd6d3d1,{roughness:.95,metalness:0}),0,.42,D/2+.35);[-1,1].forEach(a=>[-1,1].forEach(c=>bx(.03,.4,.03,b,a*.16,.2,D/2+.35+c*.11)))
+};
+M.tvunit=function(){
+ const W=nn(P.w,200,120,360)/100,D=.4,H=.45,b=fwood(),hd=fhd(),th=.03,n=Math.max(2,Math.round(W/.55));
+ bx(W,th,D,b,0,H,0);bx(W,th,D,b,0,.1,0);for(let i=0;i<=n;i++)bx(th,H-.1,D-.02,b,-W/2+th/2+i*(W-th)/n,.1+(H-.1)/2,0);bx(W,H,.02,finn(),0,H/2,-D/2+.01);
+ for(let i=0;i<n;i++){const cx=-W/2+(i+.5)*W/n;if(i%2){fdrawer(gp(),cx,.28,D/2,W/n-.05,.2,D-.1,b,hd,.3)}else{const pv=gp(cx-(W/n-.05)/2,.28,D/2),dr=gp(0,0,0,pv);bx(W/n-.05,.3,.02,b,(W/n-.05)/2,0,0,dr);bx(.02,.12,.03,hd,(W/n-.05)-.04,0,.025,dr);act(pv,t=>{pv.rotation.y=-t*1.7},.1)}}
+ const pw=Math.min(W*.8,2.2);bx(pw,1.15,.04,mat(0x1f2937,{roughness:.8,metalness:0}),0,H+.9,-D/2-.02);const tv=Math.min(pw*.6,1.4);bx(tv,tv*.56,.03,mat(0x050505,{roughness:.2,metalness:.4}),0,H+.95,-D/2+.03)
+};
+M.bookcase=function(){
+ const W=nn(P.w,100,50,240)/100,H=nn(P.h,200,100,260)/100,D=nn(P.d,35,25,60)/100,b=fwood(),hd=fhd(),th=.025,inn=finn(),cols=[0xf87171,0x60a5fa,0xfbbf24,0x34d399,0x7c3aed];
+ shell(W,H,D,th,b,0,H/2,0,false,true);const ns=Math.max(2,Math.round((H-.7)/.34)),y0=.7;
+ for(let i=0;i<=ns;i++){const y=y0+(H-y0-th)*i/ns;bx(W-2*th,th,D-.03,inn,0,y,0);if(i<ns)for(let k=0;k<Math.floor(W/.07)&&k<14;k++)bx(.04,.2+.08*((k*7)%3)/2,.2,mat(cols[(k+i)%5],{roughness:.9,metalness:0}),-W/2+.06+k*.07,y+.12+.05,0)}
+ const glassUp=P.glass!=='0',gm=glass(0xdbeafe,.25);
+ const nd=W>.7?2:1,dw=(W-2*th)/nd;for(let i=0;i<nd;i++){const left=i===0&&nd===2||nd===1,px=nd===1?-W/2+th:(i===0?-W/2+th:W/2-th),pv=gp(px,y0/2+.02,D/2),dr=gp(0,0,0,pv),sg=(nd===1||i===0)?1:-1;bx(dw-.004,y0-.04,.02,b,sg*dw/2,0,0,dr);bx(.02,.14,.03,hd,sg*(dw-.05),0,.025,dr);act(pv,t=>{pv.rotation.y=-sg*t*1.7},.1)}
+ for(let i=0;i<nd;i++){const px=nd===1?-W/2+th:(i===0?-W/2+th:W/2-th),pv=gp(px,(y0+H)/2,D/2),dr=gp(0,0,0,pv),sg=(nd===1||i===0)?1:-1,h=H-y0-.04;bx(dw-.004,h,.015,glassUp?gm:b,sg*dw/2,0,0,dr);if(glassUp){[h/2-.02,-h/2+.02].forEach(y=>bx(dw,.04,.02,b,sg*dw/2,y,0,dr));[0,sg*dw].forEach(x=>bx(.04,h,.02,b,x,0,0,dr))}bx(.02,.12,.03,hd,sg*(dw-.05),0,.025,dr);act(pv,t=>{pv.rotation.y=-sg*t*1.7},.1)}
+};
+M.commode=function(){
+ const W=nn(P.w,50,35,70)/100,D=.4,H=.55,b=fwood(),hd=fhd();bx(W,.03,D,b,0,H-.015,0);bx(W,.03,D,b,0,.1,0);[-1,1].forEach(s=>bx(.03,H,D-.02,b,s*(W/2-.015),H/2,0));bx(W,H,.02,finn(),0,H/2,-D/2+.01);
+ [0,1].forEach(i=>fdrawer(gp(),0,.2+i*.22,D/2,W-.04,.2,D-.08,b,hd,.25));[-1,1].forEach(s=>[-1,1].forEach(c=>bx(.035,.1,.035,b,s*(W/2-.03),.05,c*(D/2-.03))))
+};
+M.bunk=function(){
+ const W=nn(P.w,90,70,120)/100,L=2.0,H=1.7,b=fwood(),ma=mat(0xf3f4f6,{roughness:.9,metalness:0}),bl=mat(0x38bdf8,{roughness:.9,metalness:0});
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(p=>bx(.06,H,.06,b,p[0]*(W/2),H/2,p[1]*(L/2)));
+ [.35,1.15].forEach((y,i)=>{bx(W,.04,L,b,0,y,0);bx(W-.04,.14,L-.04,ma,0,y+.09,0);bx(W-.05,.03,L*.5,i?mat(0xfbbf24,{roughness:.9,metalness:0}):bl,0,y+.17,L*.2);bx(.03,.3,L,b,-W/2,y+.17,0);bx(.03,.3,L,b,W/2,y+.17,0)});
+ bx(W,.5,.04,b,0,1.45,-L/2);bx(W,.5,.04,b,0,1.45,L/2);
+ const lad=gp(W/2+.04,0,L/2-.4);for(let i=0;i<5;i++)bx(.03,.04,.3,b,0,.25+i*.24,0,lad);bx(.03,1.3,.04,b,0,.65,.15,lad);bx(.03,1.3,.04,b,0,.65,-.15,lad)
+};
+M.shoe=function(){
+ const W=nn(P.w,80,50,140)/100,H=nn(P.h,120,60,200)/100,D=.35,b=fwood(),hd=fhd(),th=.025;
+ shell(W,H,D,th,b,0,H/2,0,false,true);const nd=Math.max(1,Math.round(W/.4)),dh=(H-.1)/3;
+ for(let i=1;i<3;i++)bx(W-2*th,.015,D-.04,finn(),0,.05+dh*i,0);
+ for(let i=0;i<nd;i++)for(let j=0;j<3;j++){const dw=(W-2*th)/nd-.01,pv=gp(-W/2+th+(i+.5)*(W-2*th)/nd,.05+dh*j+.02,D/2),dr=gp(0,dh/2-.02,0,pv);bx(dw,dh-.03,.02,b,0,0,0,dr);bx(dw*.5,.02,.03,hd,0,dh/2-.06,.025,dr);act(pv,t=>{pv.rotation.x=t*.9},.1)}
+};
+M.console=function(){
+ const W=nn(P.w,110,60,200)/100,D=.35,H=.8,b=fwood(),hd=fhd();bx(W,.04,D,b,0,H-.02,0);bx(W-.1,.03,D-.06,b,0,.2,0);
+ [-1,1].forEach(s=>[-1,1].forEach(c=>bx(.05,H,.05,b,s*(W/2-.04),H/2,c*(D/2-.04))));fdrawer(gp(),0,H-.1,D/2,W-.2,.12,D-.1,b,hd,.25)
+};
 M.bedroom=function(){
   const bw=nn(P.bed||P.w,160,120,220)/100,Lg=2.0,cl2=cl('#8B5A2B'),body=mat(cl2,{roughness:.55,metalness:0}),ma=mat(0xf3f4f6,{roughness:.9,metalness:0}),pi=mat(0xffffff,{roughness:.9,metalness:0}),bl=mat(0xcbd5e1,{roughness:.95,metalness:0}),mt=mat(0x9ca3af,{metalness:.9,roughness:.3}),inn=mat(0xdcc7a0,{roughness:.7,metalness:0}),classic=P.style!=='modern',hb=classic?1.25:1.1;
   const ww=P.wardrobe===false||P.wardrobe==='0'?0:nn(P.ww,240,120,500)/100,wh=nn(P.wh,240,200,300)/100,wd=Math.round(nn(P.wdoors,4,2,8)),dres=!(P.dresser===false||P.dresser==='0');

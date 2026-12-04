@@ -51,16 +51,20 @@ function svg(){clampAll();const W=D.w,H=D.h,maxW=250,maxH=290,s=Math.min(maxW/W,
 function names(){const hz=window.hzSys;return hz?hz.get().map(x=>x.n):[]}
 function panel(){const r=+D.sel.split('-')[0],c=+D.sel.split('-')[1],o=getOpen(r,c),R=rows(),area=(D.w*D.h/10000).toFixed(2);
  const sysOpts=['<option value="">أي نظام</option>'].concat(names().map(n=>`<option${D.sys===n?' selected':''}>${E(n)}</option>`)).join('');
- return `<div class="wd-svg">${D.view==='3d'?'<div id="wd3d"></div>':svg()}</div>
- <div class="wd-vt"><button type="button" data-wdb="v2d" class="${D.view==='3d'?'':'on'}">2D</button><button type="button" data-wdb="v3d" class="${D.view==='3d'?'on':''}">3D</button></div>
- ${D.view==='3d'&&D.cols*R>1?`<div class="wd-ch">${Array.from({length:R*D.cols},(_,n)=>{const rr=Math.floor(n/D.cols),cc=n%D.cols,k=rr+'-'+cc;return `<button type="button" data-wcell="${k}" class="${D.sel===k?'on':''}">${R>1?(rr===0?'علوية ':'سفلية '):''}خانة ${cc+1}</button>`}).join('')}</div>`:''}
- <div class="wd-row"><label>العرض (سم)<input type="number" inputmode="numeric" data-wd="w" value="${D.w}"></label><label>الارتفاع (سم)<input type="number" inputmode="numeric" data-wd="h" value="${D.h}"></label></div>
- <div class="wd-row"><div class="wd-st"><span>الأعمدة</span><button type="button" data-wdb="cols-">−</button><b>${D.cols}</b><button type="button" data-wdb="cols+">＋</button></div>
-  <div class="wd-st"><span>سوفاليس علوي</span><button type="button" data-wdb="tr0" class="${D.tr?'':'on'}">لا</button><button type="button" data-wdb="tr1" class="${D.tr?'on':''}">أيوه</button></div></div>
- ${D.tr>0?`<div class="wd-row"><label>ارتفاع السوفاليس (سم)<input type="number" inputmode="numeric" data-wd="tr" value="${D.tr}"></label></div>`:''}
- ${D.cols>1?`<div class="wd-row">${D.cw.map((w,i)=>`<label>عمود ${i+1} (سم)<input type="number" inputmode="numeric" data-wdcw="${i}" value="${w}"></label>`).join('')}</div>`:''}
- <div class="wd-h">الخانة المختارة: ${R>1?(r===0?'علوية':'سفلية')+' · ':''}عمود ${c+1}</div>
- <div class="wd-op">${Object.keys(OPEN).map(k=>`<button type="button" data-wdo="${k}" class="${o===k?'on':''}"><i>${OPEN[k][1]}</i>${OPEN[k][0]}</button>`).join('')}</div>
+ const tiles=Object.keys(OPEN).map(k=>`<div class="wd-part${o===k?' on':''}" data-wdp="${k}" role="button" aria-label="${OPEN[k][0]}"><i>${OPEN[k][1]}</i><span>${OPEN[k][0]}</span></div>`).join('')
+  +`<div class="wd-part${D.tr?' on':''}" data-wdp="tr" role="button" aria-label="سوفاليس"><i>▤</i><span>سوفاليس</span></div>`
+  +`<div class="wd-part" data-wdp="col" role="button" aria-label="تقسيم"><i>⫿</i><span>تقسيم</span></div>`;
+ const cells3d=D.view==='3d'&&D.cols*R>1?`<div class="wd-ch">${Array.from({length:R*D.cols},(_,n)=>{const rr=Math.floor(n/D.cols),cc=n%D.cols,k=rr+'-'+cc;return `<button type="button" data-wcell="${k}" class="${D.sel===k?'on':''}">${R>1?(rr===0?'علوية ':'سفلية '):''}خانة ${cc+1}</button>`}).join('')}</div>`:'';
+ return `<div class="wd-stage"><div class="wd-rail">${tiles}</div><div class="wd-canvas" id="wdCv">${D.view==='3d'?'<div id="wd3d"></div>':svg()}<div class="wd-toast" id="wdToast"></div></div></div>
+ <div class="wd-bar"><div class="wd-seg"><button type="button" data-wdb="v2d" class="${D.view==='3d'?'':'on'}">2D</button><button type="button" data-wdb="v3d" class="${D.view==='3d'?'on':''}">3D</button></div></div>
+ ${cells3d}
+ <details class="wd-set" open><summary>المقاسات</summary>
+  <div class="wd-row"><label>العرض (سم)<input type="number" inputmode="numeric" data-wd="w" value="${D.w}"></label><label>الارتفاع (سم)<input type="number" inputmode="numeric" data-wd="h" value="${D.h}"></label></div>
+  <div class="wd-row"><div class="wd-st"><span>الأعمدة</span><button type="button" data-wdb="cols-">−</button><b>${D.cols}</b><button type="button" data-wdb="cols+">＋</button></div><div class="wd-st"><span>سوفاليس علوي</span><button type="button" data-wdb="tr0" class="${D.tr?'':'on'}">لا</button><button type="button" data-wdb="tr1" class="${D.tr?'on':''}">أيوه</button></div></div>
+  ${D.tr>0?`<div class="wd-row"><label>ارتفاع السوفاليس (سم)<input type="number" inputmode="numeric" data-wd="tr" value="${D.tr}"></label></div>`:''}
+  ${D.cols>1?`<div class="wd-row">${D.cw.map((w,i)=>`<label>عمود ${i+1} (سم)<input type="number" inputmode="numeric" data-wdcw="${i}" value="${w}"></label>`).join('')}</div>`:''}
+ </details>
+ <div class="wd-h">الخانة المختارة: ${R>1?(r===0?'علوية':'سفلية')+' · ':''}عمود ${c+1} · ${OPEN[o][0]}</div>
  <div class="wd-h">النظام واللون والزجاج</div>
  <label class="wd-l">النظام<select data-wd="sys">${sysOpts}</select></label>
  <div class="wd-ch">${Object.keys(COLORS).map(k=>`<button type="button" data-wdcol="${k}" class="${D.color===k?'on':''}"><i style="background:${COLORS[k][1]}"></i>${COLORS[k][0]}</button>`).join('')}</div>
@@ -89,10 +93,34 @@ function css(){if($q('#wdCss'))return;const s=document.createElement('style');s.
 #wdModal .wd-op{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#wdModal .wd-op button{display:grid;gap:2px;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 2px;font:inherit;font-size:11px;font-weight:600;cursor:pointer}#wdModal .wd-op button i{font-style:normal;font-size:16px}#wdModal .wd-op button.on{border:2px solid var(--p);color:var(--p)}
 #wdModal .wd-ch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#wdModal .wd-ch button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}#wdModal .wd-ch button.on{border:2px solid var(--p);color:var(--p)}#wdModal .wd-ch i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
 #wdModal .wd-vt{display:flex;gap:8px;margin:-2px 0 2px}#wdModal .wd-vt button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}#wdModal .wd-vt button.on{background:var(--p);border-color:var(--p);color:#fff}#wdModal .wd-svg #wd3d{width:100%}
-#wdModal .wd-sum{margin:2px 0;font-weight:800}#wdModal .wd-act{display:flex;gap:8px}#wdModal .wd-act .btn{flex:1}`;document.head.appendChild(s)}
+#wdModal .wd-sum{margin:2px 0;font-weight:800}#wdModal .wd-act{display:flex;gap:8px}#wdModal .wd-act .btn{flex:1}
+#wdBody{padding:10px 12px calc(20px + env(safe-area-inset-bottom))}
+#wdModal .wd-stage{display:flex;gap:8px;align-items:flex-start;direction:rtl}
+#wdModal .wd-canvas{position:relative;flex:1;min-width:0;background:#e5e7eb;border:1px solid var(--line);border-radius:18px;padding:6px;min-height:300px;display:grid;place-items:center;transition:border-color .15s,box-shadow .15s}
+[data-theme=dark] #wdModal .wd-canvas{background:#1f2937}
+#wdModal .wd-canvas.hit{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 22%,transparent)}
+#wdModal .wd-rail{flex:0 0 96px;display:flex;flex-direction:column;gap:6px;max-height:560px;overflow-y:auto;padding:2px;touch-action:pan-y}
+#wdModal .wd-part{position:relative;display:grid;justify-items:center;gap:1px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:7px 3px 6px;font-size:10.5px;font-weight:800;text-align:center;line-height:1.15;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:border-color .15s,background .15s,transform .1s}
+#wdModal .wd-part:active{transform:scale(.96)}
+#wdModal .wd-part i{font-style:normal;font-size:16px;line-height:1.05}
+#wdModal .wd-part.on{border-color:var(--p);background:color-mix(in srgb,var(--p) 12%,var(--card));color:var(--p)}
+#wdModal [data-wcell].tgt rect{stroke:#0F766E;stroke-width:2.6}
+#wdModal .wd-bar{display:flex;gap:8px}#wdModal .wd-seg{display:flex;gap:6px;flex:1}
+#wdModal .wd-seg button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 4px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+#wdModal .wd-seg button.on{background:var(--p);border-color:var(--p);color:#fff}
+#wdModal .wd-set{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:0 12px;margin:0}
+#wdModal .wd-set>summary{list-style:none;padding:11px 2px;font-weight:800;font-size:13.5px;cursor:pointer;display:flex;justify-content:space-between}
+#wdModal .wd-set>summary::-webkit-details-marker{display:none}
+#wdModal .wd-set>summary::after{content:'▾';color:var(--mut)}
+#wdModal .wd-set[open]>summary::after{content:'▴'}
+#wdModal .wd-set .wd-row{padding-bottom:10px}
+#wdModal .wd-l{display:grid;gap:3px;font-size:12px;color:var(--mut)}
+.wd-ghost{position:fixed;z-index:99999;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:6px;background:#0F766E;color:#fff;border-radius:999px;padding:9px 15px;font:inherit;font-weight:800;font-size:13px;box-shadow:0 12px 26px -8px rgba(0,0,0,.5);transform:translate(-50%,-50%)}
+#wdModal .wd-toast{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--p);color:#fff;border-radius:999px;padding:5px 13px;font-size:12px;font-weight:800;opacity:0;transition:opacity .18s;pointer-events:none;z-index:2;white-space:nowrap}
+#wdModal .wd-toast.on{opacity:1}`;document.head.appendChild(s)}
 
 function open(pre){css();if(!built){built=1;document.body.insertAdjacentHTML('beforeend','<div id="wdModal" hidden><div class="wd-top"><div><b>🪟 مصمم الشبابيك</b><small>اضغط على أي خانة وغيّر نوع الفتح</small></div><button type="button" class="pill" data-wdb="close">✕ إغلاق</button></div><div id="wdBody"></div></div>')}
- if(pre&&pre.w){D.w=pre.w;D.h=pre.h}if(pre&&pre.sys!=null)D.sys=pre.sys;clampAll();even();D.cells={};D.sel='0-0';D.msg='';D.view='2d';
+ if(pre&&pre.w){D.w=pre.w;D.h=pre.h}if(pre&&pre.sys!=null)D.sys=pre.sys;clampAll();even();D.cells={};D.sel='0-0';D.msg='';D.view='2d';DRG=null;
  $q('#wdModal').hidden=false;document.body.style.overflow='hidden';draw();
  if(window.hzSys&&!window.hzSys._d){window.hzSys._d=1;hzSys.load().then(draw)}}
 function close(){const m=$q('#wdModal');if(m)m.hidden=true;document.body.style.overflow='';try{window.hz3d&&hz3d.unmount()}catch(_){}}
@@ -131,5 +159,48 @@ document.addEventListener('change',e=>{const m=$q('#wdModal');if(!m||m.hidden||!
  else if(d.wd==='sys'){D.sys=t.value}
  else if(d.wdcw!=null){const i=+d.wdcw,v=Math.max(10,Math.round(+t.value||10)),j=i===D.cols-1?i-1:D.cols-1;const rest=D.cw.reduce((a,x,n)=>n===i||n===j?a:a+x,0),other=D.w-rest-v;
   if(other>=10){D.cw[i]=v;D.cw[j]=other}draw()}});
-window.hzDesigner={open,close};
+/* ---------- سحب القطع من الرف على الشباك ---------- */
+let DRG=null;
+function wdCanvasEl(){return $q('#wdCv')}
+function inCv(x,y){const c=wdCanvasEl();if(!c)return false;const r=c.getBoundingClientRect();return x>=r.left-8&&x<=r.right+8&&y>=r.top-8&&y<=r.bottom+8}
+function cellAt(x,y){const el=document.elementFromPoint(x,y);if(!el||!el.closest)return null;const g=el.closest('[data-wcell]');return g?g.dataset.wcell:null}
+function hiCell(k){document.querySelectorAll('#wdModal [data-wcell]').forEach(g=>g.classList.toggle('tgt',!!k&&g.dataset.wcell===k))}
+function flash(msg){const t=$q('#wdToast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(flash._t);flash._t=setTimeout(()=>{t.classList.remove('on')},1200)}
+function applyTile(k,cell){
+ if(k==='tr'){D.tr=D.tr||Math.round(D.h*.25);D.cells={};D.sel='1-0';draw();flash('سوفاليس علوي');return}
+ if(k==='col'){if(D.cols>=4){flash('الحد الأقصى ٤ أعمدة');return}D.cols++;even();D.cells={};D.sel='0-0';draw();flash('تقسيم · '+D.cols+' أعمدة');return}
+ if(!OPEN[k])return;
+ const key=cell||D.sel,kp=key.split('-');
+ D.cells[kp[0]+'-'+kp[1]]=k;D.sel=key;draw();flash(OPEN[k][0]);
+}
+document.addEventListener('pointerdown',e=>{
+ const m=$q('#wdModal');if(!m||m.hidden)return;
+ const t=e.target.closest&&e.target.closest('[data-wdp]');if(!t)return;
+ const rail=t.parentNode;
+ DRG={k:t.dataset.wdp,sx:e.clientX,sy:e.clientY,moved:false,scroll:false,ghost:null,rail:rail,st:rail?rail.scrollTop:0};
+ try{t.setPointerCapture(e.pointerId)}catch(_){}
+},{passive:true});
+document.addEventListener('pointermove',e=>{
+ if(!DRG)return;const dx=e.clientX-DRG.sx,dy=e.clientY-DRG.sy;
+ if(!DRG.moved&&!DRG.scroll){
+  if(DRG.rail&&DRG.rail.scrollHeight>DRG.rail.clientHeight+4&&Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)*1.7)DRG.scroll=true;
+  else if(Math.abs(dx)+Math.abs(dy)>9){DRG.moved=true;
+   const g=document.createElement('div');g.className='wd-ghost';
+   g.textContent=OPEN[DRG.k]?OPEN[DRG.k][0]:(DRG.k==='tr'?'سوفاليس':'تقسيم');
+   document.body.appendChild(g);DRG.ghost=g}}
+ if(DRG.scroll){if(DRG.rail)DRG.rail.scrollTop=DRG.st-dy;return}
+ if(DRG.ghost){DRG.ghost.style.left=e.clientX+'px';DRG.ghost.style.top=e.clientY+'px';
+  const c=wdCanvasEl();if(c)c.classList.toggle('hit',inCv(e.clientX,e.clientY));
+  hiCell(inCv(e.clientX,e.clientY)?cellAt(e.clientX,e.clientY):null)}
+},{passive:true});
+function endDrag(e,cancel){if(!DRG)return;const d=DRG;DRG=null;
+ if(d.ghost&&d.ghost.parentNode)d.ghost.parentNode.removeChild(d.ghost);
+ const c=wdCanvasEl();if(c)c.classList.remove('hit');hiCell(null);
+ if(cancel||!e||d.scroll)return;
+ if(d.moved){if(inCv(e.clientX,e.clientY))applyTile(d.k,cellAt(e.clientX,e.clientY))}
+ else applyTile(d.k,null)}
+document.addEventListener('pointerup',e=>endDrag(e,false));
+document.addEventListener('pointercancel',()=>endDrag(null,true));
+
+window.hzDesigner={open,close,version:'v2'};
 })();

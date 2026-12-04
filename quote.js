@@ -470,17 +470,17 @@ function simSpecs(){const id=Q.sec,lines=(Q.res?Q.res.lines:Q.lines).filter(l=>l
   const ss=Q.sim?Q.sim[n+'|'+nt]:undefined;if(ss===null)return;
   if(ss){sp=Object.assign({},ss);sp.tint=sp.tint||tint}
   else if(id==='upvc'){
-   if(/شباك سحاب|سحاب/.test(n))sp={kind:'window',type:'sliding',mesh};
-   else if(/شباك مفصلي/.test(n))sp={kind:'window',type:/ضلفتين|ضلفتان/.test(nt)?'casement2':'casement1'};
-   else if(/فيكس/.test(n))sp={kind:'window',type:'fixed'};
-   else if(/شتر/.test(n))sp={kind:'shutter'};
-   else if(/قلاب/.test(n))sp={kind:'window',type:'tilt'};
-   else if(/باب بلكونة/.test(n))sp={kind:'door',type:/سحاب|جرار/.test(nt)?'sliding':'hinged',w:90,h:215};
-   else if(/باب مفصلي/.test(n))sp={kind:'door',type:'hinged'};
+   const ty=String(n).split('·').pop().trim();
+   if(/^شتر/.test(n))sp={kind:'shutter'};
+   else if(/^باب/.test(n))sp={kind:'door',type:/جرار|سحاب/.test(ty)?'sliding':'hinged',w:90,h:215};
+   else if(/قلاب/.test(ty))sp={kind:'window',type:/مفصلي/.test(ty)?'tt':(/٢|ضلفتين|ضلفتان/.test(ty)?'tilt2':'tilt'),mesh};
+   else if(/جرار|سحاب/.test(ty))sp={kind:'window',type:'sliding',mesh};
+   else if(/فيكس|ثابت/.test(ty))sp={kind:'window',type:'fixed'};
+   else if(/مفصلي/.test(ty))sp={kind:'window',type:/٢|ضلفتين|ضلفتان/.test(ty)?'casement2':'casement1',mesh};
    else if(/زجاج|سيكوريت|دبل|عاكس|ملون/.test(n)){sp={kind:'glass',type:'fixed',tint:/عاكس/.test(n)?'mirror':/ملون/.test(n)?'bronze':tint};const th=(nt.match(/(\d+)\s*(?:مم|mm)?/)||[])[1];if(th&&[6,8,10,12].includes(+th))sp.thick=+th}
    if(sp){sp.color=pickC(SC,t,'white');if(sp.kind!=='glass'||!sp.tint)sp.tint=sp.tint||tint}
   }else if(id==='wood'||id==='furniture'){
-   if(/غرفة نوم/.test(n))sp={kind:'bedroom'};
+   if(/غرفة نوم|غرفة أطفال/.test(n))sp={kind:'bedroom'};
    else if(/دورين|غرفة أطفال|سرير أطفال/.test(n))sp={kind:'bunk'};
    else if(/دولاب/.test(n))sp={kind:'wardrobe',type:/جرار|سحاب/.test(nt)?'sliding':'hinged'};
    else if(/دريسنج/.test(n))sp={kind:'wardrobe',type:'drawers',w:240};
@@ -521,14 +521,14 @@ function simU(l){const u=l.u;if(u.cat!=='win'&&u.cat!=='door')return simU2(l);co
  const g=u.f.glass||'',sp={kind:u.cat==='win'?'window':'door',type:u.cat==='win'?ty:(ty==='sliding'?'sliding':'hinged'),color:pickC(SC,u.f.color||'','white'),tint:/عاكس/.test(g)?'mirror':/ملون/.test(g)?'bronze':'clear',mesh:u.f.screen?1:0};
  if(+u.dims.w>=30&&+u.dims.h>=30){sp.w=+u.dims.w;sp.h=+u.dims.h}return{label:l.name+(sp.w?' '+sp.w+'×'+sp.h:'')+(g?' · '+g:''),spec:sp}}
 function curSim(){const d=Q.cur;if(!d)return null;if(d.cat!=='win'&&d.cat!=='door'){try{return simU2(mkLine(d))}catch(e){return null}}if(!d.f.type)return null;return simU(mkLine(d))}
-const simPill=(i,label)=>`<button type="button" class="pill" data-q="sim:${i}">🧊 ${T('3D preview','3D')} · ${E(label)}</button>`;
-function simBtns(){const a=simSpecs();if(!a.length)return '';return `<div class="qd-des">${a.map((x,i)=>simPill(i,x.label)).join('')}</div>`}
+const simPill=(x)=>`<button type="button" class="pill" data-q="simk:${encodeURIComponent(x.label)}">🧊 ${T('3D preview','3D')} · ${E(x.label)}</button>`;
+function simBtns(){const a=simSpecs();if(!a.length)return '';return `<div class="qd-des">${a.map(x=>simPill(x)).join('')}</div>`}
 const WH={walnut:'#6B4423',oak:'#B58B52',white:'#EDEBE6',wenge:'#3A2A22',gray:'#8D9196'};
 const HEXU={white:'#F8FAFC',anth:'#3F454B',black:'#1F2937',oak:'#B58B52',brown:'#6B4423',gray:'#8D9196'},GLT={clear:'دبل جلاس',mirror:'عاكس',bronze:'ملون',green:'ملون',gray:'ملون'};
 /* المعاينة بتفتح على اللي العميل كتبه بالظبط، من غير أي اختيارات جواها (locked) */
 function sim3dArgs(x){const sp=x.spec,lab=x.label||'',k=sp.kind,wood=/^(wardrobe|kitchen|bed|bedroom|bunk|desk|dresser|tvunit|bookcase|commode|shoe|console|table)$/.test(k),col=wood?(WH[sp.color]||'#8B5A2B'):(HEXU[sp.color]||'#F8FAFC'),base={title:lab,locked:1,color:col};
  if(k==='window'||k==='glass'){const w=sp.w||120,h=sp.h||120,ty=k==='glass'?'fixed':sp.type;let cw=[w],cells={'0-0':'fix'};
-  if(ty==='casement1')cells={'0-0':'hl'};else if(ty==='casement2'){cw=[w/2,w/2];cells={'0-0':'hl','0-1':'hr'}}else if(ty==='sliding'){cw=[w/2,w/2];cells={'0-0':'slide','0-1':'slide'}}else if(ty==='tilt')cells={'0-0':'tilt'};
+  if(ty==='casement1')cells={'0-0':'hl'};else if(ty==='casement2'){cw=[w/2,w/2];cells={'0-0':'hl','0-1':'hr'}}else if(ty==='sliding'){cw=[w/2,w/2];cells={'0-0':'slide','0-1':'slide'}}else if(ty==='tilt')cells={'0-0':'tilt'};else if(ty==='tilt2'){cw=[w/2,w/2];cells={'0-0':'tilt','0-1':'tilt'}}else if(ty==='tt'){const two=/٢|ضلفتين|ضلفتان/.test(lab);cw=two?[w/2,w/2]:[w];cells=two?{'0-0':'tt','0-1':'tt'}:{'0-0':'tt'}};
   return['wdesign',Object.assign(base,{w,h,cw,cells,tr:0,glass:GLT[sp.tint]||'دبل جلاس',mesh:sp.mesh?'1':'0'})]}
  if(k==='door'){const sl=sp.type==='sliding',w=sp.w||(sl?180:90),h=sp.h||215,panel=sp.glass===0?'solid':(sl||/بلكونة|زجاج/.test(lab))?'glass':'half';
   return['ddoor',Object.assign(base,{w,h,type:sl?'sliding':'single',panel})]}
@@ -545,7 +545,7 @@ function sim3dArgs(x){const sp=x.spec,lab=x.label||'',k=sp.kind,wood=/^(wardrobe
  if(k==='kitchen')return['kitchen',Object.assign(base,{len:sp.w||240})];
  if(k==='bed')return['bed',Object.assign(base,{w:sp.w,l:sp.d||sp.h})];
  return null}
-function openSim(i){const a=simSpecs(),x=i==='cur'?curSim():a[+i||0];
+function openSim(i){const a=simSpecs(),key=String(i||'').indexOf('simk:')===0?decodeURIComponent(String(i).slice(5)):'',x=i==='cur'?curSim():(key?a.find(y=>y.label===key):a[+i||0]);
  if(!x){if(typeof toast==='function')toast(T('Pick an item like a window, door, shutter, handrail or wardrobe first.','اختار بند زي شباك أو باب أو شتر أو هاندريل أو دولاب الأول.'));return}
  const r=sim3dArgs(x),fb=()=>{if(window.hzSim)hzSim.open(x.spec);else if(typeof toast==='function')toast(T('3D preview is not loaded yet.','العينة 3D لسه ما اتحمّلتش.'))};
  if(!r||typeof hzLoad!=='function'){fb();return}
@@ -632,7 +632,7 @@ document.addEventListener('click',e=>{
  else if(k==='copyreq'){const t=String(Q.reqNo||'');const okm=()=>{if(typeof toast==='function')toast(T('Copied','اتنسخ'))};try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(okm,okm);else throw 0}catch(_){try{const i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();okm()}catch(__){}}}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='qtImg'){const fl=t.files&&t.files[0];t.value='';if(!fl)return;(async()=>{try{const bl=typeof shrink==='function'?await shrink(fl):fl;const d=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(bl)});window.HZ_PENDING_MEDIA=Array.isArray(window.HZ_PENDING_MEDIA)?window.HZ_PENDING_MEDIA:[];window.HZ_PENDING_MEDIA.push({name:fl.name||'photo.jpg',data:d,mime:'image/jpeg',kind:'image'});Q.att=(Q.att||0)+1;draw()}catch(_){Q.msg=T('Could not attach the photo. Try again.','مقدرناش نرفق الصورة. جرّب تاني.');draw()}})();return}
  if(!t.closest||!t.closest('#qtModal'))return;
- if(t.dataset.qi!=null){const l=Q.lines[+t.dataset.qi];l[t.dataset.f]=t.value;if(FURK.includes(t.dataset.f)){if(l.nt===undefined&&t.dataset.f!=='nt')l.nt=l.note||'';furSync(l)}if(t.dataset.f==='g'){l.name='';draw()}else if(t.dataset.f==='fn'||t.dataset.f==='fm'||(Q.d2&&(t.dataset.f==='fw'||t.dataset.f==='fd'||t.dataset.f==='fh'||t.dataset.f==='fs'||t.dataset.f==='fr')))draw()}
+ if(t.dataset.qi!=null){const l=Q.lines[+t.dataset.qi];l[t.dataset.f]=t.value;if(FURK.includes(t.dataset.f)){if(l.nt===undefined&&t.dataset.f!=='nt')l.nt=l.note||'';furSync(l)}if(t.dataset.f==='g'){l.name='';draw()}else if(t.dataset.f==='name'){draw()}else if(t.dataset.f==='fn'||t.dataset.f==='fm'||(Q.d2&&(t.dataset.f==='fw'||t.dataset.f==='fd'||t.dataset.f==='fh'||t.dataset.f==='fs'||t.dataset.f==='fr')))draw()}
  else if(t.dataset.ud!=null&&isU())uChange(t,'change');
  else if(t.dataset.qf)Q[t.dataset.qf]=t.value});
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#qtModal'))return;

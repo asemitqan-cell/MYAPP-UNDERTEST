@@ -137,7 +137,9 @@ function p3d(){const c=lc(P.col),n=(v,a,b,df)=>Math.max(a,Math.min(b,Math.round(
   if(P.piece==='dining')return ['table',{seats:n(Math.round(w/35/2)*2,4,10,6),shape:'rect',color:c}];
   if(P.piece==='table')return ['table',{seats:4,shape:'rect',color:c}];
   if(P.piece==='corner')return ['sofa',{seats:n(w/72,2,5,3),corner:'1',color:c}];
-  if(P.piece==='living')return ['sofa',{seats:n(w/72,2,5,3),corner:'0',color:c}]}
+  if(P.piece==='living')return ['sofa',{seats:n(w/72,2,5,3),corner:'0',color:c}];
+  if(P.piece==='desk')return ['desk',{w:+P.w||180,d:+P.d||90,h:+P.h||80,color:c}];
+  if(P.piece==='dressing')return ['dresser',{w:+P.w||180,d:+P.d||45,h:+P.h||80,color:c}]}
  return [null,{}]}
 function load3d(){return (typeof hzLoad==='function'?hzLoad('sec-3d'):Promise.resolve()).then(()=>window.hz3d)}
 function mount3d(){const pv=$q('#dg2Pv');if(!pv)return;const a=p3d();

@@ -119,7 +119,7 @@ function css(){if($q('#wdCss'))return;const s=document.createElement('style');s.
 #wdModal .wd-toast{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--p);color:#fff;border-radius:999px;padding:5px 13px;font-size:12px;font-weight:800;opacity:0;transition:opacity .18s;pointer-events:none;z-index:2;white-space:nowrap}
 #wdModal .wd-toast.on{opacity:1}`;document.head.appendChild(s)}
 
-function open(pre){css();if(!built){built=1;document.body.insertAdjacentHTML('beforeend','<div id="wdModal" hidden><div class="wd-top"><div><b>🪟 مصمم الشبابيك</b><small>اضغط على أي خانة وغيّر نوع الفتح</small></div><button type="button" class="pill" data-wdb="close">✕ إغلاق</button></div><div id="wdBody"></div></div>')}
+function open(pre){css();if(!built){built=1;document.body.insertAdjacentHTML('beforeend','<div id="wdModal" hidden><div class="wd-top"><div><b>🪟 مصمم الشبابيك</b><small>اسحب قطعة على الخانة، أو اضغط خانة وبعدها قطعة</small></div><button type="button" class="pill" data-wdb="close">✕ إغلاق</button></div><div id="wdBody"></div></div>')}
  if(pre&&pre.w){D.w=pre.w;D.h=pre.h}if(pre&&pre.sys!=null)D.sys=pre.sys;clampAll();even();D.cells={};D.sel='0-0';D.msg='';D.view='2d';DRG=null;
  $q('#wdModal').hidden=false;document.body.style.overflow='hidden';draw();
  if(window.hzSys&&!window.hzSys._d){window.hzSys._d=1;hzSys.load().then(draw)}}

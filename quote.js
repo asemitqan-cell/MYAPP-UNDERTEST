@@ -121,8 +121,7 @@ async function loadPrices(secId){
   const items=r.data||[];const ids=[...new Set(items.map(x=>x.provider_id))];
   let provs=[],profs=[];
   if(ids.length){
-   const a=await sb.from('hz_public_providers').select('user_id,verified,business_name,full_name').in('user_id',ids);provs=a.data||[];
-   const b=await sb.from('hz_public_profiles').select('id,full_name,brand').in('id',ids);profs=b.data||[]}
+   const ab=await Promise.all([sb.from('hz_public_providers').select('user_id,verified,business_name,full_name').in('user_id',ids),sb.from('hz_public_profiles').select('id,full_name,brand').in('id',ids)]);provs=ab[0].data||[];profs=ab[1].data||[]}
   const ok=new Set(provs.filter(p=>p.verified).map(p=>p.user_id));
   const nm={};ids.forEach(id=>{const p=profs.find(x=>x.id===id)||{},v=provs.find(x=>x.user_id===id)||{};nm[id]=p.business_name||p.brand||v.business_name||v.name||p.full_name||T('Supplier','مورد')});
   Q.prices=items.filter(x=>ok.has(x.provider_id)&&x.price!=null&&!(x.valid_until&&new Date(x.valid_until)<Date.now())).map(x=>Object.assign({},x,{pname:nm[x.provider_id]}));
@@ -561,8 +560,8 @@ async function openQuote(secId,seed,opt){
  if(!user){try{const g=await sb.auth.signInAnonymously({options:{data:{horizon_guest_quote:true}}});if(g.error)throw g.error;user=g.data.user||g.data.session?.user||null;if(!user)throw new Error('anonymous_session_missing')}catch(e){if(typeof toast==='function')toast('طلب الضيف يحتاج تفعيل Anonymous Sign-Ins في Supabase Auth.');Q.msg='تعذر بدء طلب ضيف. يلزم تفعيل Anonymous Sign-Ins في إعدادات Supabase.';return true}}
  Q.sec=id;Q.res=null;Q.msg='';Q.cmsg='';Q.ok=0;Q.lines=[];Q.sim={};Q.cur=null;Q.open='';Q.custom=typeof seed==='string'?seed:'';Q.intent='';Q.pay='';Q.att=0;Q.mkt=0;Q.d2={};Q.budget='';Q.origin='';Q.sent=0;Q.stats={};
  opt=opt||{};Q.step=1;Q.system=opt.system||'';Q.ftype=opt.type&&FT[opt.type]?opt.type:'';
- show();$q('#qtBody').innerHTML='<p class="hs-box">…</p>';
- await Promise.all([loadPrices(id),id==='upvc'&&!SYSX.loaded?loadSys():0]);if(isU()){Q.lines=[];Q.cur=newDraft('win');if(Q.system){Q.cur.sys=Q.system;Q.cur.origin=HU.originOf(Q.system)}}else Q.lines=[newLine()];
+ show();$q('#qtBody').innerHTML='<div class="qt-ld"><style>@keyframes qtsp{to{transform:rotate(360deg)}}.qt-ld{display:grid;justify-items:center;gap:12px;padding:70px 20px;color:var(--mut);font-weight:700;font-size:14px}.qt-ld i{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--p);animation:qtsp .8s linear infinite}</style><i></i><span>'+T('Loading…','جاري التحميل…')+'</span></div>';
+ await Promise.all([loadPrices(id),id==='upvc'&&!SYSX.loaded?(SYSX.pre||loadSys()):0]);if(isU()){Q.lines=[];Q.cur=newDraft('win');if(Q.system){Q.cur.sys=Q.system;Q.cur.origin=HU.originOf(Q.system)}}else Q.lines=[newLine()];
  if(opt.skip&&(Q.system||Q.ftype)&&!isU())Q.step=2;
  if(opt.lines&&opt.lines.length){Q.lines=opt.lines.map(fixL);Q.step=isU()?1:2}
  draw();return true}
@@ -662,7 +661,7 @@ function inject(){const g=$q('#grid');if(!g||typeof cat==='undefined')return;
 function boot(){const g=$q('#grid');if(!g){setTimeout(boot,300);return}
  new MutationObserver(()=>{if(!g.querySelector('.qt-card'))inject()}).observe(g,{childList:true});inject()}
 boot();
-function picker(seed){ensureModal();show();Q.res=null;
+function picker(seed){ensureModal();show();Q.res=null;if(!SYSX.loaded&&!SYSX.pre){SYSX.pre=loadSys().catch(function(){})}
  $q('#qtBody').innerHTML=`<div class="qt-b"><h3>🧾 ${T('Request a quote','طلب عرض سعر')}</h3><p class="qt-s">${T('Pick a section','اختار القسم')}</p><div class="hs-g">${sections().filter(s=>OPEN_SECS.includes(s.id)).map(s=>`<button type="button" class="hs-r" data-qpick="${s.id}"><span class="hs-i" style="--c:#0F766E">${s.ico}</span><span class="hs-t">${s.ar}</span></button>`).join('')}</div></div>`;
  Q.seed=seed||''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qpick]');if(b&&$q('#qtModal')&&$q('#qtModal').contains(b))openQuote(b.dataset.qpick,Q.seed)});

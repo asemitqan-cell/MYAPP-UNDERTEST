@@ -13,7 +13,7 @@ const DS={accepted:'اتقبل العرض',in_progress:'قيد التنفيذ',d
 const STEPS=['accepted','in_progress','delivered','closed'];
 const SQLMSG='الميزة دي محتاجة تشغّل ملف hz-invest.sql في Supabase مرة واحدة.';
 const X={tab:'mine',f:{},best:null,bf:{},pay:{},wk:{},keys:null,avg:undefined,loading:0,err:'',msg:'',ok:0,open:null,inv:null,star:{},contacts:{},names:{},stats:{},mine:null,prov:null,pdata:null,disp:{},rate:null};
-const errTxt=e=>{const m=(e&&e.message)||String(e||'');return /relation|does not exist|schema cache|function .* not|Could not find/i.test(m)?SQLMSG:m};
+const errTxt=e=>{const m=(e&&e.message)||String(e||'');return /CREDITS_EXHAUSTED/.test(m)?'خلصت عروضك المجانية (٣). فعّل الاشتراك عشان تكمل ترد على الطلبات.':/relation|does not exist|schema cache|function .* not|Could not find/i.test(m)?SQLMSG:m};
 
 function css(){const s=document.createElement('style');s.textContent=`
 #qxModal .qx-t{display:flex;gap:6px;overflow-x:auto;margin:10px 0}
@@ -52,7 +52,7 @@ const lineTxt=l=>E(l.name||'')+' × '+E(l.qty==null?'':l.qty)+(l.note?' <span cl
 const linesHTML=ls=>'<ul style="margin:6px 0;padding-inline-start:18px">'+(Array.isArray(ls)?ls:[]).map(l=>'<li>'+lineTxt(l)+'</li>').join('')+'</ul>';
 const chip=(t,c)=>`<span class="qx-chip" style="background:${c}">${E(t)}</span>`;
 const tl=stage=>{const i=STEPS.indexOf(stage);return `<div class="qx-tl">${STEPS.map((s,k)=>`<i class="${i>=k?'on':''}"></i>`).join('')}</div><div class="qx-s">${E(DS[stage]||stage)}</div>`};
-const starsTxt=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const dep=d=>+d.deposit_pct>0?`<div class="qx-s">💰 عربون ${+d.deposit_pct}% = <b>${fmc(d.deposit_amount)}</b> · ${d.deposit_status==='paid'?'اتدفع ✓':'مطلوب عند الاتفاق'}</div>`:''; const starsTxt=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 const attUrl=p=>{try{return sb.storage.from('hz-quote-attachments').getPublicUrl(p).data.publicUrl||''}catch(_){return ''}};
 const attHTML=rid=>{const a=(X.att||{})[rid]||[];if(!a.length)return '';return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'+a.map(x=>{const u=x.url||(x.object_path?attUrl(x.object_path):'');if(!u)return '';return /^image\//.test(x.mime_type||'')?'<a href="'+E(u)+'" target="_blank" rel="noopener"><img src="'+E(u)+'" alt="" loading="lazy" style="width:60px;height:60px;object-fit:cover;border-radius:10px;border:1px solid var(--line)" onerror="this.parentNode.style.display=\'none\'"></a>':'<a class="pill" href="'+E(u)+'" target="_blank" rel="noopener">📎 '+E(x.file_name||'مرفق')+'</a>'}).join('')+'</div>'};
 const waLink=p=>{let d=(typeof hzNormPhone==='function'?hzNormPhone(p):String(p||'')).replace(/^\+/,'');if(!/^\d{10,15}$/.test(d))return '';if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);return 'https://wa.me/'+d};
@@ -115,7 +115,7 @@ function mineHTML(){if(X.loading&&!X.mine)return skel();
     if(r.status==='new'||r.status==='offered')h+=`<button type="button" class="pill" data-qx="cancelreq:${r.id}">إلغاء الطلب</button>`}}
   return h+'</div>'}).join('')}
 function dealCust(d,r){const c=X.contacts[d.id];if(c===undefined)contact(d.id);
- let h=`<div class="qx-o win"><b>الصفقة مع ${E(nm(d.provider_id))}</b> · <span class="qx-k">${fmc(d.total)}</span>${tl(d.stage)}`;
+ let h=`<div class="qx-o win"><b>الصفقة مع ${E(nm(d.provider_id))}</b> · <span class="qx-k">${fmc(d.total)}</span>${dep(d)}${tl(d.stage)}`;
  if(d.stage!=='cancelled'){h+=c&&(c.phone||c.name)?`<p>📞 ${E(c.name||'')} ${c.phone?`<a href="tel:${E(c.phone)}">${E(c.phone)}</a> · ${waLink(c.phone)?`<a href="${waLink(c.phone)}" target="_blank" rel="noopener">واتساب</a>`:'<span class="qx-s">(الرقم غير صالح، كلّم الدعم)</span>'}`:''}</p>`:'<p class="qx-s">بيانات التواصل بتظهر هنا بعد قبول العرض.</p>'}
  if(d.stage==='delivered')h+=`<button type="button" class="btn" data-qx="stage:${d.id}:closed">أكّد إني استلمت الطلب</button>`;
  if(d.stage==='accepted'||d.stage==='in_progress')h+=`<button type="button" class="pill" data-qx="stage:${d.id}:cancelled">إلغاء الصفقة</button>`;
@@ -130,16 +130,17 @@ async function loadProv(){X.loading=1;X.err='';X.slow=0;draw();
  const tm=setTimeout(()=>{if(X.loading){X.slow=1;draw()}},8000);
  try{
   /* كل الاستعلامات المستقلة بتتبعت مع بعض (كانت بالتتابع) + أعمدة محددة بدل select(*) للطلبات */
-  const [p,pi,of,dl]=await Promise.all([
-   sb.from('hz_providers').select('user_id,verified').eq('user_id',user.id).maybeSingle(),
+  const [p,pi,of,dl,cr]=await Promise.all([
+   sb.from('hz_providers').select('user_id,verified,deposit_pct').eq('user_id',user.id).maybeSingle(),
    sb.from('hz_price_items').select('section,group_key').eq('provider_id',user.id).eq('active',true).limit(2000),
    sb.from('hzq_offers').select('*').eq('provider_id',user.id).order('created_at',{ascending:false}).limit(200),
-   sb.from('hzq_deals').select('*').eq('provider_id',user.id).order('created_at',{ascending:false}).limit(200)]);
-  X.prov=p.data||null;
+   sb.from('hzq_deals').select('*').eq('provider_id',user.id).order('created_at',{ascending:false}).limit(200),
+   sb.from('hz_provider_credits').select('balance').eq('provider_id',user.id).maybeSingle()]);
+  X.prov=p.data||null;X.credits=(cr&&cr.data&&cr.data.balance!=null)?cr.data.balance:null;
   if(!X.prov){try{const a=await sb.from('hzq_deals').select('total').limit(300);const t=(a.data||[]).map(x=>+x.total).filter(n=>n>0);X.avg=t.length?Math.round(t.reduce((s,n)=>s+n,0)/t.length):null}catch(_){X.avg=null}}
   if(!X.prov||!X.prov.verified){X.pdata={reqs:[],offers:[],deals:[],dreqs:[]};return}
   if(of.error)throw of.error;if(dl.error)throw dl.error;
-  const RC='id,req_no,user_id,section,lines,custom,budget,city,chosen_provider,quote,status,created_at,request_source',dids=(dl.data||[]).map(d=>d.request_id);
+  const RC='id,req_no,user_id,section,lines,custom,budget,city,chosen_provider,quote,status,created_at,request_source,customer_verified',dids=(dl.data||[]).map(d=>d.request_id);
   const [rq,dr]=await Promise.all([
    sb.from('hz_quote_requests').select(RC).neq('user_id',user.id).in('status',['new','offered']).order('created_at',{ascending:false}).limit(40),
    dids.length?sb.from('hz_quote_requests').select(RC).in('id',dids):Promise.resolve({data:[]})]);
@@ -159,7 +160,7 @@ function provHTML(){if(X.loading&&!X.pdata)return skel();
  if(!X.prov)return '<p class="hs-box">سجّل بياناتك كمورد الأول، وبعدها (بعد التوثيق) ضيف أسعارك من الإعدادات > منتجاتي وأسعاري.</p><p class="qx-s">التسجيل والتوثيق مجانًا للموردين.'+(X.avg?' متوسط قيمة الصفقة على أفق: '+fmc(X.avg)+' جنيه.':'')+'</p><button type="button" class="btn" data-qx="joinprov">سجّل كمورد</button>';
  if(!X.prov.verified)return '<p class="hs-box">حسابك قيد المراجعة. المراجعة بتاخد عادةً من ٢٤ إلى ٤٨ ساعة، وهنبلّغك بإشعار أول ما يتوثّق. بعدها هتشوف طلبات العملاء المناسبة وتقدر ترد عليها وتضيف أسعارك.</p><button type="button" class="pill" data-qx="joinprov">متابعة حالة التوثيق / تعديل بياناتي</button>';
  const d=X.pdata;if(!d)return '';
- const tabs=`<div class="qx-t"><button type="button" class="qx-c${X.ptab==='open'?' on':''}" data-qx="ptab:open">طلبات مفتوحة</button><button type="button" class="qx-c${X.ptab==='offers'?' on':''}" data-qx="ptab:offers">عروضي</button><button type="button" class="qx-c${X.ptab==='deals'?' on':''}" data-qx="ptab:deals">صفقاتي</button></div>`;
+ const depBox=`<div class="qx-s">نسبة العربون من العميل: <input id="qxDep" type="number" min="0" max="100" step="1" value="${+(X.prov&&X.prov.deposit_pct)||0}" style="width:70px"> % <button type="button" class="pill" data-qx="dep">حفظ</button></div>`; const tabs=depBox+(X.credits!=null?`<p class="qx-s">عروض متبقية: <b>${X.credits}</b>${X.credits<=0?' · خلصت عروضك المجانية':''}</p>`:'')+`<div class="qx-t"><button type="button" class="qx-c${X.ptab==='open'?' on':''}" data-qx="ptab:open">طلبات مفتوحة</button><button type="button" class="qx-c${X.ptab==='offers'?' on':''}" data-qx="ptab:offers">عروضي</button><button type="button" class="qx-c${X.ptab==='deals'?' on':''}" data-qx="ptab:deals">صفقاتي</button></div>`;
  const myOf=id=>d.offers.find(o=>o.request_id===id);
  if(X.ptab==='open'){const mineKeys=X.keys||[];
   const base=d.reqs.filter(r=>{const o=myOf(r.id);return !o||o.status==='withdrawn'});
@@ -184,13 +185,13 @@ function provHTML(){if(X.loading&&!X.pdata)return skel();
    return `<div class="qx-r"><div class="qx-h"><b>${r?secName(r.section):'طلب'}</b>${chip({sent:'مستني رد العميل',accepted:'اتقبل ✓',rejected:'اتقفل',withdrawn:'اتسحب',expired:'انتهى، جدّده'}[o.status]||o.status,o.status==='accepted'?'#067647':'#64748B')}</div><div class="qx-s">${ago(o.created_at)}${valTxt(o)}</div><div class="qx-k">${fmc(o.total)}</div>${r?linesHTML(r.lines):''}
    ${(o.status==='sent'||o.status==='expired')&&r?`<button type="button" class="pill" data-qx="open:${o.request_id}">${o.status==='expired'?'جدّد العرض':'تعديل'}</button> <button type="button" class="pill" data-qx="withdraw:${o.id}">سحب العرض</button>`:''}${X.open===o.request_id&&(o.status==='sent'||o.status==='expired')&&r?offerForm(r,o):''}</div>`}).join(''):'<p class="empty">لسه ما بعتّش عروض.</p>')}
  return tabs+(d.deals.length?d.deals.map(dl=>{const r=d.dreqs.find(x=>x.id===dl.request_id)||{lines:[]},c=X.contacts[dl.id];if(c===undefined)contact(dl.id);
-   return `<div class="qx-r"><div class="qx-h"><b>${secName(dl.section)}</b><span class="qx-k">${fmc(dl.total)}</span></div><div class="qx-s">العميل: ${E(first(dl.customer_id))} · ${ago(dl.created_at)} ${+dl.commission_rate>0||+dl.commission>0?' · العمولة المتوقعة '+fmc(dl.stage==='closed'?dl.commission:dl.total*dl.commission_rate)+(dl.stage==='closed'?(dl.commission_paid?' (اتسدّدت ✓)':' (مستحقة السداد)'):''):''}</div>${linesHTML(r.lines)}${tl(dl.stage)}
+   return `<div class="qx-r"><div class="qx-h"><b>${secName(dl.section)}</b><span class="qx-k">${fmc(dl.total)}</span></div><div class="qx-s">العميل: ${E(first(dl.customer_id))} · ${ago(dl.created_at)} ${+dl.commission_rate>0||+dl.commission>0?' · العمولة المتوقعة '+fmc(dl.stage==='closed'?dl.commission:dl.total*dl.commission_rate)+(dl.stage==='closed'?(dl.commission_paid?' (اتسدّدت ✓)':' (مستحقة السداد)'):''):''}</div>${linesHTML(r.lines)}${dep(dl)}${tl(dl.stage)}
    ${dl.stage!=='cancelled'?(c&&(c.phone||c.name)?`<p>📞 ${E(c.name||'')} ${c.phone?`<a href="tel:${E(c.phone)}">${E(c.phone)}</a> · ${waLink(c.phone)?`<a href="${waLink(c.phone)}" target="_blank" rel="noopener">واتساب</a>`:'<span class="qx-s">(الرقم غير صالح، كلّم الدعم)</span>'}`:''}</p>`:''):''}
    ${dl.stage==='accepted'?`<button type="button" class="btn" data-qx="stage:${dl.id}:in_progress">بدأت التنفيذ</button>`:''}${dl.stage==='accepted'||dl.stage==='in_progress'?`<button type="button" class="btn" data-qx="stage:${dl.id}:delivered" style="margin-top:6px">تم التسليم</button> <button type="button" class="pill" data-qx="stage:${dl.id}:cancelled">إلغاء</button>`:''}
    ${dl.stage==='delivered'?'<p class="qx-s">مستنيين العميل يأكّد الاستلام.</p>':''}${dl.rating?`<p>تقييم العميل: <span style="color:#F59E0B">${starsTxt(dl.rating)}</span>${dl.review?' · '+E(dl.review):''}</p>`:''}
    ${dispHTML(dl)}
    ${dl.stage!=='cancelled'?`<button type="button" class="pill" data-qx="inv:${dl.id}" style="margin-top:6px">🧾 مستند الصفقة</button>`:''}</div>`}).join(''):'<p class="empty">لسه مفيش صفقات.</p>')}
-function reqCard(r){const open=X.open===r.id;return `<div class="qx-r"><div class="qx-h"><b>${secName(r.section)}</b>${r.chosen_provider?chip('موجّه ليك','#2563EB'):chip('مفتوح','#0F766E')}</div>
+function reqCard(r){const open=X.open===r.id;return `<div class="qx-r"><div class="qx-h"><b>${secName(r.section)}</b>${r.chosen_provider?chip('موجّه ليك','#2563EB'):chip('مفتوح','#0F766E')}${r.customer_verified?chip('عميل موثّق','#067647'):''}</div>
  <div class="qx-s">${ago(r.created_at)}${r.city?' · '+E(r.city):''}${r.budget?' · ميزانية '+fmc(r.budget):''}</div>${linesHTML(r.lines)}${attHTML(r.id)}${r.custom?`<p class="qx-s">${E(r.custom)}</p>`:''}
  ${open?offerForm(r,null):`<button type="button" class="btn" data-qx="open:${r.id}">قدّم عرض</button>`}</div>`}
 
@@ -255,6 +256,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-qx]'
  if(a.dataset.qx!=='close'&&!(a.closest('#qxModal')))return;
  const [k,v,w]=a.dataset.qx.split(':');
  if(k==='close'){hide();return}
+ if(k==='dep'){const n=+(($q('#qxDep')||{}).value);if(!(n>=0&&n<=100)){X.msg='النسبة لازم تكون من 0 لـ 100';X.ok=0;draw();return}await call('hzq_set_deposit',{p_pct:n},'اتحفظت نسبة العربون ✓',loadProv);return}
  if(k==='retry'){X.tab==='mine'?loadMine():loadProv();return}
  if(k==='joinprov'){hide();if(typeof showStore==='function')showStore('prov');return}
  if(k==='tab'){X.tab=v;X.msg='';X.open=null;draw();v==='mine'?loadMine():loadProv();return}

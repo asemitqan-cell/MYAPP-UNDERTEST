@@ -12,7 +12,7 @@ const RS={new:['جديد','#64748B'],offered:['وصلت عروض','#0F766E'],acc
 const DS={accepted:'اتقبل العرض',in_progress:'قيد التنفيذ',delivered:'تم التسليم',closed:'اتقفلت ✓',cancelled:'اتلغت'};
 const STEPS=['accepted','in_progress','delivered','closed'];
 const SQLMSG='الميزة دي محتاجة تشغّل ملف hz-invest.sql في Supabase مرة واحدة.';
-const X={tab:'mine',loading:0,err:'',msg:'',ok:0,open:null,inv:null,star:{},contacts:{},names:{},stats:{},mine:null,prov:null,pdata:null,disp:{},rate:null};
+const X={tab:'mine',f:{},best:null,bf:{},pay:{},wk:{},keys:null,avg:undefined,loading:0,err:'',msg:'',ok:0,open:null,inv:null,star:{},contacts:{},names:{},stats:{},mine:null,prov:null,pdata:null,disp:{},rate:null};
 const errTxt=e=>{const m=(e&&e.message)||String(e||'');return /relation|does not exist|schema cache|function .* not|Could not find/i.test(m)?SQLMSG:m};
 
 function css(){const s=document.createElement('style');s.textContent=`
@@ -53,6 +53,8 @@ const linesHTML=ls=>'<ul style="margin:6px 0;padding-inline-start:18px">'+(Array
 const chip=(t,c)=>`<span class="qx-chip" style="background:${c}">${E(t)}</span>`;
 const tl=stage=>{const i=STEPS.indexOf(stage);return `<div class="qx-tl">${STEPS.map((s,k)=>`<i class="${i>=k?'on':''}"></i>`).join('')}</div><div class="qx-s">${E(DS[stage]||stage)}</div>`};
 const starsTxt=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const attUrl=p=>{try{return sb.storage.from('hz-quote-attachments').getPublicUrl(p).data.publicUrl||''}catch(_){return ''}};
+const attHTML=rid=>{const a=(X.att||{})[rid]||[];if(!a.length)return '';return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'+a.map(x=>{const u=x.url||(x.object_path?attUrl(x.object_path):'');if(!u)return '';return /^image\//.test(x.mime_type||'')?'<a href="'+E(u)+'" target="_blank" rel="noopener"><img src="'+E(u)+'" alt="" loading="lazy" style="width:60px;height:60px;object-fit:cover;border-radius:10px;border:1px solid var(--line)" onerror="this.parentNode.style.display=\'none\'"></a>':'<a class="pill" href="'+E(u)+'" target="_blank" rel="noopener">📎 '+E(x.file_name||'مرفق')+'</a>'}).join('')+'</div>'};
 const waLink=p=>{let d=(typeof hzNormPhone==='function'?hzNormPhone(p):String(p||'')).replace(/^\+/,'');if(!/^\d{10,15}$/.test(d))return '';if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);return 'https://wa.me/'+d};
 const statTxt=pid=>{const s=X.stats[pid];if(!s||!(+s.closed||+s.n))return '<span class="qx-s">مورد جديد على Horizon</span>';
  return `<span class="qx-s">${+s.n?`★ ${Number(s.avg).toFixed(1)} (${s.n} تقييم) · `:''}${+s.closed} صفقة اتقفلت</span>`};
@@ -134,6 +136,7 @@ async function loadProv(){X.loading=1;X.err='';X.slow=0;draw();
    sb.from('hzq_offers').select('*').eq('provider_id',user.id).order('created_at',{ascending:false}).limit(200),
    sb.from('hzq_deals').select('*').eq('provider_id',user.id).order('created_at',{ascending:false}).limit(200)]);
   X.prov=p.data||null;
+  if(!X.prov){try{const a=await sb.from('hzq_deals').select('total').limit(300);const t=(a.data||[]).map(x=>+x.total).filter(n=>n>0);X.avg=t.length?Math.round(t.reduce((s,n)=>s+n,0)/t.length):null}catch(_){X.avg=null}}
   if(!X.prov||!X.prov.verified){X.pdata={reqs:[],offers:[],deals:[],dreqs:[]};return}
   if(of.error)throw of.error;if(dl.error)throw dl.error;
   const RC='id,req_no,user_id,section,lines,custom,budget,city,chosen_provider,quote,status,created_at,request_source',dids=(dl.data||[]).map(d=>d.request_id);
@@ -142,8 +145,9 @@ async function loadProv(){X.loading=1;X.err='';X.slow=0;draw();
    dids.length?sb.from('hz_quote_requests').select(RC).in('id',dids):Promise.resolve({data:[]})]);
   if(rq.error)throw rq.error;
   const dreqs=dr.data||[];
+  X.att={};try{const aids=(rq.data||[]).map(x=>x.id).concat(dids);if(aids.length){const aq=await sb.from('hz_quote_attachments').select('request_id,object_path,file_name,mime_type').in('request_id',aids);const rows=aq.data||[];await Promise.all(rows.map(async a=>{a.url='';if(!a.object_path)return;try{const sg=await sb.storage.from('hz-quote-attachments').createSignedUrl(a.object_path,3600);a.url=(sg&&sg.data&&sg.data.signedUrl)||''}catch(_){a.url=''}}));rows.forEach(a=>{(X.att[a.request_id]=X.att[a.request_id]||[]).push(a)})}}catch(_){}
   /* الظهور بالنوع: طلب UPVC بيظهر للمورد لو فيه بند من نوع هو مسعّره (شباك/باب/شتر...). البنود القديمة من غير نوع بتفضل ظاهرة */
-  const keys=new Set((pi.data||[]).map(x=>x.group_key));
+  const keys=new Set((pi.data||[]).map(x=>x.group_key));X.keys=[...keys];
   const rel=r=>{if(r.section!=='upvc'||!Array.isArray(r.lines)||!r.lines.length)return true;const cs=r.lines.filter(l=>l&&l.cat);return !cs.length||cs.some(l=>keys.has(l.cat))};
   await Promise.all([loadNames([...new Set((dl.data||[]).map(d=>d.customer_id))]),loadDisp((dl.data||[]).map(d=>d.id)),loadRate()]);
   X.pdata={reqs:(rq.data||[]).filter(rel),offers:of.data||[],deals:dl.data||[],dreqs};
@@ -152,13 +156,30 @@ async function loadProv(){X.loading=1;X.err='';X.slow=0;draw();
 function offerForm(r,mine){return `<div class="qx-o"><b>${mine?'عدّل عرضك':'قدّم عرضك'}</b><div class="qx-2"><input type="number" min="1" inputmode="decimal" id="qxT_${r.id}" placeholder="الإجمالي بالجنيه" value="${mine?E(mine.total):''}"><input type="number" min="0" inputmode="numeric" id="qxD_${r.id}" placeholder="مدة التنفيذ بالأيام" value="${mine&&mine.days!=null?E(mine.days):''}"></div><textarea id="qxN_${r.id}" rows="2" placeholder="ملاحظات: الخامة، الضمان، التركيب… (اختياري)">${mine?E(mine.note||''):''}</textarea><div class="qx-2"><label class="qx-s">مدة سريان العرض<select id="qxV_${r.id}" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit">${[[3,'3 أيام'],[7,'أسبوع'],[30,'شهر']].map(x=>`<option value="${x[0]}"${x[0]===((mine&&mine.valid_days)||7)?' selected':''}>${x[1]}</option>`).join('')}</select></label><label class="qx-s">قابل للتعديل لو المادة زادت أكتر من % (اختياري)<input type="number" min="1" max="50" inputmode="decimal" id="qxP_${r.id}" placeholder="مثال: 5" value="${mine&&mine.price_adjust_pct!=null?E(mine.price_adjust_pct):''}"></label></div><p class="qx-s">العرض بيتقفل لوحده بعد المدة دي (تجدّده بالتعديل). بإرسالك العرض بتوافق إن عمولة Horizon ${rateTxt()} تُستحق على أي صفقة بتتم من خلال المنصة.</p><button type="button" class="btn" data-qx="send:${r.id}" style="margin-top:6px">${mine?'حدّث العرض':'ابعت العرض'}</button></div>`}
 function provHTML(){if(X.loading&&!X.pdata)return skel();
  if(X.err)return errBox();
- if(!X.prov)return '<p class="hs-box">سجّل بياناتك كمورد الأول، وبعدها (بعد التوثيق) ضيف أسعارك من الإعدادات > منتجاتي وأسعاري.</p><button type="button" class="btn" data-qx="joinprov">سجّل كمورد</button>';
+ if(!X.prov)return '<p class="hs-box">سجّل بياناتك كمورد الأول، وبعدها (بعد التوثيق) ضيف أسعارك من الإعدادات > منتجاتي وأسعاري.</p><p class="qx-s">التسجيل والتوثيق مجانًا للموردين.'+(X.avg?' متوسط قيمة الصفقة على أفق: '+fmc(X.avg)+' جنيه.':'')+'</p><button type="button" class="btn" data-qx="joinprov">سجّل كمورد</button>';
  if(!X.prov.verified)return '<p class="hs-box">حسابك قيد المراجعة. المراجعة بتاخد عادةً من ٢٤ إلى ٤٨ ساعة، وهنبلّغك بإشعار أول ما يتوثّق. بعدها هتشوف طلبات العملاء المناسبة وتقدر ترد عليها وتضيف أسعارك.</p><button type="button" class="pill" data-qx="joinprov">متابعة حالة التوثيق / تعديل بياناتي</button>';
  const d=X.pdata;if(!d)return '';
  const tabs=`<div class="qx-t"><button type="button" class="qx-c${X.ptab==='open'?' on':''}" data-qx="ptab:open">طلبات مفتوحة</button><button type="button" class="qx-c${X.ptab==='offers'?' on':''}" data-qx="ptab:offers">عروضي</button><button type="button" class="qx-c${X.ptab==='deals'?' on':''}" data-qx="ptab:deals">صفقاتي</button></div>`;
  const myOf=id=>d.offers.find(o=>o.request_id===id);
- if(X.ptab==='open'){const rows=d.reqs.filter(r=>{const o=myOf(r.id);return !o||o.status==='withdrawn'});
-  return tabs+(rows.length?rows.map(r=>reqCard(r,null)).join(''):'<p class="empty">مفيش طلبات مفتوحة دلوقتي في أقسامك. تأكد إن أسعارك مكتوبة في الإعدادات > منتجاتي وأسعاري.</p>')}
+ if(X.ptab==='open'){const mineKeys=X.keys||[];
+  const base=d.reqs.filter(r=>{const o=myOf(r.id);return !o||o.status==='withdrawn'});
+  const cats=r=>Array.isArray(r.lines)?r.lines.map(l=>l&&l.cat).filter(Boolean):[];
+  const matches=r=>!cats(r).length||cats(r).some(c=>mineKeys.includes(c));
+  const matchN=base.filter(matches).length;
+  const f=X.f||{},secs=[...new Set(base.map(r=>r.section))],cities=[...new Set(base.map(r=>r.city).filter(Boolean))],bud=+f.bud||0;
+  const rows=base.filter(r=>{
+    if(f.sec&&r.section!==f.sec)return false;
+    if(f.city&&(r.city||'')!==f.city)return false;
+    if(bud&&!(+r.budget>=bud))return false;
+    if(f.q){const t=((r.custom||'')+' '+(Array.isArray(r.lines)?r.lines.map(l=>l&&l.name).join(' '):'')).toLowerCase();if(t.indexOf(String(f.q).toLowerCase())<0)return false}
+    return true});
+  const bar=`<div class="qx-o" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b style="width:100%">🎯 ${matchN} فرصة مطابقة لخدماتك</b>`
+   +`<select id="qxFsec"><option value="">كل الأقسام</option>${secs.map(s=>`<option value="${E(s)}"${f.sec===s?' selected':''}>${secName(s)}</option>`).join('')}</select>`
+   +`<select id="qxFcity"><option value="">كل المدن</option>${cities.map(c=>`<option value="${E(c)}"${f.city===c?' selected':''}>${E(c)}</option>`).join('')}</select>`
+   +`<input id="qxFbud" type="number" min="0" inputmode="decimal" placeholder="ميزانية أكبر من" value="${E(f.bud||'')}" style="width:150px">`
+   +`<input id="qxFq" placeholder="دوّر في الطلبات" value="${E(f.q||'')}" style="width:160px">`
+   +`<button type="button" class="pill" data-qx="fclear">مسح الفلاتر</button></div>`;
+  return tabs+bar+(rows.length?rows.map(r=>reqCard(r,null)).join(''):'<p class="empty">مفيش طلبات مفتوحة مطابقة للفلاتر دي. جرّب توسّع الفلتر أو امسحه.</p>')}
  if(X.ptab==='offers'){return tabs+(d.offers.length?d.offers.map(o=>{const r=d.reqs.find(x=>x.id===o.request_id)||d.dreqs.find(x=>x.id===o.request_id);
    return `<div class="qx-r"><div class="qx-h"><b>${r?secName(r.section):'طلب'}</b>${chip({sent:'مستني رد العميل',accepted:'اتقبل ✓',rejected:'اتقفل',withdrawn:'اتسحب',expired:'انتهى، جدّده'}[o.status]||o.status,o.status==='accepted'?'#067647':'#64748B')}</div><div class="qx-s">${ago(o.created_at)}${valTxt(o)}</div><div class="qx-k">${fmc(o.total)}</div>${r?linesHTML(r.lines):''}
    ${(o.status==='sent'||o.status==='expired')&&r?`<button type="button" class="pill" data-qx="open:${o.request_id}">${o.status==='expired'?'جدّد العرض':'تعديل'}</button> <button type="button" class="pill" data-qx="withdraw:${o.id}">سحب العرض</button>`:''}${X.open===o.request_id&&(o.status==='sent'||o.status==='expired')&&r?offerForm(r,o):''}</div>`}).join(''):'<p class="empty">لسه ما بعتّش عروض.</p>')}
@@ -170,7 +191,7 @@ function provHTML(){if(X.loading&&!X.pdata)return skel();
    ${dispHTML(dl)}
    ${dl.stage!=='cancelled'?`<button type="button" class="pill" data-qx="inv:${dl.id}" style="margin-top:6px">🧾 مستند الصفقة</button>`:''}</div>`}).join(''):'<p class="empty">لسه مفيش صفقات.</p>')}
 function reqCard(r){const open=X.open===r.id;return `<div class="qx-r"><div class="qx-h"><b>${secName(r.section)}</b>${r.chosen_provider?chip('موجّه ليك','#2563EB'):chip('مفتوح','#0F766E')}</div>
- <div class="qx-s">${ago(r.created_at)}${r.city?' · '+E(r.city):''}${r.budget?' · ميزانية '+fmc(r.budget):''}</div>${linesHTML(r.lines)}${r.custom?`<p class="qx-s">${E(r.custom)}</p>`:''}
+ <div class="qx-s">${ago(r.created_at)}${r.city?' · '+E(r.city):''}${r.budget?' · ميزانية '+fmc(r.budget):''}</div>${linesHTML(r.lines)}${attHTML(r.id)}${r.custom?`<p class="qx-s">${E(r.custom)}</p>`:''}
  ${open?offerForm(r,null):`<button type="button" class="btn" data-qx="open:${r.id}">قدّم عرض</button>`}</div>`}
 
 /* ---------------- مستند الصفقة ---------------- */
@@ -184,13 +205,46 @@ async function invHTML(){const id=X.inv;let d=null,r=null;
  <p><b>القسم:</b> ${secName(d.section)}<br><b>المورد:</b> ${E(nm(d.provider_id))}<br><b>العميل:</b> ${E(mineSide?(X.myname||'أنا'):first(d.customer_id))}${c.phone&&!mineSide?'<br><b>تليفون المورد:</b> '+E(c.phone):''}</p>
  <table>${(r&&Array.isArray(r.lines)?r.lines:[]).map(l=>`<tr><td>${lineTxt(l)}</td></tr>`).join('')}</table>
  <p class="qx-k">الإجمالي المتفق عليه: ${fm(d.total)} جنيه</p>${d.price_date?`<p>سعر المورد اتحدّد بتاريخ <b>${hzDate(d.price_date)}</b> واتقبل بتاريخ <b>${hzDate(d.created_at)}</b>.</p>`:''}${d.price_adjust_pct?`<p>شرط المورد: السعر قابل للتعديل لو سعر المادة زاد أكتر من <b>${E(d.price_adjust_pct)}%</b>.</p>`:''}<p>الحالة: ${E(DS[d.stage]||d.stage)}</p>
+ ${planHTML(d,r)}${contractHTML(d,mineSide)}
  <p style="font-size:12px;color:#555">ده مستند تأكيد داخلي بين الطرفين على Horizon، وليس فاتورة ضريبية. الدفع والتسليم بين العميل والمورد، وبيتسجّلوا هنا عشان المتابعة والتقييم. لو حصلت مشكلة افتح شكوى من شاشة الصفقة خلال 14 يوم من الاستلام.</p></div>`}
+
+/* ---------------- خطة التنفيذ + العقد (مستند الصفقة) ---------------- */
+function planHTML(d,r){const id=d.id,tot=+d.total||0;
+ const pct=X.pay[id]||(X.pay[id]=[30,30,30,10]);
+ const pn=['مقدم الحجز','بداية التنفيذ','قبل التسليم','بعد الاستلام'];
+ const wk=X.wk[id]||(X.wk[id]={});
+ const lines=(r&&Array.isArray(r.lines))?r.lines:[];
+ const pay=`<table><tr><th>الدفعة</th><th>النسبة %</th><th>المبلغ</th></tr>${pct.map((p,k)=>`<tr><td>${pn[k]}</td><td><input type="number" min="0" max="100" style="width:70px" data-qxp="pay:${id}:${k}" value="${p}"></td><td>${fm(Math.round(tot*(+p||0)/100))} جنيه</td></tr>`).join('')}<tr><td colspan="2"><b>الإجمالي</b></td><td><b>${fm(Math.round(tot*pct.reduce((a,b)=>a+(+b||0),0)/100))} جنيه</b></td></tr></table>`;
+ const pl=lines.length?`<table><tr><th>المادة / البند</th><th>الكمية</th><th>الأسبوع</th></tr>${lines.map((l,k)=>`<tr><td>${lineTxt(l)}</td><td>${E(l.qty==null?1:l.qty)}</td><td><select data-qxp="wk:${id}:${k}">${[1,2,3,4].map(w=>`<option value="${w}"${(+wk[k]||1)===w?' selected':''}>الأسبوع ${w}</option>`).join('')}</select></td></tr>`).join('')}</table>`:'<p class="qx-s">مفيش بنود مسجلة على الطلب.</p>';
+ return `<h4 style="margin:14px 0 6px">💳 جدول دفعات المقاول</h4>${pay}<h4 style="margin:14px 0 6px">🛒 قائمة المشتريات الأسبوعية</h4>${pl}<p class="qx-s">الجدولين قابلين للتعديل قبل الطباعة، وبيطبعوا مع المستند كخطة تنفيذ تتسلّم للمورد.</p>`}
+function contractHTML(d,mineSide){const tot=fm(+d.total||0);
+ return `<h4 style="margin:14px 0 6px">📜 عقد اتفاق</h4><p>اتفق الطرفان: <b>${E(mineSide?(X.myname||'العميل'):first(d.customer_id))}</b> (العميل) و<b>${E(nm(d.provider_id))}</b> (المورد) على تنفيذ الأعمال الموضحة في البنود أعلاه بقيمة إجمالية <b>${tot} جنيه</b>، وفق جدول الدفعات والمواعيد المذكورة في هذا المستند.</p><p>يلتزم المورد بالتنفيذ حسب المواصفات والبنود المذكورة، ويلتزم العميل بسداد الدفعات في مواعيدها. أي تعديل في نطاق العمل أو القيمة يتم بالاتفاق الكتابي بين الطرفين من خلال أفق.</p><div style="display:flex;gap:20px;margin-top:18px"><div style="flex:1;border-top:1px solid #111;padding-top:6px">توقيع العميل</div><div style="flex:1;border-top:1px solid #111;padding-top:6px">توقيع المورد</div></div>`}
+
+/* ---------------- أفضل شركات التشطيب ---------------- */
+async function loadBest(){X.best={loading:1};draw();try{
+ const r=await sb.from('hz_public_providers').select('user_id,provider_type,full_name,business_name,profession,field,experience_years,areas,city,governorate,verified').limit(500);
+ if(r.error)throw r.error;
+ const rows=(r.data||[]).filter(x=>x.verified!==false);
+ let st={};try{const s=await sb.rpc('hzq_provider_stats',{p_ids:rows.map(x=>x.user_id)});st=s.data||{}}catch(_){}
+ X.best={rows:rows.map(x=>Object.assign({},x,st[x.user_id]||{})),govs:[...new Set(rows.map(x=>x.governorate).filter(Boolean))],profs:[...new Set(rows.map(x=>x.profession||x.field).filter(Boolean))]};
+}catch(e){X.best={err:errTxt(e)}}draw()}
+function bestHTML(){const b=X.best||{};if(b.loading)return skel();
+ if(b.err)return `<p class="msg">${E(b.err)}</p><button type="button" class="pill" data-qx="best">إعادة المحاولة</button>`;
+ const f=X.bf||{};let rows=(b.rows||[]);
+ if(f.gov)rows=rows.filter(x=>x.governorate===f.gov);
+ if(f.prof)rows=rows.filter(x=>(x.profession||x.field)===f.prof);
+ rows=rows.slice().sort((a,c)=>(+c.avg||0)-(+a.avg||0)||(+c.closed||0)-(+a.closed||0));
+ const tot=rows.length;rows=rows.slice(0,40);
+ const bar=`<div class="qx-o" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b style="width:100%">🏆 أفضل ${Math.min(40,tot)} شركة تشطيب${f.gov?' في '+E(f.gov):''}</b>`
+  +`<select id="qxBg"><option value="">كل المحافظات</option>${(b.govs||[]).map(g=>`<option${f.gov===g?' selected':''}>${E(g)}</option>`).join('')}</select>`
+  +`<select id="qxBp"><option value="">كل التخصصات</option>${(b.profs||[]).map(g=>`<option${f.prof===g?' selected':''}>${E(g)}</option>`).join('')}</select></div>`;
+ return bar+(rows.length?rows.map(x=>`<div class="qx-r"><div class="qx-h"><b>${E(x.business_name||x.full_name||'مقدم خدمة')}</b><span class="qx-s">${+x.avg?('★ '+Number(x.avg).toFixed(1)+' ('+(+x.n||0)+' تقييم)'):'لسه من غير تقييم'}</span></div><div class="qx-s">${E([x.profession||x.field,x.governorate,x.city].filter(Boolean).join(' · '))}${+x.closed?' · '+x.closed+' صفقة اتقفلت':''}${+x.experience_years?' · خبرة '+x.experience_years+' سنة':''}</div></div>`).join(''):'<p class="empty">مفيش شركات مطابقة للفلاتر دي.</p>')}
 
 /* ---------------- الرسم ---------------- */
 async function draw(){ensure();const b=$q('#qxBody');if(!b)return;
  if(X.inv){b.innerHTML=trEn(await invHTML());return}
- const tabs=`<div class="qx-t"><button type="button" class="qx-c${X.tab==='mine'?' on':''}" data-qx="tab:mine">🧾 طلباتي</button><button type="button" class="qx-c${X.tab==='prov'?' on':''}" data-qx="tab:prov">📥 طلبات العملاء (للموردين)</button></div>`;
- b.innerHTML=trEn(`<h3 style="margin:0">متابعة عروض الأسعار</h3>${tabs}${X.msg?`<p class="msg${X.ok?' ok':''}">${E(X.msg)}</p>`:''}${X.tab==='mine'?GUAR+mineHTML():provHTML()}`)}
+ const tabs=`<div class="qx-t"><button type="button" class="qx-c${X.tab==='mine'?' on':''}" data-qx="tab:mine">🧾 طلباتي</button><button type="button" class="qx-c${X.tab==='prov'?' on':''}" data-qx="tab:prov">📥 طلبات العملاء (للموردين)</button><button type="button" class="qx-c${X.tab==='best'?' on':''}" data-qx="best">🏆 أفضل الشركات</button></div>`;
+ b.innerHTML=trEn(`<h3 style="margin:0">متابعة عروض الأسعار</h3>${tabs}${X.msg?`<p class="msg${X.ok?' ok':''}">${E(X.msg)}</p>`:''}${X.tab==='mine'?GUAR+mineHTML():X.tab==='best'?bestHTML():provHTML()}`)}
 function open(tab){if(typeof user==='undefined'||!user){try{typeof toast==='function'&&toast('سجّل دخول الأول');typeof needLogin==='function'&&needLogin()}catch(_){}return}
  X.tab=tab||'mine';X.ptab=X.ptab||'open';X.msg='';X.ok=0;X.inv=null;X.myname=(typeof PROF!=='undefined'&&PROF&&PROF.full_name)||'';show();draw();X.tab==='mine'?loadMine():loadProv()}
 window.hzQuotes=open;
@@ -205,6 +259,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-qx]'
  if(k==='joinprov'){hide();if(typeof showStore==='function')showStore('prov');return}
  if(k==='tab'){X.tab=v;X.msg='';X.open=null;draw();v==='mine'?loadMine():loadProv();return}
  if(k==='ptab'){X.ptab=v;X.open=null;X.msg='';draw();return}
+ if(k==='best'){X.tab='best';X.msg='';draw();if(!X.best||X.best.err)loadBest();return}
+ if(k==='fclear'){X.f={};draw();return}
  if(k==='open'){X.open=X.open===v?null:v;draw();return}
  if(k==='star'){X.star[v]=+w;draw();return}
  if(k==='print'){window.print();return}
@@ -241,5 +297,11 @@ function bootS(){const b=document.getElementById('hsBody');if(!b){setTimeout(boo
 function focusBar(){const w=$q('#qxFocus');if(w)w.remove()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qxq]');if(!b)return;if(typeof window.hzQuote==='function')window.hzQuote(b.dataset.qxq)});
 function bootF(){const g=$q('#grid');if(!g){setTimeout(bootF,300);return}new MutationObserver(()=>{try{focusBar()}catch(_){}}).observe(g,{childList:true});focusBar()}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;
+ if(/^qxF/.test(t.id)){X.f=X.f||{};if(t.id==='qxFsec')X.f.sec=t.value;else if(t.id==='qxFcity')X.f.city=t.value;else if(t.id==='qxFbud')X.f.bud=t.value;else if(t.id==='qxFq')X.f.q=t.value;draw();return}
+ if(t.id==='qxBg'||t.id==='qxBp'){X.bf=X.bf||{};if(t.id==='qxBg')X.bf.gov=t.value;else X.bf.prof=t.value;draw();return}
+ const q=t.dataset&&t.dataset.qxp;if(!q)return;const [k,id,v]=q.split(':');
+ if(k==='pay'){X.pay[id]=X.pay[id]||[30,30,30,10];X.pay[id][+v]=Math.max(0,Math.min(100,+t.value||0));draw()}
+ else if(k==='wk'){X.wk[id]=X.wk[id]||{};X.wk[id][+v]=+t.value||1;draw()}});
 css();bootS();bootF();
 })();

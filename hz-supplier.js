@@ -127,14 +127,48 @@ async function tgCard(f){if(!CFG.TG_BOT)return;const s=SB(),u=USER();if(!s||!u||
 const orig=window.renderProv;
 if(typeof orig==='function')window.renderProv=function(){const r=orig.apply(this,arguments);try{enhance()}catch(e){console.warn('hz-supplier',e)}return r};
 
-/* ===== بعد ما العميل يبعت الطلب: واتساب لصاحب المنصة (باسم المورد) أو بوت تليجرام ===== */
-function afterSend(){const body=document.getElementById('qtBody');if(!body||body.querySelector('#svWa'))return;
+/* ===== كل طلب جديد بيروح لواتساب صاحب المنصة (من غير أي بيانات تواصل للعميل) =====
+   بيشتغل من مكانين: بعد ما العميل يبعت طلب عرض سعر (شاشة «تم تسجيل طلبك»)،
+   وبعد أي «طلب مباشر» من منشور (index.html بينده window.HZ_OWNER_PING).
+   PING_AUTO=true: بيحاول يفتح واتساب لوحده بعد الإرسال (لو المتصفح منعه بيظهر زرار).
+   false: بيظهر زرار بس من غير ما يفتح حاجة. */
+const PING_AUTO=true;
+const PING_NOTE='طلب جديد على أفق';
+const clean=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();
+function pingText(q){
+ const its=(Array.isArray(q.lines)?q.lines:[]).slice(0,10)
+  .map(l=>'• '+clean(l&&l.name)+(l&&+l.qty>1?' ×'+l.qty:'')).filter(x=>x.length>2).join('\n');
+ return '🔔 '+PING_NOTE+(q.no?' #'+clean(q.no):'')
+  +(q.sec?'\nالقسم: '+(SEC[q.sec]||clean(q.sec)):'')
+  +(q.city?'\nالمدينة: '+clean(q.city):'')
+  +(q.budget?'\nالميزانية: '+clean(q.budget):'')
+  +(its?'\n'+its:'');
+}
+function pingCss(){if(document.getElementById('svPingCss'))return;const st=document.createElement('style');st.id='svPingCss';st.textContent=`
+#svPing{position:fixed;inset-inline:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9998;background:#0B2A2E;color:#fff;border-radius:18px;padding:14px;box-shadow:0 14px 44px #0008;display:grid;gap:10px;max-width:460px;margin:0 auto;direction:rtl}
+#svPing b{font-size:14.5px;line-height:1.5}#svPing small{opacity:.8;font-size:12px;line-height:1.6}
+#svPing .r{display:flex;gap:8px;flex-wrap:wrap}#svPing a,#svPing button{flex:1 1 130px;text-align:center;border:0;border-radius:12px;padding:11px 12px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;text-decoration:none}
+#svPing a{background:#25D366;color:#04231a}#svPing button{background:#ffffff22;color:#fff}
+#svPing .x{position:absolute;inset-inline-end:8px;top:6px;background:none;color:#fff;font-size:20px;line-height:1;padding:4px 8px;flex:none}`;document.head.appendChild(st)}
+function pingBar(url,autoFailed){
+ pingCss();const old=document.getElementById('svPing');if(old)old.remove();
+ const d=document.createElement('div');d.id='svPing';d.setAttribute('role','dialog');
+ d.innerHTML='<button type="button" class="x" aria-label="إغلاق">×</button><b>طلبك اتسجل ✓</b><small>'+(autoFailed?'ابعت الطلب لفريق أفق على واتساب عشان نتابعه معاك أسرع.':'متابعة الطلب على واتساب فريق أفق:')+'</small><div class="r"><a href="'+url+'" target="_blank" rel="noopener">💬 ابعت على واتساب أفق</a><button type="button" data-pcopy>نسخ رقم الطلب</button></div>';
+ d.querySelector('.x').onclick=()=>d.remove();
+ d.querySelector('[data-pcopy]').onclick=()=>{try{const t=(window.HZ_LAST_REQ&&window.HZ_LAST_REQ.no)||'';navigator.clipboard.writeText(t);d.querySelector('[data-pcopy]').textContent='اتنسخ ✓'}catch(_){}};
+ document.body.appendChild(d);
+ setTimeout(()=>{try{if(document.getElementById('svPing')===d)d.remove()}catch(_){}},45000);
+}
+window.HZ_OWNER_PING=function(q){
+ if(!q||!q.no)return;try{if(window.__hzPinged===q.no)return;window.__hzPinged=q.no}catch(_){}
+ const url='https://wa.me/'+CFG.OWNER_WA+'?text='+encodeURIComponent(pingText(q));
+ let opened=false;
+ if(PING_AUTO){try{const w=window.open(url,'_blank','noopener');opened=!!w}catch(_){opened=false}}
+ pingBar(url,!opened);
+};
+function afterSend(){const body=document.getElementById('qtBody');if(!body)return;
  if(!/تم تسجيل طلبك/.test(body.textContent||''))return;const q=window.HZ_LAST_REQ;if(!q||!q.no)return;
- const prov=q.prov||(q.provs&&q.provs.length?q.provs.join('، '):'');
- const msg='مرحبا أفق، طلبي رقم '+q.no+' في قسم '+(SEC[q.sec]||q.sec)+(prov?'\nالمورد المطلوب: '+prov:'')+(q.city?'\nالمدينة: '+q.city:'');
- const d=document.createElement('div');d.id='svWa';d.className='sv-wa';
- d.innerHTML='<a class="w" target="_blank" rel="noopener" href="https://wa.me/'+CFG.OWNER_WA+'?text='+encodeURIComponent(msg)+'">💬 كلّمنا على واتساب بخصوص الطلب</a>'+(CFG.TG_BOT?'<a class="t" target="_blank" rel="noopener" href="https://t.me/'+encodeURIComponent(CFG.TG_BOT)+'">✈️ أو ابعت على بوت تليجرام</a>':'');
- body.appendChild(d)}
+ window.HZ_OWNER_PING(q)}
 new MutationObserver(()=>{if(document.getElementById('qtBody'))afterSend()}).observe(document.body,{childList:true,subtree:true,characterData:true});
 
 /* ===== زر "كيف تعمل المنصة" متاح من أي مكان: ?how=1 أو window.hzHowItWorks() ===== */

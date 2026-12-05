@@ -74,7 +74,7 @@ function ensureModal(){if($q('#qtModal'))return;
 #qtModal .qd-it{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px}
 #qtModal .qd-it span{flex:1;display:grid;gap:2px;min-width:0}#qtModal .qd-it small{color:var(--mut);font-size:11.5px;line-height:1.4}
 #qtModal .qd-it button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:2px 10px;cursor:pointer;color:inherit}
-#qtModal .qd-des{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#qtModal .qd-qty{max-width:150px;margin-top:10px}#qtModal .qt-est{position:static;display:flex;flex-direction:column;gap:2px;margin:12px 0 8px;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--p) 12%,#fff),#fff);border:1px solid color-mix(in srgb,var(--p) 26%,var(--line));box-shadow:0 8px 22px rgba(11,43,42,.08)}#qtModal .qt-est b{font-size:15px;color:var(--p)}#qtModal .qt-est span{font-size:12px;color:var(--mut);line-height:1.5}@media(max-width:759px){#qtModal .qt-est{position:sticky;bottom:66px;z-index:5}}`;document.head.appendChild(st);
+#qtModal .qd-des{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#qtModal .qd-qty{max-width:150px;margin-top:10px}#qtModal .qt-est{position:static;display:flex;flex-direction:column;gap:2px;margin:12px 0 8px;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--p) 12%,#fff),#fff);border:1px solid color-mix(in srgb,var(--p) 26%,var(--line));box-shadow:0 8px 22px rgba(11,43,42,.08)}#qtModal .qt-est b{font-size:15px;color:var(--p)}#qtModal .qt-est span{font-size:12px;color:var(--mut);line-height:1.5}#qtModal .sheet>.x{position:sticky;top:0;z-index:8;display:block;margin:0 0 -40px;margin-inline-start:auto;width:36px;height:36px;border-radius:50%;background:var(--card,#fff);box-shadow:0 2px 8px rgba(0,0,0,.18);line-height:34px;text-align:center;font-size:22px}#qtModal .qt-nav{margin-top:28px}#qtModal .qt-cf{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);border-radius:inherit}#qtModal .qt-cf>div{background:var(--card,#fff);border-radius:18px;padding:18px;margin:18px;display:grid;gap:10px;text-align:center;max-width:320px}#qtModal .qt-cf button{border-radius:12px;padding:11px;border:1px solid var(--line);font-weight:700;cursor:pointer}`;document.head.appendChild(st);
  document.body.insertAdjacentHTML('beforeend','<div class="modal" id="qtModal" hidden><div class="sheet st"><button type="button" class="x" data-qclose>×</button><div id="qtBody"></div></div></div>')}
 
 function show(){ensureModal();$q('#qtModal').hidden=false}
@@ -248,7 +248,7 @@ function legacyU(l){const t=String(l.name||'')+' '+String(l.note||''),cat=/شت�
  if(cat!=='shutter'){let ty='مفصلي ١ ضلفة';
   if(/سحاب|جرار/.test(t))ty='جرار';else if(/ضلفتين|ضلفتان/.test(t))ty=/قلاب/.test(t)?'مفصلي ٢ ضلفة قلاب':'مفصلي ٢ ضلفة';else if(/قلاب/.test(t))ty=/مفصلي/.test(t)?'مفصلي ١ ضلفة قلاب':'قلاب ١ ضلفة';
   d.f.type=ty}
- const cf=HU.cat('win').fields.find(f=>f.k==='color');if(cf&&cat!=='shutter')cf.opts.forEach(o=>{if(t.includes(o[0]))d.f.color=o[0]});
+ const cf=HU.cat('win').fields.find(f=>f.k==='color');if(cf&&cat!=='shutter')cf.opts.forEach(o=>{if(t.includes(o[0]))d.f.color=o[0]});if(cat==='win'||cat==='door'){const gl=['زجاج مفرد','دبل جلاس','سيكوريت','عاكس','ملون'].find(x=>t.includes(x));const gf=HU.cat(cat).fields.find(f=>f.k==='glass');if(gl&&gf&&gf.opts.some(o=>o[0]===gl))d.f.glass=gl}
  const sz=simSize(l.note);if(sz){d.dims.w=sz[0];d.dims.h=sz[1]}
  d.qty=Math.max(1,Math.round(+l.qty||1));d.note=l.note||'';return mkLine(d)}
 /* المساحة: الشاور بيحسب العمق (ركن 90 = (عرض+عمق)×ارتفاع، U = (عرض+2×عمق)×ارتفاع)، والكريت وول بيتقرّب لموديولات كاملة */
@@ -342,7 +342,7 @@ function step2HTML(){const s=sec(Q.sec),fur=Q.sec==='furniture';
    :`<input data-qi="${i}" data-f="name" list="qtdl${i}" value="${E(l.name)}" placeholder="${T('Type or pick what you need','اكتب أو اختار اللي محتاجه')}"><datalist id="qtdl${i}">${g.pre.map(n=>`<option value="${E(n)}">`).join('')}</datalist>`}
   <div class="qt-2"><input type="number" min="1" step="1" inputmode="numeric" data-qi="${i}" data-f="qty" value="${E(l.qty)}" placeholder="${T('Quantity','الكمية')}"><input data-qi="${i}" data-f="${fur?'nt':'note'}" value="${E(fur&&l.nt===undefined?l.note:fur?l.nt:l.note)}" placeholder="${fur?T('Other details (optional)','تفاصيل تانية (اختياري)'):T('Size / color (optional)','المقاس / اللون (اختياري)')}"></div>${fur?furRow(l,i):''}</div>`}).join('');
  return `<h4 class="qt-h">${fur&&FT[Q.ftype]?FT[Q.ftype].ico+' '+FT[Q.ftype].n+' · ':''}${T('What do you need?','محتاج إيه؟')}</h4>
- ${Q.prices&&!Q.prices.length?`<p class="msg">${T('No supplier prices yet for this section. You can still send your request.','لسه مفيش أسعار موردين في القسم ده. تقدر تبعت طلبك وهنوصّله للموردين.')}</p>`:''}
+ ${Q.prices&&!Q.prices.length?`<p class="msg">${T('We will gather supplier offers once you send your request.','هنجمّع لك عروض الموردين بعد ما تبعت الطلب.')}</p>`:''}
  ${lines}<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pill" data-q="add">+ ${T('Add another item','ضيف بند تاني')}</button>${Q.sec==='upvc'?'<button type="button" class="pill" data-q="design">🪟 صمّم الشباك بالرسم</button><button type="button" class="pill" data-q="design2:door">صمّم باب</button><button type="button" class="pill" data-q="design2:shutter">صمّم شتر</button>':'<button type="button" class="pill" data-q="design2:wardrobe">صمّم دولاب</button><button type="button" class="pill" data-q="design2:bedroom">صمّم غرفة نوم</button><button type="button" class="pill" data-q="design2:piece">صمّم قطعة</button>'}</div>${simBtns()}`}
 function step3HTML(){return `<h4 class="qt-h">${T('Details','تفاصيل الطلب')}</h4>
  <label style="display:block"><span>${T('Extra notes (optional)','ملاحظات إضافية (اختياري)')}</span><textarea data-qf="custom" rows="3" placeholder="${T('Anything else the supplier should know','أي تفاصيل تانية عايز المورد يعرفها (مش لازم)')}">${E(Q.custom)}</textarea></label>
@@ -364,7 +364,7 @@ function estHTML(){const lines=(Q.lines||[]).filter(l=>String(l.name||'').trim()
    else{const it=sp.items.find(x=>x.group_key===l.g&&x.name===String(l.name).trim());if(it)v=Math.round(Number(it.price)*Number(l.qty))}
    if(v!=null&&(best==null||v<best))best=v}catch(_){}});return best};
  const vals=lines.map(one),known=vals.filter(v=>v!=null);
- if(!known.length)return `<div class="qt-est"><b>${T('No price yet','لسه مفيش تسعير')}</b><span>${T('Send the request and suppliers will price it.','ابعت الطلب والموردين هيسعّروه.')}</span></div>`;
+ if(!known.length)return `<div class="qt-est"><b>${T('Price after sending','السعر بيوصلك بعد الإرسال')}</b><span>${T('Send the request and suppliers will reply with prices.','ابعت الطلب والموردين هيرُدّوا عليك بالأسعار.')}</span></div>`;
  const sum=known.reduce((a,b)=>a+b,0);
  return `<div class="qt-est"><b>${T('Estimate','التقدير')}: ${fmN(sum)} ${T('EGP','جنيه')}${known.length<lines.length?'+':''}</b><span>${T('From supplier prices on Horizon, the final price comes with the offers','من أسعار الموردين على أفق، والسعر النهائي في العروض')}</span></div>`}
 function formHTML(){const s=sec(Q.sec),st=Q.step,last=st===3;
@@ -577,7 +577,7 @@ async function save(chosen){
   const x=await sb.from('hz_quote_requests').insert(body).select('id,req_no').single();
   if(x.error)throw x.error;
   Q.ok=1;Q.sent=1;
-  const reqNo=x.data.req_no;Q.reqNo=reqNo;try{const pr=(r.res||[]).find(z=>z.id===chosen);window.HZ_LAST_REQ={no:reqNo,sec:Q.sec,city:Q.city||'',prov:pr?pr.name:'',provs:(r.res||[]).slice(0,5).map(z=>z.name)}}catch(_){}
+  const reqNo=x.data.req_no;Q.reqNo=reqNo;try{const pr=(r.res||[]).find(z=>z.id===chosen);window.HZ_LAST_REQ={no:reqNo,sec:Q.sec,city:Q.city||'',budget:Q.budget?+Q.budget:'',lines:(body.lines||[]).map(l=>({name:l.name,qty:l.qty})),prov:pr?pr.name:'',provs:(r.res||[]).slice(0,5).map(z=>z.name)}}catch(_){}
   const media=Array.isArray(window.HZ_PENDING_MEDIA)?window.HZ_PENDING_MEDIA.slice(0,6):[];
   let mediaError=false;
   for(let i=0;i<media.length;i++){
@@ -600,7 +600,9 @@ async function save(chosen){
  draw()}
 
 document.addEventListener('click',e=>{
- if(e.target.closest('[data-qclose]')){hide();return}
+ if(e.target.closest('[data-qcgo]')){const o=$q('#qtModal .qt-cf');if(o)o.remove();return}
+ if(e.target.closest('[data-qcdrop]')){const o=$q('#qtModal .qt-cf');if(o)o.remove();try{Q.lines=[];Q.cur=null}catch(_){}hide();return}
+ if(e.target.closest('[data-qclose]')){const has=!Q.res&&((Q.lines&&Q.lines.some(l=>String(l.name).trim()))||(Q.cur&&Q.cur.f&&Object.keys(Q.cur.f).some(k=>Q.cur.f[k])));if(has&&!$q('#qtModal .qt-cf')){const sh=$q('#qtModal .sheet');sh.insertAdjacentHTML('beforeend',`<div class="qt-cf"><div><b>${T('Close this request?','تقفل الطلب؟')}</b><span>${T('Your items will be cleared.','اللي ضفته هيتمسح.')}</span><button type="button" class="btn" data-qcgo>${T('Keep going','كمّل الطلب')}</button><button type="button" data-qcdrop>${T('Close and clear','اقفل وامسح')}</button></div></div>`);sh.scrollTop=0;return}hide();return}
  const c=e.target.closest('.qt-card');if(c){openQuote(c.dataset.qs);return}
  const a=e.target.closest('[data-q]');if(!a||!$q('#qtModal')||!$q('#qtModal').contains(a))return;
  const [k,v]=a.dataset.q.split(':');
@@ -669,5 +671,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qpick]');i
 window.hzQuote=openQuote;
 window.hzQuoteAdd=async(lines,sys,secId,g)=>{secId=secId||'upvc';const m=$q('#qtModal');
  if(!m||m.hidden||Q.sec!==secId||Q.res){await openQuote(secId,'',{system:sys||'',skip:1,lines,type:secId==='furniture'&&FT[g]?g:undefined});return}
- if(sys)Q.system=sys;Q.lines=Q.lines.filter(l=>String(l.name).trim()).concat(lines.map(fixL));Q.step=secId==='upvc'?1:2;Q.msg='';draw()};
+ if(sys)Q.system=sys;Q.lines=Q.lines.filter(l=>String(l.name).trim()).concat(lines.map(fixL));Q.step=secId==='upvc'?1:2;Q.msg='';draw();{const sh=$q('#qtModal .sheet');if(sh)sh.scrollTop=0}};
 })();

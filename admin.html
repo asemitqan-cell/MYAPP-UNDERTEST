@@ -82,7 +82,7 @@ if(IS_OWNER){const [t,g]=await Promise.all([sb.from('hz_staff').select('*').orde
 else{const g=await sb.from('hz_staff_log').select('*').eq('user_id',me.id).order('created_at',{ascending:false}).limit(100);LOG=g.data||[]}}
 let MORE=false;
 function nav(){const pend=LS.filter(l=>l.status==='pending').length,pp=LOG.filter(x=>x.status==='pending').length,bd=n=>n?`<i>${n}</i>`:'';
-const T=IS_OWNER?[['over','الرئيسية','📊'],['pend','الموافقات','✅',bd(pend)],['orders','الطلبات','🧾'],['all','الإعلانات','🗂'],['tree','الهيكل','🌳'],['props','مقترحات المديرين','📝',bd(pp)],['prov','طلبات مقدمي الخدمة','🛠'],['fb','المقترحات والشكاوي','💬'],['users','المستخدمين','👥'],['post','+ منشور من الإدارة','➕'],['leads','طلبات الموقع','📥']]:[['pend','الموافقات','✅',bd(pend)],['all','إعلانات قسمي','🗂'],['mine','نشاطي','📈']];
+const T=IS_OWNER?[['over','الرئيسية','📊'],['pend','الموافقات','✅',bd(pend)],['orders','الطلبات','🧾'],['supp','الموردين (بدون حساب)','🏷️'],['all','الإعلانات','🗂'],['tree','الهيكل','🌳'],['props','مقترحات المديرين','📝',bd(pp)],['prov','طلبات مقدمي الخدمة','🛠'],['fb','المقترحات والشكاوي','💬'],['users','المستخدمين','👥'],['post','+ منشور من الإدارة','➕'],['leads','طلبات الموقع','📥']]:[['pend','الموافقات','✅',bd(pend)],['all','إعلانات قسمي','🗂'],['mine','نشاطي','📈']];
 const b=(x,k)=>`<button data-v="${x[0]}" class="${view===x[0]?'on':''}${k?' sec':''}"><span class="ic">${x[2]||''}</span>${x[1]}${x[3]||''}</button>`,pri=T.slice(0,4),sec=T.slice(4);
 $('#nav').innerHTML=pri.map(x=>b(x)).join('')+sec.map(x=>b(x,1)).join('')+(sec.length?`<button class="more${sec.some(x=>x[0]===view)||MORE?' on':''}" data-more="1"><span class="ic">⋯</span>المزيد</button>`:'');
 $('#more').innerHTML=sec.map(x=>b(x)).join('');$('#more').classList.toggle('on',MORE&&sec.length>0)}
@@ -91,7 +91,82 @@ $('#refr').onclick=async()=>{await load();draw();toast('اتحدّث ✓',1)};
 function who(l){const p=Object.assign({},PR[l.owner]||{});if(!can('contacts')){p.phone='';p.email=''}const w=wa(p.phone);return `<div class="who"><b>${esc(p.full_name||'—')}</b> <span style="color:var(--mut)">${p.role==='provider'?'مقدّم خدمة':'مستخدم'} · ${esc(p.email||'')}</span><div>${p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a><a target="_blank" href="https://wa.me/${w}">واتساب</a>`:'<span style="color:var(--mut)">مفيش رقم</span>'}</div></div>`}
 function card(l){const pr=l.price!=null?' · '+Number(l.price).toLocaleString()+' '+esc(l.currency||''):'';const bt=l.status==='approved'?`<button class="btn sm gh" data-a="pend" data-id="${l.id}">إلغاء النشر</button>`:`<button class="btn sm" data-a="ok" data-id="${l.id}">قبول ونشر</button>`+(l.status==='pending'?`<button class="btn sm no" data-a="no" data-id="${l.id}">رفض</button>`:'');
 return `<article class="card"><div class="gal">${(l.photos||[]).map(med).join('')||'<div class="nop">بدون صور</div>'}</div><div class="body"><div class="row1"><b>${esc(l.title)}</b><span class="tag ${esc(l.status)}">${SN[l.status]||l.status}</span></div><p class="meta">${l.kind==='service'?'خدمة':'منتج'} · ${esc(CN[l.cat]||l.cat)}${pr}${l.city?' · '+esc(l.city):''}</p>${l.summary?`<ul class="sm">${l.summary.split(' · ').map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${l.description?`<p class="desc">${esc(l.description)}</p>`:''}${l.reject_reason?`<p class="meta" style="color:var(--no)">سبب الرفض: ${esc(l.reject_reason)}</p>`:''}${who(l)}<div class="acts">${can('review')?btl(bt):''}${can('delete')?`<button class="btn sm gh" data-a="del" data-id="${l.id}">${IS_OWNER?'حذف':'اقتراح حذف'}</button>`:''}</div></div></article>`}
-function draw(){nav();const v=$('#v');if(view==='orders'){drawOrders();return}if(view==='tree'){drawTree();return}if(view==='props'){drawProps();return}if(view==='mine'){drawMine();return}if(view==='prov'){drawProv();return}if(view==='fb'){drawFb();return}if(!LS.length&&!Object.keys(PR).length&&view!=='leads'&&v.innerHTML.includes('note'))return;
+/* ===== الموردين اللي المالك بيضيفهم بنفسه (اسم + واتساب، من غير إيميل ولا حساب) ===== */
+let SUPP=null,SUPP_ERR='',SP_EDIT=null;
+const SECN2={upvc:'UPVC',furniture:'موبيليا',wood:'خشب',glass:'زجاج',iron:'حديد',paints:'دهانات',health:'تمريض',services:'خدمات',accessories:'إكسسوارات',installment:'تقسيط'};
+const normWa=p=>{let d=String(p==null?'':p).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);return d};
+const waLocal=p=>{let d=normWa(p);if(d.startsWith('20'))d='0'+d.slice(2);if(/^1\d{9}$/.test(d))d='0'+d;return d};
+const waOk=p=>/^01\d{9}$/.test(waLocal(p));
+const waIntl=p=>'20'+waLocal(p).replace(/^0/,'');
+async function loadSupp(force){if(SUPP&&!force)return SUPP;try{const r=await sb.from('hz_suppliers').select('*').order('created_at',{ascending:false});SUPP=r.error?[]:(r.data||[]);SUPP_ERR=r.error?String(r.error.message||r.error):''}catch(e){SUPP=[];SUPP_ERR=String((e&&e.message)||e)}return SUPP}
+const suppActive=()=>(SUPP||[]).filter(s=>s.status!=='archived');
+function suppOpts(sel){return suppActive().map(s=>`<option value="${s.id}"${sel===s.id?' selected':''}>${esc(s.name)}${s.section?' · '+(SECN2[s.section]||esc(s.section)):''}</option>`).join('')}
+/* نص الطلب اللي بيتبعت للمورد: من غير اسم أو رقم العميل خالص */
+function reqForSupplier(x,s){
+ const its=(Array.isArray(x.lines)?x.lines:[]).slice(0,10).map(l=>'• '+String((l&&l.name)||'')+(l&&+l.qty>1?' ×'+l.qty:'')).filter(z=>z.length>2).join('\n');
+ return 'مرحبا '+String(s.name||'').trim()+'، في طلب جديد على أفق'+(x.req_no?' #'+x.req_no:'')
+  +'\nالقسم: '+(SECN2[x.section]||x.section||'—')
+  +(x.city?'\nالمدينة: '+x.city:'')
+  +(x.budget?'\nالميزانية: '+x.budget:'')
+  +(its?'\n'+its:'')
+  +'\n\nلو تقدر تنفّذه ابعتلي السعر والمدة وأنا بظبّط الباقي مع العميل.';
+}
+function spCard(s){
+ if(SP_EDIT===s.id){
+  return `<article class="card"><div class="body"><form data-spform="${s.id}"><label>الاسم<input name="name" value="${esc(s.name||'')}" required maxlength="60"></label><label>واتساب<input name="wa" value="${esc(s.whatsapp||'')}" required inputmode="tel"></label><label>القسم<select name="section">${[['upvc','UPVC'],['furniture','موبيليا'],['','—']].map(x=>`<option value="${x[0]}"${(s.section||'')===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label><label>المنطقة<input name="area" value="${esc(s.area||'')}" maxlength="60"></label><label>ملاحظات<input name="notes" value="${esc(s.notes||'')}" maxlength="140"></label><div class="acts"><button class="btn sm" type="submit">حفظ</button><button class="btn sm gh" type="button" data-spcancel="1">إلغاء</button></div></form></div></article>`}
+ const intl=waIntl(s.whatsapp);
+ return `<article class="card"><div class="body"><div class="row1"><b>${esc(s.name)}</b><span class="tag ${s.status==='archived'?'rejected':'approved'}">${s.status==='archived'?'مؤرشف':'شغّال'}</span></div><p class="meta">${s.section?(SECN2[s.section]||esc(s.section)):'قسم مش محدد'}${s.area?' · '+esc(s.area):''}${s.linked_user_id?' · عمل حساب ✓':''}</p>${s.notes?`<p class="desc">${esc(s.notes)}</p>`:''}<div class="who"><span dir="ltr">${esc(s.whatsapp)}</span>${intl?`<a target="_blank" href="https://wa.me/${intl}">واتساب</a>`:''}</div><div class="acts"><button class="btn sm gh" data-spedit="${s.id}">تعديل</button><button class="btn sm gh" data-sparch="${s.id}">${s.status==='archived'?'تنشيط':'أرشفة'}</button><button class="btn sm no" data-spdel="${s.id}">حذف</button></div></div></article>`}
+async function drawSupp(){const v=$('#v');v.innerHTML='<p class="empty">جاري التحميل…</p>';
+ await loadSupp(true);
+ if(view!=='supp')return;
+ const missing=/does not exist|schema cache|Could not find|permission denied/i.test(SUPP_ERR);
+ v.innerHTML='<h2 style="margin:0 0 4px">🏷️ الموردين (بدون حساب)</h2><p class="meta" style="margin:0 0 14px">تضيف المورد بالاسم ورقم الواتساب بس، من غير إيميل ولا تسجيل. طلبات العملاء بتوصلك إنت، وإنت اللي تبعت للمورد وتوصّل الاتنين ببعض لما الشغل يبدأ.</p>'
+ +'<form id="spf" class="card" style="padding:14px;max-width:640px"><div class="body" style="padding:0">'
+ +'<label>اسم المورد<input name="name" required maxlength="60" placeholder="مثال: ورشة النور للموبيليا"></label>'
+ +'<label>رقم الواتساب<input name="wa" required inputmode="tel" placeholder="01XXXXXXXXX"></label>'
+ +'<label>القسم<select name="section"><option value="upvc">UPVC</option><option value="furniture">موبيليا</option><option value="">الاتنين / مش محدد</option></select></label>'
+ +'<label>المنطقة (اختياري)<input name="area" maxlength="60" placeholder="مثال: دمياط، شبرا الخيمة"></label>'
+ +'<label>ملاحظات (اختياري)<input name="notes" maxlength="140" placeholder="تخصص، أسعار، مواعيد…"></label>'
+ +'<p class="msg" id="spm"></p><button class="btn" type="submit">➕ ضيف المورد</button></div></form>'
+ +(missing?`<div class="note" style="margin-top:14px">جدول الموردين مش متعمل لسه. شغّل ملف <b>hz-suppliers.sql</b> في Supabase &gt; SQL Editor مرة واحدة، وبعدين اضغط «تحديث».${SUPP_ERR?'<br><small>'+esc(SUPP_ERR)+'</small>':''}</div>`:'')
+ +'<h3 style="margin:22px 0 8px">الموردين ('+suppActive().length+')</h3>'
+ +((SUPP||[]).length?`<div class="grid">${SUPP.map(spCard).join('')}</div>`:'<p class="empty">لسه مفيش موردين. ضيف أول واحد من الفورم فوق.</p>');
+}
+document.addEventListener('submit',async e=>{
+ const f=e.target;if(!f)return;
+ if(f.id==='spf'){e.preventDefault();const fd=new FormData(f),m=$('#spm');
+  const name=String(fd.get('name')||'').trim(),raw=String(fd.get('wa')||'').trim();
+  if(!name){m.textContent='اكتب اسم المورد.';return}
+  if(!waOk(raw)){m.textContent='رقم الواتساب لازم يكون مصري صح: 11 رقم ويبدأ بـ 01.';return}
+  m.textContent='…';
+  const r=await sb.from('hz_suppliers').insert({owner_id:me.id,name,whatsapp:waLocal(raw),section:(String(fd.get('section')||'')||null),area:(String(fd.get('area')||'').trim()||null),notes:(String(fd.get('notes')||'').trim()||null)});
+  if(r.error){m.textContent='مقدرناش نحفظ: '+r.error.message;return}
+  SUPP=null;toast('اتضاف ✓',1);drawSupp();return}
+ if(f.dataset&&f.dataset.spform){e.preventDefault();const fd=new FormData(f),id=f.dataset.spform;
+  const name=String(fd.get('name')||'').trim(),raw=String(fd.get('wa')||'').trim();
+  if(!name||!waOk(raw)){toast('راجع الاسم ورقم الواتساب');return}
+  const r=await sb.from('hz_suppliers').update({name,whatsapp:waLocal(raw),section:(String(fd.get('section')||'')||null),area:(String(fd.get('area')||'').trim()||null),notes:(String(fd.get('notes')||'').trim()||null),updated_at:new Date().toISOString()}).eq('id',id);
+  if(r.error){toast('مقدرناش نحفظ: '+r.error.message);return}
+  SP_EDIT=null;SUPP=null;toast('اتحفظ ✓',1);drawSupp()}
+});
+document.addEventListener('click',async e=>{
+ const ed=e.target.closest('[data-spedit]');if(ed){SP_EDIT=ed.dataset.spedit;drawSupp();return}
+ if(e.target.closest('[data-spcancel]')){SP_EDIT=null;drawSupp();return}
+ const ar=e.target.closest('[data-sparch]');if(ar){const s=(SUPP||[]).find(x=>x.id===ar.dataset.sparch);if(!s)return;
+  const r=await sb.from('hz_suppliers').update({status:s.status==='archived'?'active':'archived',updated_at:new Date().toISOString()}).eq('id',s.id);
+  if(r.error){toast('مقدرناش: '+r.error.message);return}SUPP=null;toast('اتحدّث ✓',1);drawSupp();return}
+ const dl=e.target.closest('[data-spdel]');if(dl){const s=(SUPP||[]).find(x=>x.id===dl.dataset.spdel);if(!s)return;
+  if(!window.confirm('تحذف المورد «'+s.name+'» نهائي؟'))return;
+  const r=await sb.from('hz_suppliers').delete().eq('id',s.id);
+  if(r.error){toast('مقدرناش: '+r.error.message);return}SUPP=null;toast('اتحذف',1);drawSupp();return}
+ const fw=e.target.closest('[data-fwd]');if(fw){const id=fw.dataset.fwd,sel=document.querySelector('[data-spsel="'+id+'"]');
+  if(!sel||!sel.value){toast('اختار مورد الأول');return}
+  if(!SUPP)await loadSupp();
+  const s=(SUPP||[]).find(x=>x.id===sel.value),x=(window.__ORD||{})[id];
+  if(!s){toast('المورد مش موجود');return}if(!x){toast('الطلب مش موجود');return}
+  window.open('https://wa.me/'+waIntl(s.whatsapp)+'?text='+encodeURIComponent(reqForSupplier(x,s)),'_blank','noopener');return}
+});
+function draw(){nav();const v=$('#v');if(view==='orders'){drawOrders();return}if(view==='supp'){drawSupp();return}if(view==='tree'){drawTree();return}if(view==='props'){drawProps();return}if(view==='mine'){drawMine();return}if(view==='prov'){drawProv();return}if(view==='fb'){drawFb();return}if(!LS.length&&!Object.keys(PR).length&&view!=='leads'&&v.innerHTML.includes('note'))return;
 if(view==='over'){const c=s=>LS.filter(l=>l.status===s).length,us=Object.values(PR),by={};LS.filter(l=>l.status==='approved').forEach(l=>by[l.cat]=(by[l.cat]||0)+1);
 v.innerHTML=`<div class="stats"><div class="stat"><span>بانتظار الموافقة</span><b style="color:var(--wa)">${c('pending')}</b></div><div class="stat"><span>منشور</span><b style="color:var(--ok)">${c('approved')}</b></div><div class="stat"><span>مرفوض</span><b>${c('rejected')}</b></div><div class="stat"><span>المستخدمين</span><b>${us.filter(u=>u.role!=='provider').length}</b></div><div class="stat"><span>مقدّمي الخدمات</span><b>${us.filter(u=>u.role==='provider').length}</b></div><div class="stat"><span>إعلانات جديدة (7 أيام)</span><b>${LS.filter(l=>Date.now()-new Date(l.created_at)<6048e5).length}</b></div><div class="stat"><span>مستخدمين جدد (7 أيام)</span><b>${us.filter(u=>Date.now()-new Date(u.created_at)<6048e5).length}</b></div><div class="stat"><span>الطلبات</span><b id="ordKpi">…</b></div></div><h3>المنشور في كل قسم</h3>${Object.keys(by).length?`<div class="bars">${Object.keys(by).sort((a,b)=>by[b]-by[a]).map(k=>`<div class="bar"><span>${esc(CN[k]||k)}</span><i style="--w:${Math.max(4,Math.round(by[k]/Math.max(...Object.values(by))*100))}%"></i><b>${by[k]}</b></div>`).join('')}</div>`:'<p class="empty">لسه مفيش إعلانات منشورة.</p>'}`;sb.from('hz_quote_requests').select('id',{count:'exact',head:true}).then(r=>{const k=$('#ordKpi');if(k)k.textContent=r.error?'—':(r.count||0)})}
 else if(view==='pend'){const a=LS.filter(l=>l.status==='pending');v.innerHTML=a.length?`<div class="grid">${a.map(card).join('')}</div>`:'<p class="empty">مفيش حاجة مستنية موافقتك 🎉</p>'}
@@ -159,10 +234,10 @@ let OF='all';
 async function drawOrders(){const v=$('#v');v.innerHTML='<p class="empty">جاري التحميل…</p>';
 const r=await sb.from('hz_quote_requests').select('id,req_no,user_id,section,city,status,created_at,lines,chosen_provider,request_source,budget').order('created_at',{ascending:false}).limit(300);
 if(view!=='orders')return;if(r.error){v.innerHTML=`<div class="note">مقدرتش أقرا الطلبات. (${esc(r.error.message)})</div>`;return}
-const all=r.data||[];try{const cc=await sb.from('hz_quote_contacts').select('id,contact_name,contact_phone').in('id',all.map(z=>z.id));const cm={};(cc.data||[]).forEach(z=>cm[z.id]=z);all.forEach(z=>{const c=cm[z.id];if(c){z.contact_name=c.contact_name;z.contact_phone=c.contact_phone}})}catch(_){} const isO=x=>x.request_source==='order',rows=all.filter(x=>OF==='all'||(OF==='order')===isO(x)),day=x=>Date.now()-new Date(x.created_at)<864e5,pn=id=>esc((PR[id]||{}).business_name||(PR[id]||{}).full_name||'—');
+const all=r.data||[];window.__ORD={};all.forEach(x=>window.__ORD[x.id]=x);loadSupp();try{const cc=await sb.from('hz_quote_contacts').select('id,contact_name,contact_phone').in('id',all.map(z=>z.id));const cm={};(cc.data||[]).forEach(z=>cm[z.id]=z);all.forEach(z=>{const c=cm[z.id];if(c){z.contact_name=c.contact_name;z.contact_phone=c.contact_phone}})}catch(_){} const isO=x=>x.request_source==='order',rows=all.filter(x=>OF==='all'||(OF==='order')===isO(x)),day=x=>Date.now()-new Date(x.created_at)<864e5,pn=id=>esc((PR[id]||{}).business_name||(PR[id]||{}).full_name||'—');
 v.innerHTML=`<div class="stats"><div class="stat"><span>كل الطلبات</span><b>${all.length}</b></div><div class="stat"><span>آخر 24 ساعة</span><b style="color:var(--ok)">${all.filter(day).length}</b></div><div class="stat"><span>طلب مباشر</span><b>${all.filter(isO).length}</b></div><div class="stat"><span>عروض أسعار</span><b>${all.filter(x=>!isO(x)).length}</b></div></div>
 <div class="tools"><select id="of"><option value="all">كل الطلبات</option><option value="order" ${OF==='order'?'selected':''}>طلب مباشر من منشور</option><option value="quote" ${OF==='quote'?'selected':''}>طلبات عروض الأسعار</option></select></div>
-${rows.length?`<div class="grid">${rows.map(x=>{const ln=(x.lines||[]).map(l=>esc(l&&l.name||'')+(l&&l.qty>1?' ×'+l.qty:'')).filter(Boolean).join('، ')||'—',w=wa(x.contact_phone);return `<article class="card"><div class="body"><div class="row1"><b>#${x.req_no} · ${ln}</b><span class="tag ${isO(x)?'approved':'pending'}">${isO(x)?'طلب مباشر':'عرض سعر'}</span></div><p class="meta">${esc(CN[x.section]||x.section)}${x.city?' · '+esc(x.city):''} · ${esc((x.created_at||'').slice(0,10))}</p><div class="who"><span>العميل: <b>${esc(x.contact_name||(PR[x.user_id]||{}).full_name||'—')}</b>${w?` <a target="_blank" href="https://wa.me/${w}">واتساب</a>`:''}</span>${x.chosen_provider?`<span>المورد: <b>${pn(x.chosen_provider)}</b></span>`:'<span class="meta">مفتوح لكل الموردين</span>'}<span class="meta">الحالة: ${esc(x.status)}</span></div></div></article>`}).join('')}</div>`:'<p class="empty">مفيش طلبات لسه.</p>'}`;
+${rows.length?`<div class="grid">${rows.map(x=>{const ln=(x.lines||[]).map(l=>esc(l&&l.name||'')+(l&&l.qty>1?' ×'+l.qty:'')).filter(Boolean).join('، ')||'—',w=wa(x.contact_phone);return `<article class="card"><div class="body"><div class="row1"><b>#${x.req_no} · ${ln}</b><span class="tag ${isO(x)?'approved':'pending'}">${isO(x)?'طلب مباشر':'عرض سعر'}</span></div><p class="meta">${esc(CN[x.section]||x.section)}${x.city?' · '+esc(x.city):''} · ${esc((x.created_at||'').slice(0,10))}</p><div class="who"><span>العميل: <b>${esc(x.contact_name||(PR[x.user_id]||{}).full_name||'—')}</b>${w?` <a target="_blank" href="https://wa.me/${w}">واتساب</a>`:''}</span>${x.chosen_provider?`<span>المورد: <b>${pn(x.chosen_provider)}</b></span>`:'<span class="meta">مفتوح لكل الموردين</span>'}<span class="meta">الحالة: ${esc(x.status)}</span></div><div class="acts">${suppActive().length?`<select data-spsel="${x.id}" style="max-width:200px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink);font-size:13px">${suppOpts()}</select><button class="btn sm" data-fwd="${x.id}">📤 ابعت للمورد</button>`:'<span class="meta">ضيف مورد من تاب «الموردين (بدون حساب)» عشان تبعتله الطلب.</span>'}</div></div></article>`}).join('')}</div>`:'<p class="empty">مفيش طلبات لسه.</p>'}`;
 $('#of').onchange=e=>{OF=e.target.value;drawOrders()}}
 let PF='pending';
 async function drawProv(){const v=$('#v'),T=[['pending','قيد المراجعة'],['approved','موثّقين'],['rejected','مرفوضين']],head=`<div class="tools">${T.map(t=>`<button class="btn sm ${PF===t[0]?'':'gh'}" data-pf="${t[0]}">${t[1]}</button>`).join('')}</div>`;

@@ -5,7 +5,7 @@ const A=window.HZ_AVAIL;if(!A){try{console.warn('hz-avail.js missing: availabili
 const T=(en,ar)=>typeof L==='function'?L(en,ar):ar;
 const say=()=>A.say();
 const st=document.createElement('style');
-st.textContent='.hzsoon{opacity:.42;filter:grayscale(.9);position:relative}.hzsoon::after{content:"قريبًا";position:absolute;top:6px;inset-inline-start:6px;background:#111827;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;pointer-events:none}.tile.hzsoon::after{top:-4px;font-size:9px;padding:1px 5px}button.hzsoon-b,.btn.hzsoon-b{opacity:.5;filter:grayscale(1)}button.hzsoon-b::after,.btn.hzsoon-b::after{content:none}';
+st.textContent='.hzsoon{opacity:.42;filter:grayscale(.9);position:relative}.hzsoon::after{content:"بنجهّزه ليك";position:absolute;top:6px;inset-inline-start:6px;background:#111827;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;pointer-events:none}.tile.hzsoon::after{top:-4px;font-size:9px;padding:1px 5px}button.hzsoon-b,.btn.hzsoon-b{opacity:.5;filter:grayscale(1)}button.hzsoon-b::after,.btn.hzsoon-b::after{content:none}@media(max-width:759px){body{padding-bottom:132px!important}}';
 document.head.appendChild(st);
 const isCat=id=>{try{return typeof CATALOG!=='undefined'&&CATALOG.some(c=>c.id===id)}catch(_){return false}};
 const firstAid=n=>/first aid|إسعاف/i.test(n||'');

@@ -98,9 +98,10 @@ function drawPiece(p){const sh=(PIECES.find(x=>x[0]===p.piece)||PIECES[0])[3],m=
 /* ---------- تعريف المصممين ---------- */
 const N=(k,l,min,max,def,step)=>({k,l,t:'num',min,max,def,step:step||5}),S=(k,l,o,def)=>({k,l,t:'sel',o,def:def!==undefined?def:o[0][0]}),C=(k,l,def)=>({k,l,t:'col',def:def||'white'}),K=(k,l,def)=>({k,l,t:'chk',def:!!def});
 const PAN=[['glass','زجاج كامل'],['half','نص زجاج'],['solid','بانيل صلب']];
-const FC_MAP={white:'أبيض',anth:'رمادي',brown:'ونجي',oak:'بلوط'};
+const FNAME={white:'أبيض',anth:'رمادي',brown:'ونجي',oak:'بلوط',black:'أسود',beige:'بيج'},FC_OK=['أبيض','رمادي','ونجي','بلوط'];
+function cnm(col){const d=typeof K0!=='undefined'&&KINDS[K0];return d&&d.sec==='furniture'?(FNAME[col]||col):(COL[col]?COL[col][0]:col)}
 function furLine(g,name,qty,d,fs,fr,col,rest){
- const fc=FC_MAP[col]||'',cn=COL[col]?COL[col][0]:'';
+ const cn=FNAME[col]||'',fc=FC_OK.includes(cn)?cn:'';
  const dm=[d.w&&('عرض '+d.w),d.d&&('عمق '+d.d),d.h&&('ارتفاع '+d.h)].filter(Boolean).join(' × ');
  const nt=(rest||[]).concat(fc?[]:(cn?['اللون: '+cn]:[])).filter(Boolean).join(' · ');
  const note=[dm?dm+' سم':'',fc?'اللون: '+fc:'',fs!=null?'أرفف: '+fs:'',fr!=null?'أدراج: '+fr:'',nt].filter(Boolean).join(' · ');
@@ -142,7 +143,7 @@ const css=document.createElement('style');css.textContent=`
 .dg2-canvas{position:relative;flex:1;min-width:0;background:linear-gradient(180deg,color-mix(in srgb,var(--p) 6%,var(--card)),var(--card));border:1px solid var(--line);border-radius:18px;padding:6px;min-height:300px;display:grid;place-items:center;transition:border-color .15s,box-shadow .15s}
 .dg2-canvas.hit{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 22%,transparent)}
 .dg2-canvas svg{display:block;width:100%;max-height:320px}
-.dg2-rail{flex:0 0 108px;display:flex;flex-direction:column;gap:12px;max-height:344px;overflow-y:auto;padding:10px;touch-action:pan-y}
+.dg2-rail{flex:0 0 108px;display:flex;flex-direction:column;gap:12px;max-height:420px;overflow-y:auto;padding:10px;touch-action:pan-y}
 .dg2-rh{font-size:10.5px;font-weight:800;color:var(--mut);text-align:center;padding:2px 0 1px}
 .dg2-part{position:relative;display:grid;justify-items:center;gap:1px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 3px 7px;font:inherit;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:border-color .15s,background .15s,transform .1s}
 .dg2-part:active{transform:scale(.96)}
@@ -151,11 +152,13 @@ const css=document.createElement('style');css.textContent=`
 .dg2-part.on{border-color:var(--p);background:color-mix(in srgb,var(--p) 12%,var(--card))}
 .dg2-part b{position:absolute;top:-6px;inset-inline-start:-6px;min-width:19px;height:19px;border-radius:10px;background:var(--p);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .dg2-part b[hidden]{display:none}
-.dg2-pm{position:absolute;top:-10px;inset-inline-end:-10px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:800;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 6px rgba(0,0,0,.14)}.dg2-pm:active{background:var(--p);color:#fff;border-color:var(--p)}
+.dg2-st{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:5px}.dg2-st em{font-style:normal;min-width:18px;text-align:center;font-weight:800;font-size:13px}
+.dg2-pm{width:27px;height:27px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:800;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation}.dg2-pm:active{background:var(--p);color:#fff;border-color:var(--p)}.dg2-pm:disabled{opacity:.35}
 .dg2-pm[hidden]{display:none}
 .dg2-bar{display:flex;gap:8px}
 .dg2-seg{display:flex;gap:6px;flex:1}
 .dg2-seg button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 4px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.dg2-seg button:not(.on){background:var(--card);color:var(--ink);-webkit-tap-highlight-color:transparent}
 .dg2-seg button.on{background:var(--p);border-color:var(--p);color:#fff}
 .dg2-set{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:0 12px}
 .dg2-set>summary{list-style:none;padding:12px 2px;font-weight:800;font-size:13.5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
@@ -240,13 +243,13 @@ function mount3d(){const pv=$q('#dg2Pv');if(!pv)return;const a=p3d();
 function ctl(f){const v=P[f.k];
  if(f.t==='num')return `<label><span>${f.l}</span><input type="number" inputmode="numeric" data-dg2f="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v}"></label>`;
  if(f.t==='sel')return `<label><span>${f.l}</span><select data-dg2f="${f.k}">${f.o.map(o=>`<option value="${o[0]}"${String(o[0])===String(v)?' selected':''}>${E(o[1])}</option>`).join('')}</select></label>`;
- if(f.t==='col')return `<label class="w"><span>${f.l}</span><div class="dg2-sw">${COLO.map(c=>`<button type="button" data-dg2c="${f.k}:${c[0]}" class="${v===c[0]?'on':''}" style="background:${COL[c[0]][1]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join('')}</div></label>`;
+ if(f.t==='col')return `<label class="w"><span>${f.l} · ${cnm(v)}</span><div class="dg2-sw">${COLO.map(c=>`<button type="button" data-dg2c="${f.k}:${c[0]}" class="${v===c[0]?'on':''}" aria-pressed="${v===c[0]}" style="background:${COL[c[0]][1]}" aria-label="${cnm(c[0])}" title="${cnm(c[0])}"></button>`).join('')}</div></label>`;
  return `<label class="k"><input type="checkbox" data-dg2f="${f.k}"${v?' checked':''}> ${f.l}</label>`}
 
 function rail(){const ps=parts();
  return '<div class="dg2-rh">القطع</div>'+(ps.length?ps.map(p=>{
   const v=p.get?+p.get(P)||0:0,on=p.on?!!p.on(P):v>0;
-  return `<div class="dg2-part${on?' on':''}" data-dg2p="${p.id}" role="button" aria-label="${E(p.l)}"><i>${p.i||'▫'}</i><span>${E(p.l)}</span><b${v>0?'':' hidden'}>${v}</b>${p.remove&&v>0?`<button type="button" class="dg2-pm" data-dg2m="${p.id}" aria-label="شيل">−</button>`:''}</div>`}).join(''):'<div class="dg2-rh">مفيش قطع للتصميم ده</div>')}
+  return `<div class="dg2-part${on?' on':''}" data-dg2p="${p.id}" role="button" aria-label="${E(p.l)}"><i>${p.i||'▫'}</i><span>${E(p.l)}</span>${p.remove?`<div class="dg2-st"><button type="button" class="dg2-pm" data-dg2m="${p.id}" aria-label="شيل"${v>0?'':' disabled'}>−</button><em>${v}</em><button type="button" class="dg2-pm" data-dg2a="${p.id}" aria-label="زوّد">+</button></div>`:`<b${v>0?'':' hidden'}>${v}</b>`}</div>`}).join(''):'<div class="dg2-rh">مفيش قطع للتصميم ده</div>')}
 
 function ensure(){if($q('#dg2Modal'))return;document.body.insertAdjacentHTML('beforeend','<div id="dg2Modal" hidden><div class="dg2-top"><div class="tt"><span id="dg2Ico"></span><div><b id="dg2Tt"></b><small>اسحب القطعة من اليمين وارميها على التصميم</small></div></div><button type="button" class="dg2-x" data-dg2x="close">✕ إغلاق</button></div><div id="dg2Body"></div></div>')}
 
@@ -254,7 +257,7 @@ function render(){const d=KINDS[K0];if(!d)return;ensure();
  $q('#dg2Ico').innerHTML=icon(d.ico);$q('#dg2Tt').textContent=d.ar;
  const inside=(K0==='wardrobe');
  $q('#dg2Body').innerHTML=`<div class="dg2-stage"><div class="dg2-rail" id="dg2Rail">${rail()}</div><div class="dg2-canvas" id="dg2Cv"><div id="dg2Pv"></div><div class="dg2-toast" id="dg2Toast"></div></div></div>
- <div class="dg2-bar"><div class="dg2-seg"><button type="button" data-dg2v="2d" class="${VW==='2d'?'on':''}">2D</button><button type="button" data-dg2v="3d" class="${VW==='3d'?'on':''}">3D</button></div>${inside?`<div class="dg2-seg"><button type="button" data-dg2view="out" class="${VIEW==='out'?'on':''}">من برّه</button><button type="button" data-dg2view="in" class="${VIEW==='in'?'on':''}">من جوّه</button></div>`:''}</div>
+ <div class="dg2-bar"><div class="dg2-seg"><button type="button" data-dg2v="2d" class="${VW==='2d'?'on':''}">2D</button><button type="button" data-dg2v="3d" class="${VW==='3d'?'on':''}">3D</button></div>${inside?`<div class="dg2-seg"><button type="button" data-dg2view="out" class="${VIEW==='out'?'on':''}" aria-pressed="${VIEW==='out'}">من برّه</button><button type="button" data-dg2view="in" class="${VIEW==='in'?'on':''}" aria-pressed="${VIEW==='in'}">من جوّه</button></div>`:''}</div>
  <details class="dg2-set" open><summary>المقاسات والإعدادات</summary><div class="dg2-f">${d.f.map(ctl).join('')}</div></details>
  <div class="dg2-sm" id="dg2Sm"></div>
  <div class="dg2-a"><button type="button" class="btn" data-dg2="add">${T('Add to my request','أضف للطلب')}</button></div>`;
@@ -270,7 +273,7 @@ function flash(msg){const t=$q('#dg2Toast');if(!t)return;t.textContent=msg;t.cla
 
 function applyPart(id){const p=partById(id);if(!p)return;
  p.apply(P);norm();
- if(p.inside&&VIEW==='out'&&VW==='2d'){VIEW='in';render()}
+ if(p.inside&&VIEW==='out'&&VW==='2d'){VIEW='in';render();flash('اتحوّلت لعرض من جوّه')}
  preview();refreshRail();syncFields();
  flash((p.i||'')+' '+p.l+(p.get&&+p.get(P)>0?' · '+p.get(P):''))}
 function removePart(id){const p=partById(id);if(!p||!p.remove)return;
@@ -289,7 +292,7 @@ function endDrag(e,cancel){
 document.addEventListener('pointerdown',e=>{
  if(!P||!$q('#dg2Modal')||$q('#dg2Modal').hidden)return;
  const chip=e.target.closest&&e.target.closest('[data-dg2p]');if(!chip)return;
- if(e.target.closest('[data-dg2m]'))return;
+ if(e.target.closest('[data-dg2m],[data-dg2a]'))return;
  const p=partById(chip.dataset.dg2p);if(!p)return;
  const rail=chip.parentNode;
  DRG={id:p.id,sx:e.clientX,sy:e.clientY,moved:false,scroll:false,ghost:null,rail:rail,st:rail?rail.scrollTop:0};
@@ -328,6 +331,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
  const m=$q('#dg2Modal');if(!m||m.hidden||!m.contains(e.target)||!P)return;
  const x=e.target.closest('[data-dg2x]');if(x){close();return}
+ const ad=e.target.closest('[data-dg2a]');if(ad){applyPart(ad.dataset.dg2a);return}
  const rm=e.target.closest('[data-dg2m]');if(rm){removePart(rm.dataset.dg2m);return}
  const vt=e.target.closest('[data-dg2v]');if(vt){VW=vt.dataset.dg2v;render();return}
  const vw=e.target.closest('[data-dg2view]');if(vw){VIEW=vw.dataset.dg2view;render();return}

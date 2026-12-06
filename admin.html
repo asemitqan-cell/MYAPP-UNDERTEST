@@ -92,7 +92,7 @@ function who(l){const p=Object.assign({},PR[l.owner]||{});if(!can('contacts')){p
 function card(l){const pr=l.price!=null?' · '+Number(l.price).toLocaleString()+' '+esc(l.currency||''):'';const bt=l.status==='approved'?`<button class="btn sm gh" data-a="pend" data-id="${l.id}">إلغاء النشر</button>`:`<button class="btn sm" data-a="ok" data-id="${l.id}">قبول ونشر</button>`+(l.status==='pending'?`<button class="btn sm no" data-a="no" data-id="${l.id}">رفض</button>`:'');
 return `<article class="card"><div class="gal">${(l.photos||[]).map(med).join('')||'<div class="nop">بدون صور</div>'}</div><div class="body"><div class="row1"><b>${esc(l.title)}</b><span class="tag ${esc(l.status)}">${SN[l.status]||l.status}</span></div><p class="meta">${l.kind==='service'?'خدمة':'منتج'} · ${esc(CN[l.cat]||l.cat)}${pr}${l.city?' · '+esc(l.city):''}</p>${l.summary?`<ul class="sm">${l.summary.split(' · ').map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${l.description?`<p class="desc">${esc(l.description)}</p>`:''}${l.reject_reason?`<p class="meta" style="color:var(--no)">سبب الرفض: ${esc(l.reject_reason)}</p>`:''}${who(l)}<div class="acts">${can('review')?btl(bt):''}${can('delete')?`<button class="btn sm gh" data-a="del" data-id="${l.id}">${IS_OWNER?'حذف':'اقتراح حذف'}</button>`:''}</div></div></article>`}
 /* ===== الموردين اللي المالك بيضيفهم بنفسه (اسم + واتساب، من غير إيميل ولا حساب) ===== */
-let SUPP=null,SUPP_ERR='',SP_EDIT=null;
+let SUPP=null,SUPP_ERR='',SP_EDIT=null,SP_LAST=null;
 const SECN2={upvc:'UPVC',furniture:'موبيليا',wood:'خشب',glass:'زجاج',iron:'حديد',paints:'دهانات',health:'تمريض',services:'خدمات',accessories:'إكسسوارات',installment:'تقسيط'};
 const normWa=p=>{let d=String(p==null?'':p).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);return d};
 const waLocal=p=>{let d=normWa(p);if(d.startsWith('20'))d='0'+d.slice(2);if(/^1\d{9}$/.test(d))d='0'+d;return d};
@@ -111,11 +111,22 @@ function reqForSupplier(x,s){
   +(its?'\n'+its:'')
   +'\n\nلو تقدر تنفّذه ابعتلي السعر والمدة وأنا بظبّط الباقي مع العميل.';
 }
+const APP_URL='https://asemitqan-cell.github.io/MYAPP-UNDERTEST/';
+const SUBN={commission:'عمولة (تفصيل بالمقاس)',finished:'موبيليا متشطبة جاهزة',white:'نجارة أبيض (قبل الدهان)'};
+function inviteText(s){
+ return 'أهلاً '+String(s.name||'').trim()+' \u{1F44B}\n'
+  +'إنت مسجّل عندنا في أفق كمورد'+(s.section?' في قسم '+(SECN2[s.section]||s.section):'')+(s.subtype&&SUBN[s.subtype]?' · '+SUBN[s.subtype]:'')+'.\n\n'
+  +'أفق بتوصّل الموردين بالعملاء اللي بيدوّروا على UPVC وموبيليا: العميل يطلب عرض سعر مرة واحدة، والطلب يوصلك إنت تقدر ترد عليه بعرضك.\n\n'
+  +'التسجيل مجاني، وأول ٣ صفقات مجانية كمان.\n'
+  +'افتح اللينك واعمل حساب مورد في دقيقتين:\n'+APP_URL+'\n\n'
+  +'ولو في أي حاجة كلّمني على نفس الرقم ده.';
+}
+function inviteHref(s){return 'https://wa.me/'+waIntl(s.whatsapp)+'?text='+encodeURIComponent(inviteText(s))}
 function spCard(s){
  if(SP_EDIT===s.id){
-  return `<article class="card"><div class="body"><form data-spform="${s.id}"><label>الاسم<input name="name" value="${esc(s.name||'')}" required maxlength="60"></label><label>واتساب<input name="wa" value="${esc(s.whatsapp||'')}" required inputmode="tel"></label><label>القسم<select name="section">${[['upvc','UPVC'],['furniture','موبيليا'],['','—']].map(x=>`<option value="${x[0]}"${(s.section||'')===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label><label>المنطقة<input name="area" value="${esc(s.area||'')}" maxlength="60"></label><label>ملاحظات<input name="notes" value="${esc(s.notes||'')}" maxlength="140"></label><div class="acts"><button class="btn sm" type="submit">حفظ</button><button class="btn sm gh" type="button" data-spcancel="1">إلغاء</button></div></form></div></article>`}
+  return `<article class="card"><div class="body"><form data-spform="${s.id}"><label>الاسم<input name="name" value="${esc(s.name||'')}" required maxlength="60"></label><label>واتساب<input name="wa" value="${esc(s.whatsapp||'')}" required inputmode="tel"></label><label>القسم<select name="section">${[['upvc','UPVC'],['furniture','موبيليا'],['','—']].map(x=>`<option value="${x[0]}"${(s.section||'')===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label><label>نوع الموبيليا<select name="subtype">${[['','—'],['commission','عمولة'],['finished','متشطبة جاهزة'],['white','نجارة أبيض (قبل الدهان)']].map(x=>`<option value="${x[0]}"${(s.subtype||'')===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label><label>المنطقة<input name="area" value="${esc(s.area||'')}" maxlength="60"></label><label>ملاحظات<input name="notes" value="${esc(s.notes||'')}" maxlength="140"></label><div class="acts"><button class="btn sm" type="submit">حفظ</button><button class="btn sm gh" type="button" data-spcancel="1">إلغاء</button></div></form></div></article>`}
  const intl=waIntl(s.whatsapp);
- return `<article class="card"><div class="body"><div class="row1"><b>${esc(s.name)}</b><span class="tag ${s.status==='archived'?'rejected':'approved'}">${s.status==='archived'?'مؤرشف':'شغّال'}</span></div><p class="meta">${s.section?(SECN2[s.section]||esc(s.section)):'قسم مش محدد'}${s.area?' · '+esc(s.area):''}${s.linked_user_id?' · عمل حساب ✓':''}</p>${s.notes?`<p class="desc">${esc(s.notes)}</p>`:''}<div class="who"><span dir="ltr">${esc(s.whatsapp)}</span>${intl?`<a target="_blank" href="https://wa.me/${intl}">واتساب</a>`:''}</div><div class="acts"><button class="btn sm gh" data-spedit="${s.id}">تعديل</button><button class="btn sm gh" data-sparch="${s.id}">${s.status==='archived'?'تنشيط':'أرشفة'}</button><button class="btn sm no" data-spdel="${s.id}">حذف</button></div></div></article>`}
+ return `<article class="card"><div class="body"><div class="row1"><b>${esc(s.name)}</b><span class="tag ${s.status==='archived'?'rejected':'approved'}">${s.status==='archived'?'مؤرشف':'شغّال'}</span></div><p class="meta">${s.section?(SECN2[s.section]||esc(s.section)):'قسم مش محدد'}${s.subtype?' · '+({commission:'عمولة',finished:'متشطبة جاهزة',white:'نجارة أبيض'}[s.subtype]||''):''}${s.area?' · '+esc(s.area):''}${s.linked_user_id?' · عمل حساب ✓':''}</p>${s.notes?`<p class="desc">${esc(s.notes)}</p>`:''}<div class="who"><span dir="ltr">${esc(s.whatsapp)}</span>${intl?`<a target="_blank" href="https://wa.me/${intl}">واتساب</a>`:''}</div><div class="acts"><a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(inviteHref(s))}">📩 ابعتله دعوة واتساب</a><button class="btn sm gh" data-spedit="${s.id}">تعديل</button><button class="btn sm gh" data-sparch="${s.id}">${s.status==='archived'?'تنشيط':'أرشفة'}</button><button class="btn sm no" data-spdel="${s.id}">حذف</button></div></div></article>`}
 async function drawSupp(){const v=$('#v');v.innerHTML='<p class="empty">جاري التحميل…</p>';
  await loadSupp(true);
  if(view!=='supp')return;
@@ -125,10 +136,12 @@ async function drawSupp(){const v=$('#v');v.innerHTML='<p class="empty">جاري
  +'<label>اسم المورد<input name="name" required maxlength="60" placeholder="مثال: ورشة النور للموبيليا"></label>'
  +'<label>رقم الواتساب<input name="wa" required inputmode="tel" placeholder="01XXXXXXXXX"></label>'
  +'<label>القسم<select name="section"><option value="upvc">UPVC</option><option value="furniture">موبيليا</option><option value="">الاتنين / مش محدد</option></select></label>'
+ +'<label>نوع الموبيليا (لو القسم موبيليا)<select name="subtype"><option value="">—</option><option value="commission">عمولة</option><option value="finished">متشطبة جاهزة</option><option value="white">نجارة أبيض (قبل الدهان)</option></select></label>'
  +'<label>المنطقة (اختياري)<input name="area" maxlength="60" placeholder="مثال: دمياط، شبرا الخيمة"></label>'
  +'<label>ملاحظات (اختياري)<input name="notes" maxlength="140" placeholder="تخصص، أسعار، مواعيد…"></label>'
  +'<p class="msg" id="spm"></p><button class="btn" type="submit">➕ ضيف المورد</button></div></form>'
  +(missing?`<div class="note" style="margin-top:14px">جدول الموردين مش متعمل لسه. شغّل ملف <b>hz-suppliers.sql</b> في Supabase &gt; SQL Editor مرة واحدة، وبعدين اضغط «تحديث».${SUPP_ERR?'<br><small>'+esc(SUPP_ERR)+'</small>':''}</div>`:'')
+ +(SP_LAST?'<div class="note" style="margin-top:14px;border-color:var(--ok)"><b>اتضاف «'+esc(SP_LAST.name)+'» ✓</b> — مفيش رسالة بتتبعت لوحدها، ابعتله الدعوة دلوقتي من الزرار ده واعرف إنها وصلته:<div style="margin-top:8px"><a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(inviteHref(SP_LAST))+'">📩 ابعتله دعوة واتساب</a> <button class="btn sm gh" type="button" data-spdone="1">تم</button></div></div>':'')
  +'<h3 style="margin:22px 0 8px">الموردين ('+suppActive().length+')</h3>'
  +((SUPP||[]).length?`<div class="grid">${SUPP.map(spCard).join('')}</div>`:'<p class="empty">لسه مفيش موردين. ضيف أول واحد من الفورم فوق.</p>');
 }
@@ -139,17 +152,19 @@ document.addEventListener('submit',async e=>{
   if(!name){m.textContent='اكتب اسم المورد.';return}
   if(!waOk(raw)){m.textContent='رقم الواتساب لازم يكون مصري صح: 11 رقم ويبدأ بـ 01.';return}
   m.textContent='…';
-  const r=await sb.from('hz_suppliers').insert({owner_id:me.id,name,whatsapp:waLocal(raw),section:(String(fd.get('section')||'')||null),area:(String(fd.get('area')||'').trim()||null),notes:(String(fd.get('notes')||'').trim()||null)});
+  const r=await sb.from('hz_suppliers').insert({owner_id:me.id,name,whatsapp:waLocal(raw),section:(String(fd.get('section')||'')||null),subtype:(String(fd.get('section')||'')==='furniture'?(String(fd.get('subtype')||'')||null):null),area:(String(fd.get('area')||'').trim()||null),notes:(String(fd.get('notes')||'').trim()||null)}).select('id');
   if(r.error){m.textContent='مقدرناش نحفظ: '+r.error.message;return}
+  SP_LAST={id:r.data&&r.data[0]?r.data[0].id:null,name,whatsapp:waLocal(raw),section:(String(fd.get('section')||'')||null),subtype:(String(fd.get('section')||'')==='furniture'?(String(fd.get('subtype')||'')||null):null)};
   SUPP=null;toast('اتضاف ✓',1);drawSupp();return}
  if(f.dataset&&f.dataset.spform){e.preventDefault();const fd=new FormData(f),id=f.dataset.spform;
   const name=String(fd.get('name')||'').trim(),raw=String(fd.get('wa')||'').trim();
   if(!name||!waOk(raw)){toast('راجع الاسم ورقم الواتساب');return}
-  const r=await sb.from('hz_suppliers').update({name,whatsapp:waLocal(raw),section:(String(fd.get('section')||'')||null),area:(String(fd.get('area')||'').trim()||null),notes:(String(fd.get('notes')||'').trim()||null),updated_at:new Date().toISOString()}).eq('id',id);
+  const r=await sb.from('hz_suppliers').update({name,whatsapp:waLocal(raw),section:(String(fd.get('section')||'')||null),subtype:(String(fd.get('section')||'')==='furniture'?(String(fd.get('subtype')||'')||null):null),area:(String(fd.get('area')||'').trim()||null),notes:(String(fd.get('notes')||'').trim()||null),updated_at:new Date().toISOString()}).eq('id',id);
   if(r.error){toast('مقدرناش نحفظ: '+r.error.message);return}
   SP_EDIT=null;SUPP=null;toast('اتحفظ ✓',1);drawSupp()}
 });
 document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-spdone]')){SP_LAST=null;drawSupp();return}
  const ed=e.target.closest('[data-spedit]');if(ed){SP_EDIT=ed.dataset.spedit;drawSupp();return}
  if(e.target.closest('[data-spcancel]')){SP_EDIT=null;drawSupp();return}
  const ar=e.target.closest('[data-sparch]');if(ar){const s=(SUPP||[]).find(x=>x.id===ar.dataset.sparch);if(!s)return;

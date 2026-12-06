@@ -87,6 +87,9 @@ async function loadProv(id){H.loading=1;H.err='';H.data=null;drawProv();
   items.filter(x=>ok.has(x.provider_id)).forEach(x=>{const p=profs.find(y=>y.id===x.provider_id)||{},v=provs.find(y=>y.user_id===x.provider_id)||{};
    const o=by[x.provider_id]=by[x.provider_id]||{id:x.provider_id,name:p.business_name||p.brand||v.business_name||v.name||p.full_name||T('Supplier','مورد'),city:String(p.city||v.city||v.governorate||'').trim(),groups:new Set(),n:0};o.groups.add(x.group_key);o.n++});
   H.data=Object.values(by);
+  /* موردين المالك (بدون حساب): اسم + قسم + نوع + منطقة بس، من الدليل العام. من غير رقم واتساب */
+  try{const ms=await sb.from('hz_suppliers_public').select('id,name,section,subtype,area').or('section.eq.'+id+',section.is.null');
+   if(!ms.error)(ms.data||[]).forEach(m=>{H.data.push({id:'ms:'+m.id,manual:1,name:m.name||T('Supplier','مورد'),city:String(m.area||'').trim(),groups:new Set(id==='furniture'&&m.subtype?[m.subtype]:[]),n:0})})}catch(_){}
   try{const st=await sb.rpc('hzq_provider_stats',{p_ids:Object.keys(by)});if(!st.error&&st.data)H.stats=st.data}catch(_){}
  }catch(e){H.err=T('Could not load suppliers. Check your connection and try again.','مقدرناش نحمّل الموردين. اتأكد من النت وجرّب تاني.');H.data=[]}
  H.loading=0;drawProv()}
@@ -96,12 +99,13 @@ function drawProv(){const b=$q('#hubBody');if(!b||!H.sec)return;const s=secOf(H.
  const q=H.q.trim().toLowerCase(),list=all.filter(p=>(!H.grp||p.groups.has(H.grp))&&(!H.city||p.city===H.city)&&(!q||(p.name+' '+p.city).toLowerCase().includes(q)));
  const gname=k=>(s.groups.find(g=>g.k===k)||{}).ar||k;
  b.innerHTML=`<h3 style="margin:0 0 6px">${s.ico} ${s.ar} · ${T('Suppliers','الموردين')}</h3>
- <div class="hn"><div><b>${all.length}</b><small>${T('suppliers','مورد موثّق')}</small></div><div><b>${all.reduce((a,p)=>a+p.n,0)}</b><small>${T('priced items','بند مسعّر')}</small></div><div><b>${cities.length||'—'}</b><small>${T('cities','مدينة')}</small></div></div>
+ <div class="hn"><div><b>${all.length}</b><small>${T('suppliers','مورد')}</small></div><div><b>${all.reduce((a,p)=>a+p.n,0)}</b><small>${T('priced items','بند مسعّر')}</small></div><div><b>${cities.length||'—'}</b><small>${T('cities','مدينة')}</small></div></div>
  <input class="q" data-hubq placeholder="${T('Search by name or city…','ابحث بالاسم أو المدينة…')}" value="${E(H.q)}">
  <div class="hs"><button type="button" data-hubg="" class="${!H.grp?'on':''}">${T('All','الكل')}</button>${s.groups.map(g=>`<button type="button" data-hubg="${g.k}" class="${H.grp===g.k?'on':''}">${H.sec==='furniture'&&F[g.k]?F[g.k].n:g.ar}</button>`).join('')}</div>
  ${cities.length?`<div class="hs"><button type="button" data-hubc="" class="${!H.city?'on':''}">${T('All cities','كل المدن')}</button>${cities.map(c=>`<button type="button" data-hubc="${E(c)}" class="${H.city===c?'on':''}">${E(c)}</button>`).join('')}</div>`:''}
  ${H.err?`<p class="msg">${E(H.err)}</p>`:''}
- ${list.length?list.map(p=>{const st=H.stats[p.id];return `<div class="hp" data-hubprof="${E(p.id)}" role="button" tabindex="0"><b>${E(p.name)}</b>${p.city?` <small>· ${E(p.city)}</small>`:''}${st&&+st.n?` <small>· ★ ${Number(st.avg).toFixed(1)} (${st.n})</small>`:''}<div>${[...p.groups].map(k=>`<span class="tg">${E(H.sec==='furniture'&&F[k]?F[k].n:gname(k))}</span>`).join('')}</div><small>${p.n} ${T('priced items','بند مسعّر')}</small></div>`}).join(''):(H.err?'':`<p class="empty">${T('No verified suppliers have added prices here yet.','لسه مفيش مورد موثّق ضاف أسعاره في القسم ده.')}</p>`)}
+ ${list.length?list.map(p=>{const st=H.stats[p.id];if(p.manual)return `<div class="hp" style="cursor:default"><b>${E(p.name)}</b>${p.city?` <small>· ${E(p.city)}</small>`:''}<div>${[...p.groups].map(k=>`<span class="tg">${E(H.sec==='furniture'&&F[k]?F[k].n:gname(k))}</span>`).join('')}</div><small>${T('Contact through Horizon: request a quote and we connect you.','التواصل عن طريق أفق: اطلب عرض سعر وإحنا بنوصّلك.')}</small></div>`;
+ return `<div class="hp" data-hubprof="${E(p.id)}" role="button" tabindex="0"><b>${E(p.name)}</b>${p.city?` <small>· ${E(p.city)}</small>`:''}${st&&+st.n?` <small>· ★ ${Number(st.avg).toFixed(1)} (${st.n})</small>`:''}<div>${[...p.groups].map(k=>`<span class="tg">${E(H.sec==='furniture'&&F[k]?F[k].n:gname(k))}</span>`).join('')}</div><small>${p.n} ${T('priced items','بند مسعّر')}</small></div>`}).join(''):(H.err?'':`<p class="empty">${T('No verified suppliers have added prices here yet.','لسه مفيش موردين في القسم ده.')}</p>`)}
  <button type="button" class="btn" data-hub="quote" style="margin-top:10px">🧾 ${T('Request a quote','اطلب عرض سعر')}</button>`}
 function openProv(id,grp){modal();H.sec=id;H.grp=grp||'';H.q='';H.city='';$q('#hubModal').hidden=false;loadProv(id)}
 const closeM=()=>{const m=$q('#hubModal');if(m)m.hidden=true};

@@ -310,12 +310,15 @@ function simFix(){const b=$q('#hzSimBtn');if(!b)return;
  const c=typeof cat!=='undefined'?cat:'';let t='';try{if(typeof typ!=='undefined'&&typ!==null){const cc=CATALOG.find(x=>x.id===c),ty=cc&&cc.types&&cc.types[typ];t=ty?String(ty.en||''):''}}catch(_){}let k=null,spec={},lab='';
  if(c==='upvc'){if(/door/i.test(t)){k='door';lab='باب UPVC'}else if(/window/i.test(t)){k='window';lab='شباك UPVC';if(/anthracite/i.test(t))spec.color='anth'}}
  else if(c==='glass'){k='glass';lab='زجاج سكريت'}
- else if(c==='furniture'&&/bedroom/i.test(t)){k='bed';lab='غرفة نوم'}
+ else if(c==='furniture'){let nm=t,ar='';try{if(typeof typ!=='undefined'&&typ!==null){const cc=CATALOG.find(x=>x.id===c),ty=cc&&cc.types&&cc.types[typ];if(ty){nm=String(ty.en||'')+' '+String(ty.ar||'');ar=String(ty.ar||'')}}}catch(_){}
+  const r=window.HZ3K?HZ3K.pick(nm,'furniture'):null;
+  if(r){k=r.k;spec=r.p;if(ar)spec.title=ar;lab=ar||(window.hz3d&&hz3d.names&&hz3d.names[k])||''}}
  if(!k){b.hidden=true;return}
- b.hidden=false;b.dataset.sim=k==='bed'?'':k;b.dataset.spec=JSON.stringify(spec);b.dataset.hzbed=k==='bed'?'1':'';
- b.innerHTML='<svg class="hzi" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg> '+T('Try the 3D preview','جرّب العينة 3D')+' — '+lab}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hzbed="1"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
- if(typeof hzLoad==='function')hzLoad('sec-3d').then(()=>{if(window.hz3d)hz3d.open('bed',{title:T('Bedroom','غرفة نوم'),color:'#8B5A2B'})}).catch(()=>say(T('Needs internet to load the preview.','محتاج إنترنت عشان المعاينة تتحمّل.')))},true);
+ b.hidden=false;b.removeAttribute('data-sim');b.dataset.spec='';b.removeAttribute('data-hzbed');b.dataset.hz3k=k;b.dataset.hz3p=encodeURIComponent(JSON.stringify(spec));
+ b.innerHTML='<svg class="hzi" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg> '+T('Try the 3D preview','جرّب العينة 3D')+(lab?' — '+lab:'')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#hzSimBtn[data-hz3k]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ const k=b.dataset.hz3k;let p={};try{p=JSON.parse(decodeURIComponent(b.dataset.hz3p||''))||{}}catch(_){}
+ if(typeof hzLoad==='function')hzLoad('sec-3d').then(()=>{if(window.hz3d)hz3d.open(k,p)}).catch(()=>say(T('Needs internet to load the preview.','محتاج إنترنت عشان المعاينة تتحمّل.')))},true);
 {const r0=window.render;if(typeof r0==='function'){window.render=function(){const r=r0.apply(this,arguments);setTimeout(simFix,0);return r}}}
 {const g=$q('#grid');if(g)new MutationObserver(()=>{if(!window.__simFx){window.__simFx=1;setTimeout(()=>{window.__simFx=0;try{simFix()}catch(_){}},60)}}).observe(g.parentNode,{childList:true,subtree:true})}
 

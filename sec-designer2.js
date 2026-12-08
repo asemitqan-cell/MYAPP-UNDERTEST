@@ -225,7 +225,7 @@ function norm(){const d=KINDS[K0];if(!d)return;d.f.forEach(f=>{if(f.t==='num'){l
 function p3d(){const c=lc(P.col),n=(v,a,b,df)=>Math.max(a,Math.min(b,Math.round(+v)||df));
  if(K0==='door')return ['ddoor',{w:P.w,h:P.h,type:P.type,panel:P.panel,hand:P.hand,color:c}];
  if(K0==='shutter')return ['shutter',{w:P.w,h:P.h,color:c,motor:P.motor?'1':'0',vent:P.vent?'1':'0'}];
- if(K0==='wardrobe')return ['wardrobe',{w:P.w,h:P.h,d:P.d,doors:P.doors,drawers:P.drawers,kind:P.kind,mirror:P.mirror?'1':'0',color:c}];
+ if(K0==='wardrobe')return ['wardrobe',{w:P.w,h:P.h,d:P.d,doors:P.doors,drawers:P.drawers,shelves:P.shelves,kind:P.kind,mirror:P.mirror?'1':'0',color:c}];
  if(K0==='bedroom')return ['bedroom',{bed:P.bed,style:P.style,wardrobe:(+P.nw||0)>0,ww:P.ww,wh:P.wh,wdoors:P.wdoors,dresser:(+P.nd||0)>0,color:c}];
  if(K0==='piece'){const w=+P.w||180;
   if(P.piece==='dining')return ['table',{seats:n(Math.round(w/35/2)*2,4,10,6),shape:'rect',color:c}];

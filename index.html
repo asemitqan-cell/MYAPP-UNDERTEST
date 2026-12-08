@@ -228,7 +228,11 @@ label select{display:block;width:100%;margin-top:4px;border:1px solid var(--line
 .rxpick button:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .rxpick .rxplus{font-size:20px;color:var(--mut)}
 </style>
-<style id="hzFixCss">body:has(#grid > p.empty) #hzFt,body:has(#grid > p.empty) > footer,body:has(#grid > p.empty) > main > .cta{display:none!important}</style></head>
+<style id="hzFixCss">body:has(#grid > p.empty) #hzFt,body:has(#grid > p.empty) > footer,body:has(#grid > p.empty) > main > .cta{display:none!important}</style><style id="hzOvFix">/* معاينة 3D على الموبايل: صف أزرار العرض بيلف بدل ما يتقطع بره الشاشة */
+#h3p .h3row{flex-wrap:wrap;overflow-x:visible;row-gap:6px}
+#h3p .h3row .pill{flex:0 0 auto;max-width:100%}
+#h3p .h3seg{min-width:0}
+</style></head>
 <body id="top"><div id="splash"><div class="sp"><svg class="lg" viewBox="60 110 392 300"><defs><linearGradient id="sb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071C20"/><stop offset=".62" stop-color="#0F766E"/><stop offset=".63" stop-color="#04282B"/><stop offset="1" stop-color="#04141A"/></linearGradient><radialGradient id="ss"><stop offset="0" stop-color="#FFF3B0"/><stop offset="1" stop-color="#F59E0B"/></radialGradient><radialGradient id="hg"><stop offset="0" stop-color="#FDE68A" stop-opacity=".75"/><stop offset=".55" stop-color="#F59E0B" stop-opacity=".28"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></radialGradient><clipPath id="sc"><rect width="512" height="316"/></clipPath></defs><g clip-path="url(#sc)"><circle class="halo" cx="256" cy="316" r="190" fill="url(#hg)"/><g class="rays" stroke="#FDE68A" stroke-width="7" stroke-linecap="round" fill="none"><path class="ray" style="animation-delay:1.30s" d="M370 287L402 280"/><path class="ray" style="animation-delay:1.42s" d="M354 250L380 232"/><path class="ray" style="animation-delay:1.54s" d="M325 221L344 195"/><path class="ray" style="animation-delay:1.66s" d="M289 203L297 172"/><path class="ray" style="animation-delay:1.78s" d="M256 198L256 158"/><path class="ray" style="animation-delay:1.90s" d="M223 203L215 172"/><path class="ray" style="animation-delay:2.02s" d="M187 221L168 195"/><path class="ray" style="animation-delay:2.14s" d="M158 250L132 232"/><path class="ray" style="animation-delay:2.26s" d="M142 287L110 280"/></g><circle class="sun" cx="256" cy="316" r="96" fill="url(#ss)"/></g><path class="hl" d="M100 316h312" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M136 352h240M176 384h160" stroke="#5EEAD4" stroke-width="6" stroke-linecap="round"/></svg><div class="wcol"><div class="wrw"><span class="wr" id="wr">Horizon</span><i class="pen" id="pen"></i></div><small class="spt">On the horizon.. No limits</small></div></div></div>
 <header class="top"><div class="bw"><a class="brand" href="#top"><span class="mark"><svg viewBox="2 7 20 15" width="30" height="24"><path d="M6 16a6 6 0 0 1 12 0z" fill="#F59E0B"/><path d="M3 16h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 20h10" stroke="#14B8A6" stroke-width="1.6" stroke-linecap="round"/></svg></span><b data-en="Horizon" data-ar="أفق"></b></a><small class="tag2" data-en="Find what's on your mind here" data-ar="هنا تجد ما يدور في ذهنك"></small></div><div class="acts"><span hidden><button id="langBtn" class="ib2" aria-label="Language"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button><div id="langMenu" class="menu" hidden><button data-l="ar">العربية</button><button data-l="en">English</button><button data-l="de">Deutsch</button></div></span><button id="themeBtn" class="ib2" aria-label="Theme"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button><button id="bellBtn" class="ib2" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/><path class="sl" d="M4 4l16 16"/></svg></button><button id="authBtn" class="pill dark" data-en="Sign in" data-ar="دخول">Sign in</button></div></header>
 <div class="searchbar"><div class="sb"><button id="plus" type="button" aria-label="+">+</button><button id="qMic" type="button" aria-label="تسجيل صوت" title="تسجيل صوت"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><input id="q" type="search" autocomplete="off" data-ph-ar="قول للمساعد اللي عايزه.. يوديك للمكان الصح" data-ph-en="Tell the assistant what you need.. it takes you there" data-ph-de="Sag dem Assistenten, was du brauchst" placeholder="قول للمساعد اللي عايزه.. يوديك للمكان الصح"><button id="aiGo" type="button" aria-label="مساعدك الذكي"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4M9 13h.01M15 13h.01M8.5 17h7M2 12v3M22 12v3"/></svg><span data-en="Smart assistant" data-ar="مساعدك الذكي"></span></button></div><div id="plusMenu" class="menu" hidden><label class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span data-en="Photo" data-ar="صورة"></span><input id="fPhoto" type="file" accept="image/*"></label><label class="mi"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L8 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-en="Camera" data-ar="كاميرا"></span><input id="fCam" type="file" accept="image/*" capture="environment"></label><button class="mi" id="micBtn" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><span data-en="Voice" data-ar="صوت"></span></button><label class="mi"><svg viewBox="0 0 24 24"><path d="m21 11-9.5 9.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-9.5 9.5a2 2 0 0 1-3-3L15 7"/></svg><span data-en="File" data-ar="ملف"></span><input id="fFile" type="file"></label></div><div id="att"></div><div id="ai" hidden></div></div>
@@ -333,8 +337,107 @@ function authUI(){$('#authBtn').hidden=hzReal(user);$('#authBtn').textContent=L(
 function authTexts(){const up=authMode==='up';{const rs=$('#authResend');if(rs)rs.style.display=(!up||hzAuthSent)?'block':'none';const c=$('#consentL');if(c)c.style.display=up?'flex':'none';const pw=$('#authPw');if(pw)pw.minLength=up?8:6;if(window.hzCaptcha)hzCaptcha.mount('#hzCap')}$('#roleL').style.display=up?'block':'none';{const nl=$('#nameL');if(nl)nl.style.display=up?'block':'none'}$('#authTitle').textContent=up?L('Create account','إنشاء حساب','Konto erstellen'):L('Sign in','تسجيل الدخول','Anmelden');$('#authSubmit').textContent=up?L('Sign up','سجّل','Registrieren'):L('Sign in','دخول','Anmelden');$('#authSwitch').textContent=up?L('Have an account? Sign in','عندك حساب؟ ادخل','Schon ein Konto? Anmelden'):L('New here? Create an account','جديد؟ اعمل حساب','Neu hier? Konto erstellen')}
 const MS=[];function hzHideProf(){const p=document.getElementById('profModal');if(p)p.hidden=true;if(MS[MS.length-1]!=='#profModal')MS.push('#profModal')}function hzBk(el){const sh=el.querySelector('.sheet');if(sh&&!sh.querySelector('.bkb')&&!['setModal','profModal','postModal','avModal'].includes(el.id)){const b=document.createElement('button');b.type='button';b.className='bkb';b.dataset.back='1';b.textContent=(lang==='ar'?'› ':'‹ ')+L('Back','رجوع');sh.prepend(b)}}
 const open=id=>{const cur=[...document.querySelectorAll('.modal')].filter(m=>!m.hidden&&('#'+m.id)!==id).pop();if(cur&&MS[MS.length-1]!=='#'+cur.id)MS.push('#'+cur.id);const el=$(id);el.hidden=false;hzBk(el)},close=()=>{MS.length=0;document.querySelectorAll('.modal').forEach(m=>m.hidden=true)};
-function requestItem(name,c){reqCat=c||cat;if(!user){pending=[name,reqCat];authMode='up';authTexts();$('#authMsg').textContent=L('Please sign up or sign in first to send a request.','سجّل أو ادخل الأول عشان تبعت طلب.');open('#authModal');return}
-$('#reqItem').textContent=name;$('#reqForm').elements.email.value=user.email||'';$('#reqForm').dataset.item=name;$('#reqMsg').textContent='';open('#reqModal')}
+/* ===== الضيف: طلب من غير حساب (جلسة مؤقتة) + متابعة الطلبات ===== */
+/* الطلب من غير حساب بيتسجل بنفس طريقة التطبيق: جلسة مجهولة (Anonymous) من Supabase،
+   فالطلب بيبقى مربوط بالجهاز ده ويظهر في «طلباتي» وفي لوحة الإدارة. مفيش أي تغيير في قاعدة البيانات. */
+async function hzGuestUser(){
+ if(user&&user.id)return user;
+ if(!sb)return null;
+ try{
+  const g=await sb.auth.signInAnonymously({options:{data:{horizon_guest:true}}});
+  if(g&&g.error)throw g.error;
+  const u=(g&&g.data&&(g.data.user||(g.data.session&&g.data.session.user)))||null;
+  if(!u)throw new Error('guest_session_unavailable');
+  user=u;try{authUI()}catch(_){}
+  return u;
+ }catch(e){window.HZ_GUEST_ERR=e;return null}
+}
+function hzReqErr(err){
+ const c=String((err&&err.code)||''),m=String((err&&err.message)||err||'');
+ if(/anonymous_provider_disabled|anonymous sign|anonymous/i.test(m))return L('Sending without an account is switched off right now. Try again later, or message us on WhatsApp.','الإرسال من غير حساب مقفول دلوقتي. جرّب تاني بعد شوية، أو كلّمنا على واتساب.');
+ if(c==='42501'||/row-level security|permission denied|not authorized/i.test(m))return L('Sending without an account is not open yet. Try again later, or message us on WhatsApp.','الإرسال من غير حساب لسه مش متفعّل. جرّب تاني بعد شوية، أو كلّمنا على واتساب.');
+ if(/failed to fetch|network|load failed|timeout/i.test(m))return L('Connection problem. Check your internet and try again.','في مشكلة في النت. اتأكد من الاتصال وجرّب تاني.');
+ return L('Could not send. Try again.','مقدرناش نبعت. جرّب تاني.');
+}
+/* الأرقام اللي اتعملت من الجهاز ده، عشان الضيف يلاقي طلبه حتى لو الجلسة اتغيرت */
+const MYO_KEY='hz_my_orders_v1';
+function myoGet(){try{const a=JSON.parse(localStorage.getItem(MYO_KEY)||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}}
+function myoSave(o){if(!o||o.no==null||o.no==='')return;try{const a=myoGet().filter(x=>String(x.no)!==String(o.no));a.unshift(o);localStorage.setItem(MYO_KEY,JSON.stringify(a.slice(0,20)))}catch(_){}}
+function myoSt(k){const M={new:L('Registered, we are matching it to a supplier','اتسجل وبندوّر على المورد المناسب'),offered:L('Offers arrived','وصلت عروض'),accepted:L('Offer accepted','العرض اتقبل'),in_progress:L('In progress','قيد التنفيذ'),delivered:L('Delivered','اتسلّم'),closed:L('Closed ✓','اتقفل ✓'),cancelled:L('Cancelled','ملغي')};return M[k]||M.new}
+const myoSec={upvc:'UPVC',furniture:'موبيليا',wood:'خشب',iron:'حديد',paints:'دهانات',glass:'زجاج',services:'خدمات'};
+function myoCard(o){
+ const no=(o.req_no!=null&&o.req_no!=='')?o.req_no:o.no;
+ const t=[myoSec[o.section]||o.section||'',(o.lines&&o.lines[0]&&o.lines[0].name)||o.title||''].filter(Boolean).join(' · ');
+ const d=o.created_at?new Date(o.created_at):(o.at?new Date(o.at):null);
+ let ds='';try{if(d&&!isNaN(d))ds=' · '+d.toLocaleDateString(lang==='ar'?'ar-EG':'en-GB')}catch(_){}
+ return '<div class="rv"><b>#'+esc(String(no==null?'':no))+'</b> '+esc(t||L('Request','طلب'))+'<br><small>'+esc(myoSt(o.status))+(ds?esc(ds):'')+'</small></div>';
+}
+function myoShell(){
+ let m=document.getElementById('myoModal');
+ if(!m){document.body.insertAdjacentHTML('beforeend','<div class="modal" id="myoModal" hidden><div class="sheet"><button type="button" class="x" data-close>×</button><h3></h3><div id="myoBody"></div></div></div>');m=document.getElementById('myoModal')}
+ m.querySelector('h3').textContent=L('My requests','طلباتي');
+ return m;
+}
+async function myoLocal(){
+ const out=myoGet().slice();
+ if(sb&&user&&user.id){
+  try{const r=await sb.from('hz_quote_requests').select('id,req_no,status,created_at,section,lines,city').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
+   if(!r.error)(r.data||[]).forEach(x=>{if(!out.some(y=>String(y.no)===String(x.req_no)))out.push({no:x.req_no,status:x.status,created_at:x.created_at,section:x.section,lines:x.lines})});
+  }catch(_){}
+ }
+ return out;
+}
+async function myoDraw(){
+ const b=document.getElementById('myoBody');if(!b)return;
+ b.innerHTML='<p class="tag">'+L('Your requests and their status.','طلباتك وحالتها.')+'</p><div id="myoList"><p class="msg">…</p></div>'
+  +'<h4 style="margin:16px 0 6px">'+L('Find a request from another device','تلاقي طلب من جهاز تاني')+'</h4>'
+  +'<p class="pvh">'+L('Type the phone you used and the request number you got.','اكتب رقم الموبايل اللي استخدمته ورقم الطلب اللي ظهرلك.')+'</p>'
+  +'<form id="myoForm"><label><span>'+L('Phone','رقم الموبايل')+'</span><input name="phone" type="tel" inputmode="tel" required maxlength="25"></label>'
+  +'<label><span>'+L('Request number','رقم الطلب اللي ظهرلك')+'</span><input name="no" inputmode="numeric" maxlength="20" required></label>'
+  +'<p class="msg" id="myoMsg"></p><button class="btn">'+L('Find my request','شوف طلبي')+'</button></form>';
+ const list=await myoLocal();
+ const box=document.getElementById('myoList');
+ if(box)box.innerHTML=list.length?list.map(myoCard).join(''):'<p class="msg">'+L('Nothing saved on this device yet.','لسه مفيش طلبات محفوظة على الجهاز ده.')+'</p>';
+ const f=document.getElementById('myoForm');
+ if(f)f.onsubmit=async e=>{
+  e.preventDefault();
+  const fm=new FormData(e.target),msg=document.getElementById('myoMsg'),go=e.target.querySelector('.btn');
+  const phone=String(fm.get('phone')||'').trim(),no=String(fm.get('no')||'').trim();
+  msg.className='msg';
+  if(phone.replace(/\D/g,'').length<8){msg.textContent=L('Write the phone number you used.','اكتب رقم الموبايل اللي استخدمته.');return}
+  go.disabled=true;msg.textContent='…';
+  try{
+   if(!sb)throw new Error('offline');
+   const r=await sb.rpc('hz_track_request',{p_phone:phone,p_req_no:no||null});
+   if(r.error){
+    const m=String(r.error.message||'');
+    if(/PGRST202|Could not find the function|does not exist|schema cache/i.test(m)){
+     msg.textContent=L('Looking up by phone is not switched on yet. Your requests from this device are shown above. Send us the number on WhatsApp and we will follow it up.','المطابقة بالموبايل لسه مش متفعّلة. طلباتك اللي من الجهاز ده ظاهرة فوق. ابعتلنا رقم الطلب على واتساب ونحن نتابعه.');
+     return}
+    throw r.error;
+   }
+   const rows=Array.isArray(r.data)?r.data:(r.data?[r.data]:[]);
+   if(!rows.length){msg.textContent=L('No request matched this phone and number. Check the number, or message us on WhatsApp.','مفيش طلب مطابق للرقم ده. راجع الرقم، أو كلّمنا على واتساب.');return}
+   msg.className='msg ok';msg.textContent=L('Found: '+rows.length,'لقينا: '+rows.length+' طلب');
+   const bx=document.getElementById('myoList');
+   if(bx)bx.innerHTML=rows.map(x=>myoCard(x)).join('');
+  }catch(err){msg.textContent=hzReqErr(err)}
+  finally{go.disabled=false}
+ };
+}
+function myoOpen(){myoShell();open('#myoModal');myoDraw()}
+window.hzMyRequests=myoOpen;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-myo]');if(!b)return;e.preventDefault();myoOpen()});
+function requestItem(name,c){reqCat=c||cat;
+ const f=$('#reqForm');f.dataset.item=name;$('#reqItem').textContent=name;
+ const em=(user&&user.email)||'';
+ f.elements.email.value=em;f.elements.email.readOnly=!!em;
+ f.elements.phone.required=true;
+ const nm=(user&&PROF&&PROF.full_name)||'',ph=(user&&PROF&&PROF.phone)||'';
+ if(nm&&!f.elements.name.value)f.elements.name.value=nm;
+ if(ph&&!f.elements.phone.value)f.elements.phone.value=ph;
+ const m=$('#reqMsg');m.className='msg';m.textContent='';
+ open('#reqModal')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(b){typ=null;render();return}
 const r=e.target.closest('[data-item]:not(form)');if(r){requestItem(r.dataset.item,r.dataset.cat);return}
 const t=e.target.closest('[data-t]');if(t){typ=+t.dataset.t;render();window.scrollTo({top:0,behavior:'smooth'});return}
@@ -395,9 +498,48 @@ if(authMode==='up'&&!r.data.session){
  m.className='msg ok';m.textContent=L('Done. We sent a confirmation email to '+email+'. Open it and tap the link, then sign in. Not there after a minute? Check Spam / Junk. You can resend it below.','تمام. بعتنا إيميل تأكيد على '+email+'. افتحه ودوس على اللينك، وبعدين ادخل. لو ماوصلش بعد دقيقة بص في Spam أو Junk. وتقدر تبعته تاني من الزرار اللي تحت.')+(guest&&gReqs.length?' '+L('Your request is kept: ','طلبك محفوظ برقم: ')+gReqs.join('، '):'');return}
 if(authMode==='in'){const isO=await hzCheckOwner(r.data.user||(r.data.session&&r.data.session.user));if(isO){location.href='admin.html';return}}close();e.target.reset();
 if(authMode==='in'&&guest&&gReqs.length){setTimeout(()=>{try{toast(L('Your guest request is saved: ','طلبك كضيف اتسجّل وهو محفوظ برقم: ')+gReqs.join('، ')+'. '+L('Send the number to the team to link it to your account.','ابعت الرقم للفريق لو عايز نربطه بحسابك.'))}catch(_){}},600)}});
-$('#reqForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#reqMsg');m.className='msg';m.textContent='…';const d=Object.fromEntries(new FormData(e.target).entries());
-const it=e.target.dataset.item;d.email=user.email;d.interest={upvc:'Windows & Doors',glass:'Glass Solutions'}[reqCat]||'Architectural Solutions';d.message='['+it+'] '+(d.message||'')+(d.intent==='browse'?' · نوع الطلب: استطلاع أسعار بس':'')+(d.pay?' · طريقة الدفع المفضلة: '+({cash:'كاش عند الاستلام',wallet:'محفظة إلكترونية',instapay:'انستاباي',bank:'تحويل بنكي'})[d.pay]:'');delete d.intent;delete d.pay;
-try{const r=await fetch(SB_URL+'/functions/v1/fenvar-website-inquiry',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(d)});if(!r.ok){let t='';try{t=(await r.text()).slice(0,140)}catch(_){}throw new Error(r.status+' '+t)}m.className='msg ok';m.textContent=L('Sent. We will contact you soon.','اتبعت. هنكلمك قريب.');e.target.reset();setTimeout(close,1600)}catch(err){m.textContent=L('Could not send. Try again.','مقدرناش نبعت. جرّب تاني.')+' ['+(err.message||'network')+']'}});
+$('#reqForm').addEventListener('submit',async e=>{e.preventDefault();
+ const m=$('#reqMsg'),btn=e.target.querySelector('.btn');m.className='msg';
+ const d=Object.fromEntries(new FormData(e.target).entries());
+ const it=e.target.dataset.item||'',nm=String(d.name||'').trim(),ph=String(d.phone||'').trim(),em=String(d.email||'').trim();
+ if(!nm||!ph){m.textContent=L('Write your name and phone number so we can reach you.','اكتب اسمك ورقم الموبايل عشان نقدر نكلمك.');return}
+ if(em&&!/^\S+@\S+\.\S+$/.test(em)){m.textContent=L('This email does not look right. You can leave it empty.','الإيميل ده مش مظبوط. تقدر تسيبه فاضي.');return}
+ m.textContent='…';if(btn)btn.disabled=true;
+ const real=!!(user&&hzReal(user));
+ const notes=(d.intent==='browse'?' · نوع الطلب: استطلاع أسعار بس':'')+(d.pay?' · طريقة الدفع المفضلة: '+({cash:'كاش عند الاستلام',wallet:'محفظة إلكترونية',instapay:'انستاباي',bank:'تحويل بنكي'})[d.pay]:'');
+ let no='',tableOk=false,edgeOk=false;
+ /* ضيف: بنسجّل الطلب في نفس جدول طلبات التطبيق، فيبقى له رقم ويظهر في طلباتي وفي الإدارة */
+ if(!real&&sb){
+  try{
+   const g=await hzGuestUser();
+   if(g){
+    const r=await sb.from('hz_quote_requests').insert({user_id:g.id,section:reqCat||'services',lines:[{name:it||'طلب',qty:1}],custom:('['+it+'] '+(d.message||'')+notes).trim().slice(0,1800),city:String(d.country||'').trim()||null,contact_name:nm,contact_phone:ph,request_source:'guest',status:'new'}).select('req_no').single();
+    if(!r.error){tableOk=true;no=String(r.data&&r.data.req_no!=null?r.data.req_no:'')}
+   }
+  }catch(_){}
+ }
+ try{
+  d.email=em;d.name=nm;d.phone=ph;
+  d.interest={upvc:'Windows & Doors',glass:'Glass Solutions'}[reqCat]||'Architectural Solutions';
+  d.message='['+it+'] '+(d.message||'')+notes;delete d.intent;delete d.pay;
+  const r=await fetch(SB_URL+'/functions/v1/fenvar-website-inquiry',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(d)});
+  if(!r.ok){let t='';try{t=(await r.text()).slice(0,140)}catch(_){}throw new Error(r.status+' '+t)}
+  edgeOk=true;
+ }catch(err){window.HZ_REQ_EDGE_ERR=err}
+ if(btn)btn.disabled=false;
+ if(tableOk||edgeOk){
+  if(no)myoSave({no:no,sec:reqCat,title:it,at:Date.now(),status:'new'});
+  m.className='msg ok';
+  m.innerHTML=esc(L('Sent. We will contact you soon.','اتبعت. هنكلمك قريب.'))
+   +(no?'<br>'+esc(L('Request number: ','رقم الطلب: '))+'<b>#'+esc(no)+'</b>':'')
+   +' <button type="button" class="pill" data-myo="1">'+esc(L('My requests','طلباتي'))+'</button>';
+  try{const sh=e.target.closest('.sheet');if(sh)sh.scrollTop=sh.scrollHeight;m.scrollIntoView({block:'center'})}catch(_){}
+  if(real){e.target.reset();setTimeout(close,2600)}
+  else if(btn){btn.disabled=true;btn.textContent=L('Sent ✓','اتبعت ✓')}
+ }else{
+  m.textContent=hzReqErr(window.HZ_REQ_EDGE_ERR);
+ }
+});
 const hzOwnerSync=()=>setTimeout(()=>hzCheckOwner(user).then(()=>{try{if(window.syncUI)syncUI()}catch(_){}}),0);
 if(sb){sb.auth.getSession().then(({data})=>{user=data.session?.user||null;authUI();hzOwnerSync()});sb.auth.onAuthStateChange((_,s)=>{const was=user;user=s?.user||null;authUI();hzOwnerSync();if(hzReal(user)&&!hzReal(was)&&pending){const p=pending;pending=null;setTimeout(()=>requestItem(p[0],p[1]),300)}})}
 let dp;const ios=/iphone|ipad/i.test(navigator.userAgent);
@@ -645,20 +787,61 @@ window.pbtn=function(l){return `<div class="pbt"><button class="btn" data-ord="$
 
 /* ===== طلب مباشر من المنشور: بيتسجل في طلبات العميل وبيوصل للمورد ===== */
 let ordBusy=false;
+/* نموذج الطلب (ضيف أو مسجّل): الاسم والموبايل والمحافظة والمدينة، والعنوان بالتفصيل اختياري.
+   نفس الطلب اللي بيتسجل بالظبط، بس من غير حساب. */
+function ordForm(l,mode){
+ let m=document.getElementById('ordModal');
+ if(!m){document.body.insertAdjacentHTML('beforeend','<div class="modal" id="ordModal" hidden><form class="sheet" id="ordForm"><button type="button" class="x" data-close>×</button><h3></h3><div id="ordBody"></div><p id="ordMsg" class="msg"></p><button class="btn"></button></form></div>');m=document.getElementById('ordModal')}
+ const msgMode=mode==='msg',real=!!(user&&hzReal(user));
+ m.querySelector('h3').textContent=msgMode?L('Message the seller','مراسلة المورد'):L('Send your order','ابعت طلبك','Bestellung senden');
+ m.querySelector('.btn').textContent=L('Send','إرسال','Senden');
+ const nm=(user&&PROF&&PROF.full_name)||'',ph=(user&&PROF&&PROF.phone)||'';
+ $('#ordBody').innerHTML=`<p class="tag">${esc(l.title)}</p>`
+  +`<label><span>${L('Your name','اسمك','Ihr Name')}</span><input name="name" required maxlength="60" value="${esc(nm)}"></label>`
+  +`<label><span>${L('Phone / WhatsApp','رقم التليفون / واتساب','Telefon / WhatsApp')}</span><input name="phone" type="tel" required maxlength="25" value="${esc(ph)}"></label>`
+  +`<label><span>${L('Governorate','المحافظة','Gouvernement')}</span><input name="gov" required maxlength="40"></label>`
+  +`<label><span>${L('City / area','المدينة / المنطقة','Stadt / Gebiet')}</span><input name="area" required maxlength="60"></label>`
+  +(msgMode?`<label><span>${L('Your message (optional)','رسالتك (اختياري)','Ihre Nachricht (optional)')}</span><textarea name="note" rows="3" maxlength="600"></textarea></label>`:'')
+  +`<label><span>${L('Full address (optional)','العنوان بالتفصيل (اختياري)','Vollständige Adresse (optional)')}</span><textarea name="addr" rows="2" maxlength="300" placeholder="${L('Street, building, floor, apartment','الشارع، العمارة، الدور، الشقة','Straße, Gebäude, Etage, Wohnung')}"></textarea></label>`
+  +(real?'':`<p class="msg" style="margin:0">${L('No account needed. We send it to the supplier and keep the number for you.','مش محتاج حساب. بنبعت الطلب للمورد وبنحفظلك رقمه.')}</p>`);
+ const msg=$('#ordMsg');msg.className='msg';msg.textContent='';
+ m.querySelector('form').onsubmit=e=>sendOrd(e,l,mode);
+ open('#ordModal');
+}
+async function sendOrd(e,l,mode){e.preventDefault();
+ const fm=new FormData(e.target),msg=$('#ordMsg'),go=e.target.querySelector('.btn');
+ const name=String(fm.get('name')||'').trim(),phone=String(fm.get('phone')||'').trim(),gov=String(fm.get('gov')||'').trim(),area=String(fm.get('area')||'').trim(),addr=String(fm.get('addr')||'').trim(),note=String(fm.get('note')||'').trim();
+ if(!name||!phone||!gov||!area){msg.className='msg';msg.textContent=L('Fill in the name, phone, governorate and city.','اكتب الاسم ورقم الموبايل والمحافظة والمدينة.');return}
+ if(ordBusy)return;ordBusy=true;go.disabled=true;msg.className='msg';msg.textContent='…';
+ const lines=[{name:l.title,qty:1,listing_id:l.id,price:l.price!=null&&l.price!==''?Number(l.price):null}];
+ const where=[gov,area].filter(Boolean).join(' · ');
+ const custom=[addr?L('Address: ','العنوان: ')+addr:'',note?(mode==='msg'?L('Message: ','رسالة: '):'')+note:''].filter(Boolean).join(' | ')||null;
+ try{
+  const u=(user&&user.id)?user:await hzGuestUser();
+  if(!u||!sb)throw new Error('guest_session_unavailable');
+  const r=await sb.from('hz_quote_requests').insert({user_id:u.id,section:l.cat||'furniture',lines,city:where||null,chosen_provider:l.owner||null,request_source:u.is_anonymous?'guest':'order',status:'new',contact_name:name,contact_phone:phone,custom:custom}).select('req_no').single();
+  if(r.error)throw r.error;
+  const no=String(r.data&&r.data.req_no!=null?r.data.req_no:'');
+  myoSave({no:no,sec:l.cat,title:l.title,at:Date.now(),status:'new'});
+  try{window.HZ_OWNER_PING&&window.HZ_OWNER_PING({no:no,sec:l.cat,city:where,lines:[{name:l.title,qty:1}].concat(addr?[{name:'العنوان: '+addr}]:[])})}catch(_){}
+  try{window.HZ_LAST_REQ={no:no,sec:l.cat,city:where,lines:lines.map(x=>({name:x.name,qty:x.qty}))}}catch(_){}
+  if(hzReal(u)){
+   close();
+   toast(L('Order sent ✓ #','الطلب اتبعت ✓ رقم #')+no+L(' — track it from Orders.',' — تابعه من الطلبات.'),true);
+  }else{
+   const bd=document.getElementById('ordBody');
+   if(bd)bd.innerHTML='<p class="tag">'+esc(l.title)+'</p><p class="msg ok"><b>'+esc(L('Order sent','الطلب اتبعت'))+' ✓ #'+esc(no)+'</b><br>'+esc(L('Keep this number, or open My requests to follow it.','احتفظ بالرقم ده، أو افتح طلباتي عشان تتابعه.'))+'</p><button type="button" class="btn" data-myo="1">'+esc(L('My requests','طلباتي'))+'</button>';
+   msg.className='msg';msg.textContent='';
+   if(go)go.style.display='none';
+  }
+ }
+ catch(err){msg.className='msg';msg.textContent=hzReqErr(err)}
+ finally{ordBusy=false;go.disabled=false}}
 async function orderNow(lid,btn){const l=UL.find(x=>x.id===lid);if(!l||ordBusy)return;
-if(!user||!sb){pendingChat=null;authMode='up';authTexts();$('#authMsg').textContent=L('Sign in first to place an order.','سجّل أو ادخل الأول عشان تطلب.');open('#authModal');return}
-if(l.owner===user.id){toast(L('This is your own listing.','ده إعلانك إنت.'));return}
+if(user&&l.owner===user.id){toast(L('This is your own listing.','ده إعلانك إنت.'));return}
 if(window.HZ_AVAIL&&!HZ_AVAIL.canTrade(l.cat)){HZ_AVAIL.say();return}
-if(!(await hzConfirm(L('Send your order for "'+l.title+'" to the seller?','تبعت طلب "'+l.title+'" للمورد؟'))))return;
-ordBusy=true;if(btn)btn.disabled=true;
-try{if(!PROF)await loadProf();
-const row={user_id:user.id,section:l.cat,lines:[{name:l.title,qty:1,listing_id:l.id,price:l.price!=null&&l.price!==''?Number(l.price):null}],city:l.city||null,chosen_provider:l.owner,request_source:'order',status:'new',contact_name:(PROF&&PROF.full_name)||null,contact_phone:(PROF&&PROF.phone)||null};
-const r=await sb.from('hz_quote_requests').insert(row).select('req_no').single();
-if(r.error)throw r.error;
-toast(L('Order sent ✓ #','الطلب اتبعت ✓ رقم #')+r.data.req_no+L(' — track it from Orders.',' — تابعه من الطلبات.'),true);
-try{window.HZ_OWNER_PING&&window.HZ_OWNER_PING({no:r.data.req_no,sec:l.cat,city:l.city||'',lines:[{name:l.title,qty:1}]})}catch(_){}}
-catch(err){toast(L('Could not send the order. Try again.','معرفناش نبعت الطلب. جرّب تاني.'))}
-finally{ordBusy=false;if(btn)btn.disabled=false}}
+if(user&&!PROF)await loadProf();
+ordForm(l)}
 
 /* ===== ريأكشنز على رسايل الشات (زي واتساب/انستا) ===== */
 const RX_Q=['👍','❤️','😂','😮','😢','🙏'],RX_MORE=['🔥','👏','🎉','😍','🤝','💯','😅','😎','🤔','👌','✅','❌','😡','🙌','💪','😭'];
@@ -717,7 +900,7 @@ chatReload=load;await load();$('#chatBox').scrollTop=1e6;
 $('#chatForm').onsubmit=async e=>{e.preventDefault();const v=$('#chatIn').value.trim();if(!v)return;$('#chatIn').value='';await sb.from('hz_messages').insert({conversation_id:id,sender_id:user.id,body:v.slice(0,2000)});await load();$('#chatBox').scrollTop=1e6};
 stTimer=setInterval(load,5000)}
 async function openChat(lid){const l=UL.find(x=>x.id===lid);if(!l)return;
-if(!user){pendingChat=lid;authMode='up';authTexts();$('#authMsg').textContent=L('Sign in first to message the seller.','سجّل أو ادخل الأول عشان تراسل.');open('#authModal');return}
+if(!user||!hzReal(user)){ordForm(l,'msg');return}
 if(l.owner===user.id){toast(L('This is your own listing.','ده إعلانك إنت.'));return}
 if(window.HZ_AVAIL&&!HZ_AVAIL.canTrade(l.cat)){HZ_AVAIL.say();return}
 let r=await sb.from('hz_conversations').select('*').eq('listing_id',lid).eq('buyer_id',user.id).maybeSingle(),c=r.data;
@@ -1034,15 +1217,19 @@ window.renderEdit=async function(){
   ED={l:r.data,keep:(r.data.photos||[]).slice(),files:[]};
  }
  const l=ED.l,sv=l.kind==='service',qs=(FORMS[l.kind]||{})[l.cat]||[];
- b.innerHTML=stHead()+back+`<h4 style="margin:12px 0 8px">${L('Edit','تعديل')} · ${esc(catName(l.cat))}</h4><form id="edForm"><label><span>${sv?L('Service title','اسم الخدمة'):L('Title','عنوان الإعلان')}</span><input name="title" required maxlength="80" value="${esc(l.title||'')}"></label>${qs.map(qHTML).join('')}<label><span>${sv?L('Service details','تفاصيل الخدمة'):L('Description (optional)','وصف (اختياري)')}</span><textarea name="desc" rows="4" maxlength="1500" ${sv?'required':''}>${esc(l.description||'')}</textarea></label><div class="two"><label><span>${L('Price','السعر')}</span><input name="price" type="number" min="0" step="any" inputmode="decimal" value="${l.price==null?'':esc(l.price)}"></label><label><span>${L('Currency','العملة')}</span><select name="cur">${['EGP','USD','EUR','SAR','AED'].map(c=>`<option ${l.currency===c?'selected':''}>${c}</option>`).join('')}</select></label></div><label><span>${L('City / area','المدينة / المنطقة')}</span><input name="city" maxlength="60" value="${esc(l.city||'')}"></label><div id="edPh" class="ph3"></div><label class="phbtn">${L('+ Add photos / video','+ ضيف صور أو فيديو')}<input id="edFiles" class="fi" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple></label><p class="pvh">${L('Changing the title, description, photos or details sends the post for review again. Price and city changes apply immediately.','لو غيّرت العنوان أو الوصف أو الصور أو التفاصيل، المنشور بيرجع للمراجعة. تعديل السعر والمدينة بيتطبق فورًا.')}</p><p class="msg" id="edMsg"></p><button class="btn" id="edGo">${L('Save changes','احفظ التعديلات')}</button></form>`;
+ b.innerHTML=stHead()+back+`<h4 style="margin:12px 0 8px">${L('Edit','تعديل')} · ${esc(catName(l.cat))}</h4><form id="edForm"><label><span>${sv?L('Service title','اسم الخدمة'):L('Title','عنوان الإعلان')}</span><input name="title" required maxlength="80" value="${esc(l.title||'')}"></label>${qs.map(qHTML).join('')}<label><span>${sv?L('Service details','تفاصيل الخدمة'):L('Description (optional)','وصف (اختياري)')}</span><textarea name="desc" rows="4" maxlength="1500" ${sv?'required':''}>${esc(l.description||'')}</textarea></label><div class="two"><label><span>${L('Price','السعر')}</span><input name="price" type="number" min="0" step="any" inputmode="decimal" value="${l.price==null?'':esc(l.price)}"></label><label><span>${L('Currency','العملة')}</span><select name="cur">${['EGP','USD','EUR','SAR','AED'].map(c=>`<option ${l.currency===c?'selected':''}>${c}</option>`).join('')}</select></label></div><label><span>${L('City / area','المدينة / المنطقة')}</span><input name="city" maxlength="60" value="${esc(l.city||'')}"></label><div id="edPh" class="ph3"></div><label class="phbtn">${L('+ Add photos / video','+ ضيف صور أو فيديو')}<input id="edFiles" class="fi" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple></label>${l.attrs&&l.attrs._3m?`<div class="d3b" id="ed3b"><h4>🧊 ${L('3D preview','معاينة 3D')}</h4><p class="tag" id="ed3t" style="margin:4px 0 8px">${l.attrs._3m==='spin'?L('The 360° spin is saved with this listing and stays as it is when you save.','الـ360° محفوظة مع الإعلان وبتفضل زي ما هي لما تحفظ.'):L('The 3D model is saved with this listing and stays as it is when you save.','المجسم محفوظ مع الإعلان وبيفضل زي ما هو لما تحفظ.')}</p><div class="fxt" id="ed3f">${l.attrs._3m==='spin'&&(l.attrs._3s||[]).length>1?`<button type="button" id="ed3pv">👁 ${L('Preview','معاينة')}</button>`:''}<button type="button" id="ed3rm">🗑 ${L('Remove the 3D','امسح الـ3D')}</button></div></div>`:''}<p class="pvh">${L('Changing the title, description, photos or details sends the post for review again. Price and city changes apply immediately.','لو غيّرت العنوان أو الوصف أو الصور أو التفاصيل، المنشور بيرجع للمراجعة. تعديل السعر والمدينة بيتطبق فورًا.')}</p><p class="msg" id="edMsg"></p><button class="btn" id="edGo">${L('Save changes','احفظ التعديلات')}</button></form>`;
  const fm=$('#edForm');qs.forEach(q=>{const el=fm.elements['a_'+q[0]];if(el&&l.attrs&&l.attrs[q[0]]!=null)el.value=l.attrs[q[0]]});
  const draw=()=>{$('#edPh').innerHTML=ED.keep.map((u,i)=>`<div class="pht">${mediaEl(u)}<button type="button" data-edk="${i}">×</button></div>`).join('')+ED.files.map((f,i)=>`<div class="pht">${f.type.startsWith('video/')?`<video src="${URL.createObjectURL(f)}" muted playsinline></video>`:`<img src="${URL.createObjectURL(f)}" alt="">`}<button type="button" data-edf="${i}">×</button></div>`).join('')};
  draw();ED.draw=draw;
+ const pvb=$('#ed3pv'),rmb=$('#ed3rm');
+ if(pvb)pvb.onclick=()=>{const us=(l.attrs&&l.attrs._3s)||[],t=l.title||L('360° preview','معاينة 360°'),go=()=>{try{window.hz3d.openSpin(us.slice(),t)}catch(_){}};if(window.hz3d)go();else if(window.hzLoad)hzLoad('sec-3d').then(go).catch(()=>{})};
+ if(rmb)rmb.onclick=()=>{ED.d3rm=1;const t=$('#ed3t');if(t){t.className='msg';t.textContent=L('The 3D will be removed when you save.','الـ3D هيتشال لما تحفظ.')}if(pvb)pvb.style.display='none';rmb.style.display='none'};
  $('#edFiles').onchange=async e=>{for(const f of e.target.files){if(ED.keep.length+ED.files.length>=4)break;try{if(f.type.startsWith('video/')){if(f.size>12e6){toast(L('One short video up to 12MB.','فيديو واحد قصير لحد 12 ميجا.'));continue}ED.files.push(f)}else if(f.type==='image/gif'&&f.size<3.5e6)ED.files.push(f);else ED.files.push(await shrink(f))}catch(_){}}e.target.value='';draw()};
  fm.onsubmit=async e=>{e.preventDefault();const d=new FormData(fm),m=$('#edMsg'),go=$('#edGo');m.className='msg';m.textContent='';
   if(l.kind==='product'&&!ED.keep.length&&!ED.files.length){m.textContent=L('Keep at least one photo.','سيب صورة واحدة على الأقل.');return}
   go.disabled=true;go.textContent='…';
-  try{const attrs={},sm=[];qs.forEach(q=>{const v=String(d.get('a_'+q[0])||'').trim();if(!v)return;attrs[q[0]]=v;const o=(q[4]||[]).find(x=>x[0]===v);sm.push(q[2]+': '+(o?o[1]:v))});
+  try{const attrs=Object.assign({},(l.attrs&&typeof l.attrs==='object')?l.attrs:{}),sm=[];if(ED.d3rm){delete attrs._3m;delete attrs._3s;delete attrs._3k;delete attrs._3p}
+   qs.forEach(q=>{const k=q[0],v=String(d.get('a_'+k)||'').trim();if(!v){delete attrs[k];return}attrs[k]=v;const o=(q[4]||[]).find(x=>x[0]===v);sm.push(q[2]+': '+(o?o[1]:v))});
    const urls=ED.keep.slice();for(let i=0;i<ED.files.length;i++){const bl=ED.files[i],ex=bl.type==='image/gif'?'gif':bl.type==='video/mp4'?'mp4':bl.type==='video/webm'?'webm':bl.type==='video/quicktime'?'mov':'jpg',p=`${user.id}/${hzRnd()}_e${i}.${ex}`,u=await sb.storage.from('listings').upload(p,bl,{contentType:bl.type||'image/jpeg'});if(u.error)throw u.error;urls.push(sb.storage.from('listings').getPublicUrl(p).data.publicUrl)}
    const pr=String(d.get('price')||'').trim();
    const r=await sb.from('hz_listings').update({title:String(d.get('title')).trim(),description:String(d.get('desc')||'').trim(),price:pr===''?null:+pr,currency:d.get('cur'),city:String(d.get('city')||'').trim(),attrs,summary:sm.join(' · '),photos:urls}).eq('id',l.id).select().maybeSingle();
@@ -1079,8 +1266,8 @@ document.addEventListener('click',async e=>{const t=e.target;let x;
   return}
 });
 function guestProf(){open('#profModal');setBar('barProf');const b=$('#pfBody');
- b.innerHTML=`<div class="ig-top"><button type="button" class="ig-b" data-back>${lang==='ar'?'›':'‹'}</button><b class="ig-u">${L('Guest','ضيف')}</b></div><div style="padding:18px;display:grid;gap:10px"><p class="hs-box">${L('You are using a guest session. Track your quote requests here, or sign in with an account to keep them.','إنت داخل كضيف. تابع طلبات عروض الأسعار من هنا، أو سجّل دخول بحساب عشان تحتفظ بيها.')}</p><button type="button" class="btn" id="gpMine">${L('Track my requests','تابع طلباتي')}</button><button type="button" class="pill" id="gpIn">${L('Sign in / create an account','سجّل دخول / اعمل حساب')}</button></div>`;
- $('#gpMine').onclick=()=>{const m=$('#profModal');if(m)m.hidden=true;if(window.hzQuotes)hzQuotes('mine')};$('#gpIn').onclick=()=>{const m=$('#profModal');if(m)m.hidden=true;authBtn()}}
+ b.innerHTML=`<div class="ig-top"><button type="button" class="ig-b" data-back>${lang==='ar'?'›':'‹'}</button><b class="ig-u">${L('Guest','ضيف')}</b></div><div style="padding:18px;display:grid;gap:10px"><p class="hs-box">${L('You are using a guest session. Track your quote requests here, or sign in with an account to keep them.','إنت داخل كضيف. تابع طلبات عروض الأسعار من هنا، أو سجّل دخول بحساب عشان تحتفظ بيها.')}</p><button type="button" class="btn" id="gpMine">${L('Track my requests','تابع طلباتي')}</button><button type="button" class="pill" id="gpMyReq">${L('My requests (no account)','طلباتي من غير حساب')}</button><button type="button" class="pill" id="gpIn">${L('Sign in / create an account','سجّل دخول / اعمل حساب')}</button></div>`;
+ $('#gpMine').onclick=()=>{const m=$('#profModal');if(m)m.hidden=true;if(window.hzQuotes)hzQuotes('mine')};$('#gpMyReq').onclick=()=>{const m=$('#profModal');if(m)m.hidden=true;myoOpen()};$('#gpIn').onclick=()=>{const m=$('#profModal');if(m)m.hidden=true;authBtn()}}
 $('#barProf').onclick=()=>{if(!user){authBtn();return}if(user.is_anonymous){guestProf();return}setBar('barProf');openProfile(user.id)};
 $('#barNotif').onclick=()=>{setBar('barNotif');openNotifs()};
 const _sy3=window.syncUI;
@@ -1582,7 +1769,7 @@ document.addEventListener('pointerdown',e=>{if(e.target.id==='fxC'){const s=e.ta
 try{renderNeeds()}catch(_){}
 
 /* ===== v16-b: supplier 3D options inside the "add product" form ===== */
-const D3={m:'',spin:[]};window.hz3dFrames=()=>D3.spin.slice();window.hz3dMode=()=>D3.m;
+const D3={m:'',spin:[],sel:-1,vw:''};window.hz3dFrames=()=>D3.spin.slice();window.hz3dMode=()=>D3.m;
 const KL={wardrobe:'دولاب',bed:'سرير',kitchen:'مطبخ',sofa:'ركنة / كنب',table:'سفرة',window:'شباك',door:'باب',shutter:'شتر',profile:'قطاع UPVC',planks:'خشب',glass:'زجاج',car:'سيارة',house:'عقار (نموذج مبسّط)'};
 const KINDS={furniture:['wardrobe','bed','kitchen','sofa','table'],wood:['planks'],glass:['glass'],upvc:['window','door','shutter','profile'],cars:['car'],realestate:['house'],iron:['door','shutter'],paints:[]};
 const YN=[['1','فيه'],['0','مفيش']];
@@ -1603,24 +1790,43 @@ house:[['color','لون السقف','c','#9a3412']]};
 const fld=f=>`<label><span>${f[1]}</span>${f[2]==='n'?`<input name="d3_${f[0]}" type="number" inputmode="decimal" min="1" value="${f[3]}">`:f[2]==='c'?`<input name="d3_${f[0]}" type="color" value="${f[3]}" style="height:42px;padding:4px">`:`<select name="d3_${f[0]}">${f[3].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`}</label>`;
 const REQ={
 spin:`<ul class="d3r"><li>${L('At least 24 photos (36 is better) in one full circle around the product.','٢٤ صورة على الأقل (والأفضل ٣٦) في دورة كاملة حوالين المنتج.')}</li><li>${L('Same distance and height for every photo; the product fully inside the frame.','نفس البُعد ونفس الارتفاع في كل الصور، والمنتج كله جوه الكادر.')}</li><li>${L('Plain background, even light, no people or clutter.','خلفية سادة وإضاءة متساوية، من غير أشخاص أو حاجات تانية.')}</li><li>${L('For the inside (wardrobe/car): add normal photos with doors open in the photos above.','للتفاصيل من جوه (دولاب/عربية): ضيف صور عادية والأبواب مفتوحة في خانة الصور اللي فوق.')}</li></ul>`,
-vid:`<ul class="d3r"><li>${L('One video, 20-30 seconds, circling the product once, slowly and steadily.','فيديو واحد ٢٠-٣٠ ثانية بيلف حوالين المنتج دورة واحدة ببطء وبثبات.')}</li><li>${L('Same distance and height all along, without cuts or zoom.','نفس البُعد والارتفاع طول الوقت، من غير قطع أو زووم.')}</li><li>${L('Plain background and even light.','خلفية سادة وإضاءة متساوية.')}</li><li>${L('We extract 24 photos from it automatically.','هنطلّع منه ٢٤ صورة تلقائياً.')}</li></ul>`};
+vid:`<ul class="d3r"><li>${L('One video, 20-30 seconds, circling the product once, slowly and steadily.','فيديو واحد ٢٠-٣٠ ثانية بيلف حوالين المنتج دورة واحدة ببطء وبثبات.')}</li><li>${L('Same distance and height all along, without cuts or zoom.','نفس البُعد والارتفاع طول الوقت، من غير قطع أو زووم.')}</li><li>${L('Plain background and even light.','خلفية سادة وإضاءة متساوية.')}</li><li>${L('We extract 36 photos from it automatically.','هنطلّع منه ٣٦ صورة تلقائياً.')}</li></ul>`};
 const d3Block=()=>{const ks=KINDS[ad.cat]||[];return `<div class="d3b" id="d3b"><h4>🧊 ${L('3D preview for your product','معاينة 3D لمنتجك')} <span class="d3t">${L('stand out','بتميّز إعلانك')}</span></h4><p class="tag" style="margin:4px 0 10px">${L('Customers can rotate it and even look inside.','العميل يقدر يلف المنتج ويشوفه من كل الزوايا، وحتى من جوه.')}</p><div class="fxt" id="d3m"><button type="button" data-d3m="" class="on">${L('No 3D','من غير')}</button>${ks.length?`<button type="button" data-d3m="param">🧩 ${L('Model from data','مجسم من بياناتي')}</button>`:''}<button type="button" data-d3m="spin">📸 ${L('360° from photos','360° من صور')}</button><button type="button" data-d3m="vid">🎥 ${L('360° from video','360° من فيديو')}</button></div><div id="d3f"></div></div>`};
 const d3Draw=()=>{const f=$('#d3f');if(!f)return;const m=D3.m;
  if(m==='param'){const ks=KINDS[ad.cat]||[],cur=($('#d3k')&&$('#d3k').value)||ks[0];f.innerHTML=`<p class="tag">${L('Fill in the real dimensions and counts: the customer sees the product built with your numbers.','املا الأبعاد والأعداد الحقيقية: العميل هيشوف المنتج مبني بنفس أرقامك (رفوف، أدراج، ضلف...).')}</p><label><span>${L('Product type','نوع المنتج')}</span><select id="d3k" name="d3_kind">${ks.map(k=>`<option value="${k}" ${k===cur?'selected':''}>${KL[k]}</option>`).join('')}</select></label><div class="two">${(PF[cur]||[]).map(fld).join('')}</div>`}
- else if(m==='spin'||m==='vid'){f.innerHTML=REQ[m]+`<label class="phbtn">${m==='spin'?L('+ Add the photos (12 to 36)','+ ضيف الصور (من ١٢ لـ ٣٦)'):L('+ Add the video (up to 30s)','+ ضيف الفيديو (لحد ٣٠ ثانية)')}<input id="${m==='spin'?'d3imgs':'d3vid'}" class="fi" type="file" accept="${m==='spin'?'image/*':'video/mp4,video/webm,video/quicktime'}" ${m==='spin'?'multiple':''}></label><p class="msg" id="d3n"></p><div class="d3th" id="d3th"></div>`;d3Count()}
+ else if(m==='spin'||m==='vid'){f.innerHTML=REQ[m]+`<label class="phbtn">${m==='spin'?L('+ Add the photos (12 to 36)','+ ضيف الصور (من ١٢ لـ ٣٦)'):L('+ Add the video (up to 30s)','+ ضيف الفيديو (لحد ٣٠ ثانية)')}<input id="${m==='spin'?'d3imgs':'d3vid'}" class="fi" type="file" accept="${m==='spin'?'image/*':'video/mp4,video/webm,video/quicktime'}" ${m==='spin'?'multiple':''}></label><p class="msg" id="d3n"></p><div class="d3th" id="d3th"></div><div class="fxt" id="d3pv"><button type="button" id="d3pvB">👁 ${L('Preview the 360°','معاينة الـ360°')}</button><button type="button" data-d3mv="-1">${L('Earlier','قدّم')}</button><button type="button" data-d3mv="1">${L('Later','أخّر')}</button><button type="button" data-d3rm="1">🗑 ${L('Delete','امسح')}</button></div>`;d3Count()}
  else f.innerHTML=''};
-const d3Count=()=>{const n=$('#d3n');if(!n)return;n.className='msg'+(D3.spin.length>=12?' ok':'');n.textContent=D3.spin.length?L(D3.spin.length+' photos ready',D3.spin.length+' صورة جاهزة')+(D3.spin.length<12?L(' (need at least 12)',' (المطلوب ١٢ على الأقل)'):''):'';const t=$('#d3th');if(t)t.innerHTML=D3.spin.slice(0,12).map(b=>`<img src="${URL.createObjectURL(b)}" alt="">`).join('')};
+const d3u=new Map(),d3url=b=>{let u=d3u.get(b);if(!u){u=URL.createObjectURL(b);d3u.set(b,u)}return u};
+const d3Count=()=>{const n=$('#d3n');if(D3.sel>=D3.spin.length)D3.sel=-1;
+ if(n){n.className='msg'+(D3.spin.length>=12&&!D3.vw?' ok':'');let tx=D3.spin.length?L(D3.spin.length+' photos ready',D3.spin.length+' صورة جاهزة')+(D3.spin.length<12?L(' (need at least 12)',' (المطلوب ١٢ على الأقل)'):''):'';if(D3.vw)tx+=(tx?' · ':'')+D3.vw;n.textContent=tx}
+ const t=$('#d3th');if(t)t.innerHTML=D3.spin.map((b,i)=>`<img src="${d3url(b)}" data-d3f="${i}" alt="" style="${i===D3.sel?'outline:2px solid var(--p);outline-offset:1px':''}">`).join('');
+ const p=$('#d3pv');if(p)p.style.display=D3.spin.length?'':'none'};
+const d3view=(us,t)=>{if(!us||us.length<2)return;const go=()=>{try{window.hz3d.openSpin(us.slice(),t)}catch(_){}};if(window.hz3d)go();else if(window.hzLoad)hzLoad('sec-3d').then(go).catch(()=>{})};
+const d3diff=(a,b)=>new Promise(res=>{const im=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=d3url(u)}),N=32,c=document.createElement('canvas');c.width=N;c.height=N;const g=c.getContext('2d',{willReadFrequently:true});
+ Promise.all([im(a),im(b)]).then(([x,y])=>{const px=o=>{g.clearRect(0,0,N,N);g.drawImage(o,0,0,N,N);return g.getImageData(0,0,N,N).data},p=px(x),q=px(y);let s=0;for(let i=0;i<p.length;i+=4)s+=Math.abs(p[i]-q[i])+Math.abs(p[i+1]-q[i+1])+Math.abs(p[i+2]-q[i+2]);res(s/(N*N*3*255))},()=>res(null))});
+const d3look=async fr=>{if(!fr||fr.length<8)return null;const n=fr.length;let r=0;for(const j of [.25,.5,.75,1].map(k=>Math.round((n-1)*k))){const d=await d3diff(fr[0],fr[j]);if(d==null)return null;if(d>r)r=d}return r};
+const D3TH=.012;
 const frames=(file,n)=>new Promise((res,rej)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const u=URL.createObjectURL(file);v.src=u;
- v.onloadedmetadata=async()=>{const d=v.duration;if(!isFinite(d)||d<4||d>45){URL.revokeObjectURL(u);rej(new Error(L('Video must be 5-40 seconds.','الفيديو لازم يكون بين ٥ و٤٠ ثانية.')));return}
-  const cv=document.createElement('canvas'),k=Math.min(1,960/Math.max(v.videoWidth,v.videoHeight)),out=[];cv.width=Math.round(v.videoWidth*k);cv.height=Math.round(v.videoHeight*k);const cx=cv.getContext('2d');
-  try{for(let i=0;i<n;i++){await new Promise(ok=>{v.onseeked=ok;v.currentTime=Math.min(d-.05,d*i/n)});cx.drawImage(v,0,0,cv.width,cv.height);out.push(await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.78)))}URL.revokeObjectURL(u);res(out)}catch(e){rej(e)}};
- v.onerror=()=>rej(new Error(L('Could not read the video.','معرفناش نقرا الفيديو.')))});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-d3m]');if(!b)return;D3.m=b.dataset.d3m;D3.spin=[];document.querySelectorAll('[data-d3m]').forEach(x=>x.classList.toggle('on',x===b));d3Draw()});
+ v.onloadedmetadata=async()=>{const d=v.duration;if(!isFinite(d)||d<5||d>40){URL.revokeObjectURL(u);rej(new Error(L('Video must be 5-40 seconds.','الفيديو لازم يكون بين ٥ و٤٠ ثانية.')));return}
+  const cv=document.createElement('canvas'),k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),out=[];cv.width=Math.round(v.videoWidth*k);cv.height=Math.round(v.videoHeight*k);const cx=cv.getContext('2d');
+  try{const o=Math.min(.15,Math.max(0,d/n-.05));for(let i=0;i<n;i++){await new Promise(ok=>{v.onseeked=ok;v.currentTime=Math.min(d-.05,o+d*i/n)});cx.drawImage(v,0,0,cv.width,cv.height);const b=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.78));if(b)out.push(b)}URL.revokeObjectURL(u);res(out)}catch(e){rej(e)}};
+ v.onerror=()=>rej(new Error(L('This video format is not supported. Export it as MP4, or record with the iPhone camera set to Most Compatible.','صيغة الفيديو دي مش مدعومة. صدّر الفيديو MP4، أو صوّر بكاميرا الآيفون على إعداد Most Compatible.')))});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-d3m]');if(!b)return;D3.m=b.dataset.d3m;D3.spin=[];D3.sel=-1;D3.vw='';document.querySelectorAll('[data-d3m]').forEach(x=>x.classList.toggle('on',x===b));d3Draw()});
+document.addEventListener('click',e=>{const th=e.target.closest('[data-d3f]');if(th){D3.sel=+th.dataset.d3f;d3Count();return}
+ const mv=e.target.closest('[data-d3mv]'),rm=e.target.closest('[data-d3rm]'),pv=e.target.closest('#d3pvB');if(!mv&&!rm&&!pv)return;
+ const n=$('#d3n'),say=tx=>{if(n){n.className='msg';n.textContent=tx}};
+ if(pv){if(D3.spin.length<2){say(L('Add the photos first, then preview.','ضيف الصور الأول وبعدين عاين.'));return}
+  const tf=$('#adForm')&&$('#adForm').elements.title,t=(tf&&String(tf.value||'').trim())||L('360° preview','معاينة 360°');
+  d3view(D3.spin.map(d3url),t);return}
+ if(D3.sel<0||D3.sel>=D3.spin.length){say(L('Tap a photo to pick it, then move it or delete it.','دوس على صورة تختارها، وبعدين قدّمها أو امسحها.'));return}
+ if(rm){D3.spin.splice(D3.sel,1);if(D3.sel>=D3.spin.length)D3.sel=D3.spin.length-1;d3Count();return}
+ const to=D3.sel+(String(mv.dataset.d3mv)==='-1'?-1:1);if(to<0||to>=D3.spin.length)return;
+ const b=D3.spin[D3.sel];D3.spin[D3.sel]=D3.spin[to];D3.spin[to]=b;D3.sel=to;d3Count()});
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='d3k'){d3Draw();return}
- if(t.id==='d3imgs'){const n=$('#d3n');if(n){n.className='msg';n.textContent='…'}D3.spin=[];for(const f of [...t.files].slice(0,36)){try{D3.spin.push(await shrink(f))}catch(_){}}t.value='';d3Count();return}
- if(t.id==='d3vid'){const f=t.files[0];t.value='';if(!f)return;const n=$('#d3n');if(n){n.className='msg';n.textContent=L('Extracting photos from the video…','بنطلّع الصور من الفيديو…')}try{D3.spin=await frames(f,24)}catch(err){D3.spin=[];if(n){n.className='msg';n.textContent=String(err&&err.message||err)}return}d3Count()}});
-const _ra=renderAdd;renderAdd=function(){_ra.apply(this,arguments);try{if(ad&&ad.kind==='product'&&ad.cat&&$('#adForm')&&!$('#d3b')){D3.m='';D3.spin=[];const p=$('#adPh');if(p)p.insertAdjacentHTML('beforebegin',d3Block())}}catch(_){}};
+ if(t.id==='d3imgs'){const n=$('#d3n');if(n){n.className='msg';n.textContent='…'}D3.spin=[];D3.sel=-1;D3.vw='';for(const f of [...t.files].slice(0,36)){try{D3.spin.push(await shrink(f))}catch(_){}}t.value='';d3Count();return}
+ if(t.id==='d3vid'){const f=t.files[0];t.value='';if(!f)return;D3.sel=-1;D3.vw='';const n=$('#d3n');if(n){n.className='msg';n.textContent=L('Extracting photos from the video…','بنطلّع الصور من الفيديو…')}try{const got=await frames(f,36);if(got.length<12){D3.spin=[];if(n){n.className='msg';n.textContent=L('Only '+got.length+' frames could be read, and 12 are needed. Try a longer or steadier video.','طلعنا '+got.length+' صورة بس من الفيديو، والمطلوب ١٢ صورة. جرّب فيديو أطول أو أثبت.')}return}D3.spin=got;try{const lk=await d3look(got);if(lk!=null&&lk<D3TH)D3.vw=L('Warning: the photos barely change from the start of the video to the end, so the video does not look like one full circle around the product. You can still publish, but the spin may look like it jumps when it loops.','تحذير: الصور مابتتغيّرش كتير من أول الفيديو لآخره، فالفيديو مش باين إنه بيلف حوالين المنتج دورة كاملة. تقدر تنشر عادي، بس اللفة ممكن تبان كأنها بتقفز لما ترجع من الأول.')}catch(_){}}catch(err){D3.spin=[];if(n){n.className='msg';n.textContent=String(err&&err.message||err)}return}d3Count()}});
+const _ra=renderAdd;renderAdd=function(){_ra.apply(this,arguments);try{if(ad&&ad.kind==='product'&&ad.cat&&$('#adForm')&&!$('#d3b')){D3.m='';D3.spin=[];D3.sel=-1;D3.vw='';const p=$('#adPh');if(p)p.insertAdjacentHTML('beforebegin',d3Block())}}catch(_){}};
 window.HZ3D_REQUIRED=window.HZ3D_REQUIRED||[];
 window.hz3dSubmit=async(attrs,fm,usr,sbc)=>{const m=D3.m;
  if(!m){if((window.HZ3D_REQUIRED||[]).includes(ad.cat))throw new Error(L('This section needs a 3D preview.','القسم ده بيحتاج معاينة 3D لازم تضيفها.'));return}

@@ -79,24 +79,73 @@ const A3=s=>String(s||'').toLowerCase().replace(/[\u064B-\u065F]/g,'').replace(/
 const RX=w=>new RegExp('(?:^|[^a-z\\u0600-\\u06ff])(?:ال)?(?:'+w+')','i');
 const KW3=[[RX('دولاب|خزانه|wardrobe|closet|armoire'),'wardrobe'],[RX('سرير|غرفه نوم|اوضه نوم|مرتبه|bed(?:room)?s?(?![a-z])|mattress'),'bed'],[RX('شتر|شتارات|shutters?(?![a-z])|roller'),'shutter'],[RX('قطاع|قطاعات|profiles?(?![a-z])'),'profile'],[RX('شباك|شبابيك|نافذ|windows?(?![a-z])'),'window'],[RX('باب|ابواب|doors?(?![a-z])'),'door'],[RX('مطبخ|مطابخ|kitchens?(?![a-z])'),'kitchen'],[RX('ركنه|كنب|انتريه|صالون|sofa|couch|living'),'sofa'],[RX('سفره|ترابيزه|طاوله|dining|tables?(?![a-z])'),'table'],[RX('عربيه|سياره|عربيات|سيارات|cars?(?![a-z])|vehicle'),'car'],[RX('علف|اعلاف|feed'),null],[RX('بقر|جاموس|cattle|buffalo|cow'),'cow'],[RX('خروف|خرفان|غنم|اغنام|ضان|sheep|lamb'),'sheep'],[RX('ماعز|goat'),'goat'],[RX('جمل|جمال|ابل|camel'),'camel'],[RX('حصان|خيل|horse'),'horse'],[RX('دجاج|فراخ|دواجن|poultry|chicken|hen(?![a-z])'),'hen'],[RX('خشب|اوك|زان|جوز|صنوبر|ماهوجني|wood|oak|walnut|pine|mahogany|beech|plywood'),'planks'],[RX('زجاج|سيكوريت|مرايه|glass|mirror|tempered|laminated|frosted'),'glass'],[RX('شقه|فيلا|عقار|شاليه|apartment|villa|property|real estate'),'house']];
 const CATK={livestock:'cow',furniture:'bed',wood:'planks',glass:'glass',upvc:'window',cars:'car',realestate:'house'};
-function h3p(k,n){const a=A3(n),p={};
+/* v19: الأثاث بيتقرا من الأخص للأعم — "دولاب غرفة نوم" دولاب مش سرير، و"سرير أطفال" سرير مش غرفة نوم كاملة */
+const FKW=[[RX('دولاب|دواليب|خزنه|خزاين|كلوزيت|wardrobe|closet|armoire'),'wardrobe'],
+ [RX('مطبخ|مطابخ|kitchen'),'kitchen'],
+ [RX('سرير|سراير|مرتبه|غرفه نوم|اوضه نوم|غرفه اطفال|اوضه اطفال|bed(?:room)?s?(?![a-z])|mattress'),'bed'],
+ [RX('ركنه|كنب|كنبه|انتريه|صالون|معيشه|sofa|couch|living'),'sofa'],
+ [RX('سفره|ترابيزه|طاوله|dining|tables?(?![a-z])'),'table'],
+ [RX('مكتب|مكاتب|desk'),'desk'],
+ [RX('تسريحه|dresser'),'dresser'],
+ [RX('وحده تلفزيون|شاشه|tvunit|tv unit'),'tvunit'],
+ [RX('مكتبه|نيش|بوفيه|bookcase'),'bookcase'],
+ [RX('كومودينو|commode'),'commode'],
+ [RX('سرير دورين|دورين|bunk'),'bunk'],
+ [RX('جزامه|احذيه|shoe'),'shoe'],
+ [RX('كونسول|console'),'console']];
+const AK3={bedroom:'bed',kids:'bed','kids room':'bed',dining:'table','dining room':'table',living:'sofa','living room':'sofa',office:'desk',other:'',
+ 'غرفه نوم':'bed','غرفه اطفال':'bed','سفره':'table','معيشه':'sofa','مكتب':'desk'};
+const FCOL={'جوزي':'#8B5A2B','جوز':'#8B5A2B','بني':'#8B5A2B','كافيه':'#6B3F1D','ونجي':'#5A3B22','بلوط':'#C9A06A','اوك':'#C9A06A','ابيض':'#F3F4F6','رمادي':'#475569','بيج':'#C8B89A','اسود':'#1F2937'};
+const FU3=['wardrobe','bed','kitchen','sofa','table','desk','dresser','tvunit','bookcase','commode','bunk','shoe','console'];
+const dimOf=v=>{const m=String(v||'').match(/(\d{2,3})\s*(?:[x×*]|في)\s*(\d{2,3})(?:\s*(?:[x×*]|في)\s*(\d{2,3}))?/);return m?[+m[1],+m[2],+(m[3]||0)]:null};
+function h3p(k,n,row){const a=A3(n),p={},at=(row&&row.attrs)||{};
  if(k==='window'||k==='door'||k==='shutter'||k==='profile'){if(/رمادي|anthracite|grey|gray/.test(a))p.color='#3f4651';else if(/جوز|walnut/.test(a))p.color='#5a3b22';else if(/اوك|oak|wood|خشب/.test(a))p.color='#b98a52';else if(k!=='door')p.color='#f8fafc'}
- if(k==='bed'){if(/اطفال|kid/.test(a)){p.w=120;p.l=170;p.hb=90;p.color='#f59e0b'}else if(/كلاسيك|classic/.test(a)){p.color='#6b3f1d';p.hb=135}else if(/مودرن|modern/.test(a)){p.color='#9ca3af';p.hb=100}}
+ if(k==='bed'){if(/اطفال|kid/.test(a)){p.w=120;p.l=170;p.hb=90;p.color='#C9A06A'}else if(/كلاسيك|classic/.test(a)){p.color='#8B5A2B';p.hb=135}else if(/مودرن|modern/.test(a)){p.color='#475569';p.hb=100}}
  if(k==='planks'){p.color=/جوز|walnut/.test(a)?'#5a3b22':/صنوبر|pine/.test(a)?'#d9b77e':/ماهوجني|mahogany/.test(a)?'#7a2f1c':/زان|beech/.test(a)?'#c28b5a':'#b98a52'}
  if(k==='glass')p.type=/مصنفر|frosted/.test(a)?'frosted':/برونز|bronze/.test(a)?'bronze':/لامينيت|laminated/.test(a)?'laminated':/مرايه|mirror/.test(a)?'mirror':'clear';
  if(k==='sofa'&&/ركنه|corner/.test(a))p.corner='1';
  if(k==='table'&&/دايره|round/.test(a))p.shape='round';
+ if(FU3.includes(k)){
+  if(k==='wardrobe'){if(/سحاب|sliding/.test(a))p.kind='sliding';if(/مراي|mirror/.test(a))p.mirror='1'}
+  const cn=String(at.color||'').trim(),hx=FC0(cn);if(hx)p.color=hx;
+  const dm=dimOf(at.dim||at.dims||at.size||at['المقاسات']||'');
+  if(dm){if(k==='bed'){p.w=dm[0];p.l=dm[1]||p.l}
+   else if(k==='wardrobe'){p.w=dm[0];p.d=dm[1]||p.d;p.h=dm[2]||p.h}
+   else if(k==='kitchen')p.len=dm[0]
+   else if(k==='table'||k==='sofa'){p.w=dm[0];p.d=dm[1]||p.d;p.h=dm[2]||p.h}
+   else{p.w=dm[0];p.h=dm[1]||p.h}}
+ }
  return p}
-function h3k(name,cat){if(cat==='perfumes')return{k:'perfume',p:{}};const n=String(name||'');if(K3[n])return{k:K3[n],p:{}};const a=A3(n);for(const r of KW3)if(r[0].test(a))return r[1]?{k:r[1],p:h3p(r[1],n)}:null;const ck=CATK[cat];return ck?{k:ck,p:h3p(ck,n)}:null}
+function FC0(c){const s=String(c||'').trim();if(!s)return'';if(/^#[0-9a-f]{3,6}$/i.test(s))return s;return FCOL[A3(s)]||''}
+function f3k(row){const l=row||{},at=l.attrs||{},
+ t1=A3([l.title,l.description,l.summary].filter(Boolean).join(' ')),
+ t2=A3([at.piece,at.type,at.style,at.kind].filter(Boolean).join(' '));
+ for(const r of FKW)if(r[0].test(t1))return{k:r[1],p:h3p(r[1],l.title||t1,row)};
+ for(const r of FKW)if(r[0].test(t2))return{k:r[1],p:h3p(r[1],l.title||t1,row)};
+ const kk=AK3[A3(at.kind||'').trim()];
+ if(kk)return{k:kk,p:h3p(kk,l.title||t1,row)};
+ return null}
+function h3k(name,cat,row){if(cat==='perfumes')return{k:'perfume',p:{}};const n=String(name||'');if(K3[n])return{k:K3[n],p:{}};
+ if(cat==='furniture'){const f=f3k(Object.assign({},row||{},{title:(row&&row.title)||n}));if(f)return f}
+ const a=A3(n);for(const r of KW3)if(r[0].test(a))return r[1]?{k:r[1],p:h3p(r[1],n,row)}:null;
+ const ck=CATK[cat];return ck?{k:ck,p:h3p(ck,n,row)}:null}
+window.HZ3K={pick:h3k,row:f3k,props:h3p};
 function h3for(c){
  const m=c.querySelector('[data-msg]');
  if(m){if(typeof UL==='undefined')return null;const l=UL.find(x=>x.id===m.dataset.msg);if(!l)return null;const a=l.attrs||{};
   if(a._3m==='spin'&&Array.isArray(a._3s)&&a._3s.length>=6)return{k:'spin',spin:a._3s,n:l.title,own:1};
   if(a._3m==='param'&&a._3k)return{k:a._3k,p:Object.assign({title:l.title},a._3p||{}),own:1};
-  if(l.kind==='product'&&a._3m){const r=h3k(l.title,l.cat);if(r)return{k:r.k,p:Object.assign({},r.p,{title:l.title+' · نموذج توضيحي'})}}
-  return null}
- const b=c.querySelector('[data-item][data-cat]');if(!b)return null;
- const r=h3k(b.dataset.item,b.dataset.cat);return r?{k:r.k,p:Object.assign({},r.p)}:null}
+  if(l.kind==='product'&&a._3m){const r=h3k(l.title,l.cat,l);if(r)return{k:r.k,p:Object.assign({},r.p,{title:l.title+' · نموذج توضيحي'})}}
+  const r=h3k(l.title,l.cat,l);
+  if(!r)return null;
+  const pp=Object.assign({},r.p);if(l.cat==='furniture')pp.title=l.title;
+  return{k:r.k,p:pp}}
+ const b=c.querySelector('[data-item][data-cat]');
+ if(b){const r=h3k(b.dataset.item,b.dataset.cat);return r?{k:r.k,p:Object.assign({},r.p)}:null}
+ /* v19: كروت أنواع الموبيليا في القسم (data-t) — كل كارت بيفتح المجسم اللي يخصه بدل ما القسم كله يبقى سرير */
+ const tb=c.querySelector('[data-t]');
+ if(tb&&typeof cat!=='undefined'&&cat==='furniture'){const h3=c.querySelector('h3'),t=h3?h3.textContent:'';const r=h3k(t,'furniture');if(r)return{k:r.k,p:Object.assign({title:t},r.p)}}
+ return null}
 function add3d(){[$q('#grid'),$q('#feed')].forEach(root=>{if(!root)return;root.querySelectorAll('.card,.post').forEach(c=>{if(c.querySelector('.hz3b'))return;const r=h3for(c);if(!r)return;const cb=c.querySelector('.cb')||c.querySelector('.pb>div')||c.querySelector('.pb');if(!cb)return;
  cb.insertAdjacentHTML('beforeend','<button type="button" class="pill hz3b" data-hz3k="'+r.k+'" style="margin-top:6px;width:100%'+(r.own?';border-color:#0F766E;color:#0F766E;font-weight:700':'')+'">🧊 '+(r.own?'مجسم 3D من المورد':'معاينة 3D')+'</button>')})})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hz3b');if(!b)return;e.preventDefault();e.stopPropagation();const c=b.closest('.card,.post'),r=(c&&h3for(c))||{k:b.dataset.hz3k,p:{}};

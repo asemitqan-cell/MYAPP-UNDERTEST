@@ -75,28 +75,15 @@ perfume(){const gl=glass(0xfbcfe8,.55),gd=mat(0xb8860b,{metalness:.9,roughness:.
  bx(.6,.7,.3,gl,0,.35,0);bx(.52,.5,.22,mat(0xf9a8d4,{transparent:true,opacity:.9}),0,.3,0);cy(.1,.1,.08,gd,0,.74,0);
  const cp=gp(0,.78,0);cy(.16,.16,.35,gd,0,.175,0,cp);act(cp,t=>{cp.position.y=.78+t*.6;cp.rotation.z=t*.4})}};
 function css(){if($('#h3css'))return;const s=document.createElement('style');s.id='h3css';s.textContent=`#hz3d[hidden]{display:none!important}#hz3d{position:fixed;inset:0;z-index:99999;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;direction:rtl}#hz3d .h3h{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}#hz3d .h3h b{flex:1;text-align:center}#hz3d .h3h button{border:1px solid var(--line);background:var(--card);border-radius:12px;width:40px;height:36px;font-size:16px;cursor:pointer}#h3v{flex:1;min-height:200px;touch-action:none;position:relative;background:#fff}#h3v canvas{display:block;width:100%;height:100%}#h3v[data-bg=white]{background:#fff}#h3v[data-bg=desk]{background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 30%),linear-gradient(#e4ebf1 0 62%,#c9d3dc 62% 64%,#a47448 64% 100%)}#h3v[data-bg=kitchen]{background:repeating-linear-gradient(90deg,transparent 0 69px,rgba(0,0,0,.07) 69px 70px),repeating-linear-gradient(0deg,transparent 0 69px,rgba(0,0,0,.07) 69px 70px),linear-gradient(#f1f5f6 0 58%,#8f959b 58% 61%,#d9c9ae 61% 100%)}#h3v[data-bg=pharm]{background:linear-gradient(#e6f4f1 0 60%,#b9ddd6 60% 63%,#f8fafa 63% 100%)}#h3v[data-bg=room]{background:linear-gradient(#efe4d3 0 64%,#d8c7ad 64% 66%,#a9805a 66% 100%)}#h3v[data-bg=living]{background:linear-gradient(#e9e4dc 0 66%,#cfc6b8 66% 68%,#8a6a4a 68% 100%)}#h3p{padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#h3p .pill.on{background:var(--p,#0F766E);color:#fff;border-color:var(--p,#0F766E)}#h3p .pill{cursor:pointer}#h3p p{flex-basis:100%;margin:0;text-align:center;font-size:13px;color:var(--mut)}`;document.head.appendChild(s)}
-const SW={up:[['#F8FAFC','أبيض'],['#E8DCC0','بيج'],['#3F454B','رمادي غامق'],['#8B5A2B','شكل خشب']],fu:[['#8B5A2B','جوزي'],['#C9A06A','بلوط فاتح'],['#F3F4F6','أبيض'],['#475569','رمادي']],sf:[['#64748B','رمادي'],['#1E3A5F','كحلي'],['#C8B89A','بيج'],['#3F6B4E','أخضر زيتي']],ki:[['#E5E7EB','أبيض رمادي'],['#8B5A2B','جوزي'],['#1F2937','أسود'],['#B8A88A','بيج']]};
-const SK={window:'up',door:'up',shutter:'up',profile:'up',handrail:'up',curtain:'up',shower:'up',wardrobe:'fu',bed:'fu',table:'fu',desk:'fu',dresser:'fu',tvunit:'fu',bookcase:'fu',commode:'fu',bunk:'fu',shoe:'fu',console:'fu',sofa:'sf',kitchen:'ki'};
-const DEF={window:'#f8fafc',door:'#a16207',shutter:'#f1f5f9',profile:'#f8fafc',handrail:'#cfd4da',curtain:'#6b7280',shower:'#c7ccd1',wardrobe:'#8B5A2B',bed:'#8B5A2B',table:'#8B5A2B',desk:'#8B5A2B',dresser:'#8B5A2B',tvunit:'#8B5A2B',bookcase:'#8B5A2B',commode:'#8B5A2B',bunk:'#8B5A2B',shoe:'#8B5A2B',console:'#8B5A2B',sofa:'#64748b',kitchen:'#e5e7eb'};
+const SW=HZKIND.$.swGroups();
+const SK=HZKIND.$.swKey();
+const DEF=HZKIND.$.defColors();
 const QK=['window','door','shutter','profile','handrail','curtain','shower','glass','wardrobe','bed','kitchen','sofa','table','desk','dresser','tvunit','bookcase','commode','bunk','shoe','console','planks'];
 const WA='201040930136';
 const nv=(k,d)=>(P[k]!=null&&P[k]!==''&&!isNaN(+P[k]))?+P[k]:d;
 function colName(){const l=SW[SK[kind]]||[],c=String(P.color||DEF[kind]||'').toLowerCase(),m=l.find(x=>x[0].toLowerCase()===c);if(m)return m[1];if(!P.color)return'';const hx=h=>{h=String(h||'').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const v=parseInt(h,16);return isNaN(v)?null:[(v>>16)&255,(v>>8)&255,v&255]},a=hx(c);if(!a||!l.length)return'';let best=l[0],bd=1e9;l.forEach(x=>{const b=hx(x[0]);if(!b)return;const d=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<bd){bd=d;best=x}});return best[1]}
 const cv=(k,d,a,b)=>Math.max(a,Math.min(b,nv(k,d)));
-function specs(){const a=[];
- if(kind==='window'){const ns=Math.round(cv('sashes',2,1,3));a.push(['المقاس',cv('w',120,50,300)+' × '+cv('h',120,50,250)+' سم'],['عدد الضلف',ns],['الفتح',P.open==='slide'&&ns>1?'جرّار':'مفصلي'])}
- else if(kind==='door')a.push(['المقاس',cv('w',90,60,140)+' × '+cv('h',210,180,260)+' سم'],['الزجاج',P.glass==='1'?'بزجاج':'بدون زجاج']);
- else if(kind==='shutter')a.push(['المقاس',cv('w',150,60,300)+' × '+cv('h',150,60,300)+' سم']);
- else if(kind==='handrail')a.push(['الطول',cv('len',3,.5,200)+' م'],['الارتفاع',cv('h',100,60,150)+' سم']);
- else if(kind==='curtain')a.push(['المقاس',cv('w',600,100,5000)+' × '+cv('h',600,100,5000)+' سم']);
- else if(kind==='shower')a.push(['المقاس',cv('w',90,50,300)+' × '+cv('d',90,50,300)+' × '+cv('h',200,150,260)+' سم']);
- else if(kind==='desk'||kind==='dresser'||kind==='tvunit'||kind==='bookcase'||kind==='commode'||kind==='shoe'||kind==='console'){const d0={desk:[140,75],dresser:[120,78],tvunit:[200,45],bookcase:[100,200],commode:[50,55],shoe:[80,120],console:[110,80]}[kind];a.push(['العرض',cv('w',d0[0],30,400)+' سم'],['الارتفاع',cv('h',d0[1],30,260)+' سم'])}
- else if(kind==='bunk')a.push(['العرض',cv('w',90,70,120)+' سم'],['الطول','200 سم']);
- else if(kind==='wardrobe')a.push(['المقاس',cv('w',180,60,400)+' × '+cv('h',210,100,300)+' × '+cv('d',60,30,100)+' سم'],['عدد الضلف',Math.round(cv('doors',3,1,6))],['الأدراج',Math.round(cv('drawers',2,0,5))],['الأرفف',Math.round(cv('shelves',4,0,10))],['شماعة',P.rod!=='0'?'موجودة':'بدون']);
- else if(kind==='bed')a.push(['المقاس',cv('w',160,90,220)+' × '+cv('l',200,160,230)+' سم'],['ارتفاع الراس',cv('hb',110,60,160)+' سم'],['التخزين',P.storage!=='0'?'بصندوق تخزين':'بدون']);
- else if(kind==='kitchen'){const L0=cv('len',240,120,480);a.push(['الطول',L0+' سم'],['عدد الوحدات',Math.max(2,Math.ceil(L0/60-1e-6))])}
- else if(kind==='sofa'){const sn=Math.round(cv('seats',3,2,5)),w0=Math.round(nv('w',sn*72)),d0=Math.round(cv('d',90,60,140)),h0=Math.round(cv('h',85,60,120));a.push(['المقاس',w0+' × '+d0+' × '+h0+' سم'],['عدد المقاعد',sn],['النوع',P.corner==='1'?'ركنة':'عادي'])}
- else if(kind==='table'){const n=Math.round(cv('seats',6,4,10)/2)*2,rd=P.shape==='round',w0=Math.round(nv('w',rd?Math.max(80,Math.round(n*62/Math.PI)):Math.max(120,n/2*60))),d0=rd?w0:Math.round(cv('d',90,50,200)),h0=Math.round(cv('h',75,50,110));a.push(['المقاس',w0+' × '+d0+' × '+h0+' سم'],['عدد الكراسي',n],['الشكل',rd?'دائرية':'مستطيلة'])}
+function specs(){const a=HZKIND.$.specs(kind,P);
  const cn=colName();if(cn)a.push([FU.includes(kind)?(kind==='sofa'?'القماش':'الخامة / اللون'):'اللون',cn]);return a}
 function quote(){const sp=specs().map(x=>x[0]+': '+x[1]).join('، ');const t=String(P.title||NAMES[kind]).replace(/\s*·\s*نموذج توضيحي/,'');
  const msg='مرحباً Horizon، أريد عرض سعر لـ: '+t+(sp?' — '+sp:'')+' (من معاينة 3D)';window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank')}
@@ -235,11 +222,8 @@ Object.assign(NAMES,{wardrobe:'دولاب',bed:'سرير',door:'باب',window:'
 Object.assign(BG,{wardrobe:'room',bed:'room',door:'wall',window:'wall',kitchen:'kitchen',sofa:'living',table:'living',car:'garage',shutter:'wall',desk:'room',dresser:'room',tvunit:'living',bookcase:'living',commode:'room',bunk:'room',shoe:'wall',console:'wall',handrail:'white',curtain:'wall',shower:'white',profile:'white',planks:'shop',glass:'shop',house:'living'});
 const nn=(v,d,a,b)=>Math.max(a,Math.min(b,(v!=null&&v!==''&&!isNaN(+v))?+v:d)),cl=d=>P.color||d;
 /* v19: حقول المقاسات للركنة والسفرة — العرض/العمق/الارتفاع + عدد المقاعد. بتتقرا في المجسم وبتطلع في بند الواتساب */
-const PF={sofa:[['w','العرض',120,400],['d','العمق',60,140],['h','الارتفاع',60,120],['seats','المقاعد',2,5]],
- table:[['w','العرض / القطر',80,400],['d','العمق',50,200],['h','الارتفاع',50,110],['seats','الكراسي',4,10]]};
-const pfDef=()=>{if(kind==='sofa'){const sn=Math.round(nv('seats',3));return{w:sn*72,d:90,h:85,seats:3}}
- if(kind==='table'){const n=Math.round(nv('seats',6)/2)*2,rd=P.shape==='round';return{w:rd?Math.max(80,Math.round(n*62/Math.PI)):Math.max(120,n/2*60),d:90,h:75,seats:6}}
- return null};
+const PF=HZKIND.$.editFields();
+const pfDef=()=>HZKIND.$.edDef(kind,nv,P);
 function pfHtml(){const L0=PF[kind],d0=pfDef();if(!L0||!d0)return'';return '<div class="h3sp">'+L0.map(f=>'<div><small>'+f[1]+'</small><input data-h3f="'+f[0]+'" type="number" inputmode="numeric" step="1" min="'+f[2]+'" max="'+f[3]+'" value="'+Math.round(nv(f[0],d0[f[0]]))+'"></div>').join('')+'</div>'}
 const wallM=()=>mat(0xe7e0d3,{roughness:.95,metalness:0});
 M.wardrobe=function(){

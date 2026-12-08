@@ -8,7 +8,6 @@ const T=(en,ar)=>typeof L==='function'?L(en,ar):ar;
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COL={white:['أبيض','#F4F6F8'],anth:['أنثراسيت','#3C4249'],brown:['بني','#7B4B26'],oak:['سنديان','#B98B55'],black:['أسود','#1D2125'],beige:['بيج','#D9C9A3']};
 const COLO=Object.keys(COL).map(k=>[k,COL[k][0]]);
-const EXEC=[['commission','عمولة (نجارين)'],['finished','جاهزة من معرض'],['white','نجارة أبيض']];
 const fit=(W,H,mw,mh)=>{const s=Math.min(mw/W,mh/H);return{w:W*s,h:H*s,s}};
 const DEFS='<defs><linearGradient id="dg2g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DCEEF7"/><stop offset="1" stop-color="#9CC7DB"/></linearGradient><linearGradient id="dg2m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4FAFD"/><stop offset=".5" stop-color="#C8DDE8"/><stop offset="1" stop-color="#EAF3F8"/></linearGradient></defs>';
 const SVG=(b,w,h)=>`<svg viewBox="0 0 ${w||320} ${h||330}" role="img" aria-label="preview">${DEFS}${b}</svg>`;
@@ -87,7 +86,7 @@ function drawBedroom(p){const parts=[];const GAP=12;
  o+=`<rect x="10" y="${base}" width="300" height="2" fill="#CBD5E1"/>`+dim(160,base+22,'سرير '+p.bed+' سم');return SVG(o,320,VH)}
 
 /* ---------- قطعة موبيليا ---------- */
-const PIECES=[['dining','سفرة','غرفة سفرة','table'],['corner','ركنة / أنتريه','ركنة / أنتريه','sofa'],['living','غرفة معيشة','غرفة معيشة','sofa'],['table','ترابيزة','ترابيزة','table'],['desk','مكتب','مكتب','desk'],['dressing','تسريحة','تسريحة','dresser']];
+const PIECES=HZKIND.$.PIECES;
 function drawPiece(p){const sh=(PIECES.find(x=>x[0]===p.piece)||PIECES[0])[3],m=fit(p.w,p.h,270,170),x=(320-m.w)/2,y=40,c=p.col,col=lc(c),str=dk(c);let o='';
  if(sh==='table'){o+=`<rect x="${x}" y="${y}" width="${m.w}" height="${m.h*.1}" rx="3" fill="${col}" stroke="${str}" stroke-width="1.5"/>`;[x+m.w*.06,x+m.w*.94-8].forEach(lx=>o+=`<rect x="${lx}" y="${y+m.h*.1}" width="8" height="${m.h*.9}" fill="${col}" stroke="${str}"/>`);const nsf=Math.max(0,Math.min(3,+p.shelves||0));for(let i=1;i<=nsf;i++){const sy=y+m.h*.1+(m.h*.9)*i/(nsf+1);o+=`<rect x="${x+m.w*.06}" y="${sy}" width="${m.w*.88}" height="5" fill="${col}" stroke="${str}"/>`}}
  else if(sh==='sofa'){o+=`<rect x="${x+m.w*.08}" y="${y}" width="${m.w*.84}" height="${m.h*.5}" rx="10" fill="${col}" stroke="${str}" stroke-width="1.5"/><rect x="${x}" y="${y+m.h*.3}" width="${m.w*.12}" height="${m.h*.55}" rx="8" fill="${col}" stroke="${str}"/><rect x="${x+m.w*.88}" y="${y+m.h*.3}" width="${m.w*.12}" height="${m.h*.55}" rx="8" fill="${col}" stroke="${str}"/><rect x="${x+m.w*.1}" y="${y+m.h*.42}" width="${m.w*.8}" height="${m.h*.38}" rx="8" fill="${col}" stroke="${str}"/>`;for(let i=1;i<3;i++)o+=`<path d="M${x+m.w*.1+i*m.w*.8/3} ${y+m.h*.45}V${y+m.h*.78}" stroke="${str}" stroke-opacity=".5"/>`}
@@ -97,6 +96,7 @@ function drawPiece(p){const sh=(PIECES.find(x=>x[0]===p.piece)||PIECES[0])[3],m=
 
 /* ---------- تعريف المصممين ---------- */
 const N=(k,l,min,max,def,step)=>({k,l,t:'num',min,max,def,step:step||5}),S=(k,l,o,def)=>({k,l,t:'sel',o,def:def!==undefined?def:o[0][0]}),C=(k,l,def)=>({k,l,t:'col',def:def||'white'}),K=(k,l,def)=>({k,l,t:'chk',def:!!def});
+const HK=HZKIND,dzf=k=>HK.$.dzFields(k).map(x=>x.t==='num'?N(x.k,x.l,x.min,x.max,x.def,x.step):x.t==='sel'?S(x.k,x.l,x.o,x.def):x.t==='col'?C(x.k,x.l,x.def):K(x.k,x.l,x.def));
 const PAN=[['glass','زجاج كامل'],['half','نص زجاج'],['solid','بانيل صلب']];
 const FNAME={white:'أبيض',anth:'رمادي',brown:'ونجي',oak:'بلوط',black:'أسود',beige:'بيج'},FC_OK=['أبيض','رمادي','ونجي','بلوط'];
 function cnm(col){const d=typeof K0!=='undefined'&&KINDS[K0];return d&&d.sec==='furniture'?(FNAME[col]||col):(COL[col]?COL[col][0]:col)}
@@ -109,19 +109,19 @@ function furLine(g,name,qty,d,fs,fr,col,rest){
  if(d.w)o.fw=d.w;if(d.d)o.fd=d.d;if(d.h)o.fh=d.h;if(fs!=null)o.fs=fs;if(fr!=null)o.fr=fr;if(fc)o.fc=fc;
  return o}
 const KINDS={
- door:{sec:'upvc',ico:'door',ar:'مصمم الأبواب',draw:drawDoor,f:[N('w','العرض (سم)',60,320,90),N('h','الارتفاع (سم)',180,280,210),S('hand','اتجاه المقبض',[['R','يمين'],['L','شمال']]),C('col','اللون'),N('qty','العدد',1,50,1,1)],
+ door:{sec:HK.door.sec,ico:HK.door.ico,ar:HK.door.dz.ar,draw:drawDoor,f:dzf('door'),
   lines:p=>{const nm=p.type==='balcony'||p.type==='sliding'?'باب بلكونة':'باب مفصلي',a=+(p.w*p.h/10000*p.qty).toFixed(2),tn={single:'ضلفة واحدة',double:'ضلفتين',sliding:'سحاب',balcony:'بلكونة + فيكس'}[p.type],pn=PAN.find(x=>x[0]===p.panel)[1];
    return [{g:'sector',name:nm,area:a,qty:p.qty,note:`باب ${tn} ${p.w}×${p.h} سم · ${pn} · ${COL[p.col][0]} · العدد ${p.qty}`}]}},
- shutter:{sec:'upvc',ico:'shutter',ar:'مصمم الشتر',draw:drawShutter,f:[N('w','العرض (سم)',60,500,150),N('h','الارتفاع (سم)',60,400,150),C('col','لون الشرائح'),N('qty','العدد',1,50,1,1)],
+ shutter:{sec:HK.shutter.sec,ico:HK.shutter.ico,ar:HK.shutter.dz.ar,draw:drawShutter,f:dzf('shutter'),
   lines:p=>[{g:'sector',name:'شتر UPVC',area:+(p.w*p.h/10000*p.qty).toFixed(2),qty:p.qty,note:`شتر ${p.w}×${p.h} سم · ${COL[p.col][0]}${p.motor?' · بموتور':' · يدوي'}${p.vent?' · بتهوية':''} · العدد ${p.qty}`}]},
- wardrobe:{sec:'furniture',ico:'ward',ar:'مصمم الدولاب',draw:drawWardrobe,f:[S('kind','نوع الفتح',[['hinged','ضلف مفصلي'],['sliding','سحاب']]),N('w','العرض (سم)',60,600,240),N('h','الارتفاع (سم)',150,300,240),N('d','العمق (سم)',30,80,60),N('doors','عدد الضلف',1,8,4,1),C('col','اللون','oak'),S('exec','طريقة التنفيذ',EXEC)],
+ wardrobe:{sec:HK.wardrobe.sec,ico:HK.wardrobe.ico,ar:HK.wardrobe.dz.ar,draw:drawWardrobe,f:dzf('wardrobe'),
   lines:p=>[furLine(p.exec,'دولاب',1,{w:p.w,d:p.d,h:p.h},+p.shelves||0,+p.drawers||0,p.col,[`${p.doors} ضلف ${p.kind==='sliding'?'سحاب':'مفصلي'}`,p.rod?'قضيب علاقة':'',p.mirror?'مراية':'']),]},
- bedroom:{sec:'furniture',ico:'bed',ar:'مصمم غرفة النوم',draw:drawBedroom,f:[S('bed','مقاس السرير (سم)',[[140,'140'],[160,'160'],[180,'180'],[200,'200']],160),S('style','شكل ظهر السرير',[['classic','كلاسيك مكبّس'],['modern','مودرن']]),N('ww','عرض الدولاب (سم)',120,500,240),N('wh','ارتفاع الدولاب (سم)',200,300,240),N('wdoors','ضلف الدولاب',2,8,4,1),C('col','اللون','oak'),S('exec','طريقة التنفيذ',EXEC)],
+ bedroom:{sec:HK.bedroom.sec,ico:HK.bedroom.ico,ar:HK.bedroom.dz.ar,draw:drawBedroom,f:dzf('bedroom'),
   lines:p=>{const nw=+p.nw||0,nd=+p.nd||0,nn=+p.nights||0;
    const desc=`غرفة نوم: سرير ${p.bed} سم (${p.style==='classic'?'كلاسيك':'مودرن'})${nn?' + '+(nn>1?nn+' ':'')+'كومودينو':''}${nw?' + '+(nw>1?nw+' ':'')+'دولاب '+p.ww+'×'+p.wh+' ('+p.wdoors+' ضلف)':''}${nd?' + '+(nd>1?nd+' ':'')+'تسريحة':''}`;
    return [furLine(p.exec,'غرفة نوم',1,nw?{w:p.ww,d:60,h:p.wh}:{},null,null,p.col,[desc+(nw?' (المقاس ده للدولاب)':'')])]},
   pre:p=>{p.hb=p.style==='classic'?125:110}},
- piece:{sec:'furniture',ico:'sofa',ar:'مصمم قطعة موبيليا',draw:drawPiece,f:[S('piece','القطعة',PIECES.map(x=>[x[0],x[1]])),N('w','العرض (سم)',40,600,180),N('h','الارتفاع (سم)',30,250,80),N('d','العمق (سم)',20,300,90),C('col','اللون','oak'),S('exec','طريقة التنفيذ',EXEC),N('qty','العدد',1,20,1,1)],
+ piece:{sec:HK.piece.sec,ico:HK.piece.ico,ar:HK.piece.dz.ar,draw:drawPiece,f:dzf('piece'),
   lines:p=>{const it=PIECES.find(x=>x[0]===p.piece),dr=(p.piece==='desk'||p.piece==='dressing'),sh=(p.piece==='table'||p.piece==='dining');
    return [furLine(p.exec,it[2],p.qty,{w:p.w,d:p.d,h:p.h},sh?(+p.shelves||0):null,dr?(+p.drawers||0):null,p.col,[it[1],'العدد '+p.qty])]}}
 };

@@ -1,6 +1,6 @@
 /* Horizon: لودر الأقسام الجديدة (بيحمّل ملف القسم لما تدخله بس) + إصلاح عدّاد الأذكار */
 (function(){'use strict';
-const $q=s=>document.querySelector(s),V='13',done={};
+const $q=s=>document.querySelector(s),V='14',done={};
 window.HZS=window.HZS||{};const HZB=window.HZB={};let depth=0,lastCat=null;
 window.hzDeeper=()=>{try{history.pushState({hz:1},'')}catch(_){}depth++};
 window.hzUp=()=>{if(depth>0)history.back();else{if(HZB[cat])HZB[cat]();render()}};
@@ -129,7 +129,7 @@ function h3k(name,cat,row){if(cat==='perfumes')return{k:'perfume',p:{}};const n=
  if(cat==='furniture'){const f=f3k(Object.assign({},row||{},{title:(row&&row.title)||n}));if(f)return f}
  const a=A3(n);for(const r of KW3)if(r[0].test(a))return r[1]?{k:r[1],p:h3p(r[1],n,row)}:null;
  const ck=CATK[cat];return ck?{k:ck,p:h3p(ck,n,row)}:null}
-window.HZ3K={pick:h3k,row:f3k,props:h3p};
+window.HZ3K={pick:h3k,row:f3k,props:h3p,fk:FKW.map(r=>r[1])};
 function h3for(c){
  const m=c.querySelector('[data-msg]');
  if(m){if(typeof UL==='undefined')return null;const l=UL.find(x=>x.id===m.dataset.msg);if(!l)return null;const a=l.attrs||{};

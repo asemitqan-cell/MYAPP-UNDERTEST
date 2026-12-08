@@ -669,7 +669,18 @@ function picker(seed){ensureModal();show();Q.res=null;if(!SYSX.loaded&&!SYSX.pre
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qpick]');if(b&&$q('#qtModal')&&$q('#qtModal').contains(b))openQuote(b.dataset.qpick,Q.seed)});
 
 window.hzQuote=openQuote;
+/* v17: القطعة اللي العميل صمّمها بتحل مكان السطر اللي كتبه بنفسه، مش تنضاف جنبه (كان الطلب بيتسجل ببندين).
+   البند المكتوب اللي مالوش تصميم بيفضل سطر واحد زي ما هو، والكمية والملاحظة اللي كتبها بتتحفظ. */
+const hzNormN=x=>String(x==null?'':x).replace(/[\u0640\u064B-\u065F\u0670]/g,'').replace(/\s+/g,' ').trim();
+const hzPlainLine=l=>!!l&&!l.u&&l.fw==null&&l.fh==null&&l.fd==null&&!l.sim;
+function hzMergeLines(cur,incoming){const out=(cur||[]).slice(),taken={};
+ (incoming||[]).forEach(n=>{if(!n)return;const key=hzNormN(n.name);let at=-1;
+  if(key)at=out.findIndex((l,i)=>!taken[i]&&hzPlainLine(l)&&hzNormN(l.name)===key);
+  if(at<0)at=out.findIndex((l,i)=>!taken[i]&&hzPlainLine(l)&&!hzNormN(l.name));
+  if(at>=0){taken[at]=1;const o=out[at];if(!(+n.qty>1)&&+o.qty>1)n.qty=o.qty;if(!n.nt&&o.nt)n.nt=o.nt;out[at]=n}
+  else out.push(n)});
+ return out.filter(l=>String(l.name||'').trim())}
 window.hzQuoteAdd=async(lines,sys,secId,g)=>{secId=secId||'upvc';const m=$q('#qtModal');
  if(!m||m.hidden||Q.sec!==secId||Q.res){await openQuote(secId,'',{system:sys||'',skip:1,lines,type:secId==='furniture'&&FT[g]?g:undefined});return}
- if(sys)Q.system=sys;Q.lines=Q.lines.filter(l=>String(l.name).trim()).concat(lines.map(fixL));Q.step=secId==='upvc'?1:2;Q.msg='';draw();{const sh=$q('#qtModal .sheet');if(sh)sh.scrollTop=0}};
+ if(sys)Q.system=sys;Q.lines=hzMergeLines(Q.lines,lines.map(fixL));Q.step=secId==='upvc'?1:2;Q.msg='';draw();{const sh=$q('#qtModal .sheet');if(sh)sh.scrollTop=0}};
 })();

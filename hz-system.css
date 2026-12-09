@@ -1,0 +1,81 @@
+/* ==========================================================================
+   hz-system.css — the one place that owns Horizon's look.
+   Loaded last in <head> so it wins over the per-screen styles.
+   Values are exactly the ones in DESIGN-BAR.md. Nothing else ships.
+   ========================================================================== */
+:root{
+  --ink:#0f172a; --ink-2:#475569; --line:#e2e8f0; --bg:#f8fafc; --card:#ffffff;
+  --accent:#0f766e;
+  --r-s:8px; --r-m:14px; --r-pill:999px;
+  --sp:4px;
+  --shadow:0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+  --ease:cubic-bezier(.2,.7,.2,1); --dur:.22s;
+  /* legacy aliases used by the older stylesheets, pointed at the same values */
+  --mut:var(--ink-2); --muted:var(--ink-2); --ink2:var(--ink-2);
+}
+/* ---------- type: Cairo for Arabic, Inter for numbers and Latin ---------- */
+html,body{background:var(--bg);color:var(--ink)}
+body,button,input,select,textarea{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,h4,.h1,.h2,.h3{font-family:'Cairo',sans-serif;color:var(--ink);letter-spacing:0}
+h1{font-size:24px;font-weight:700;line-height:1.35}
+h2{font-size:19px;font-weight:700;line-height:1.4}
+h3{font-size:16px;font-weight:700;line-height:1.45}
+h4{font-size:14px;font-weight:700;line-height:1.5}
+p,li,label,span,small{line-height:1.6}
+small,.small{font-size:12px;color:var(--ink-2)}
+.num,[dir=ltr],bdi,time{font-family:'Inter','Cairo',sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-decoration:none}
+::selection{background:color-mix(in srgb,var(--accent) 18%,#fff)}
+
+/* ---------- one button hierarchy ---------- */
+button,.btn,.pill{font-family:inherit;font-weight:600;transition:background var(--dur) var(--ease),color var(--dur) var(--ease),border-color var(--dur) var(--ease),transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+button:active{transform:translateY(1px)}
+.pill{border-radius:var(--r-pill);border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;font-size:13px;line-height:1.2}
+.pill.on,.pill.dark{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 55%,#fff);outline-offset:2px}
+
+/* ---------- forms ---------- */
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);padding:12px 14px;transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,#fff);outline:none}
+
+/* ---------- surfaces ---------- */
+.modal .sheet,.card,[class$="-card"]{background:var(--card);border-radius:var(--r-m);box-shadow:var(--shadow);border:1px solid var(--line)}
+.modal .sheet{border-radius:var(--r-m) var(--r-m) 0 0;padding:20px}
+.modal .sheet h3{font-size:20px;margin-bottom:2px}
+.modal .sheet .tag{color:var(--accent);font-weight:600;font-size:13px}
+#reqForm label{display:block;margin-top:14px}
+#reqForm label>span{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+#reqForm input,#reqForm select,#reqForm textarea{width:100%;display:block;border-radius:var(--r-m)!important;border:1px solid var(--line)!important;padding:13px 14px!important;font-size:16px!important;color:var(--ink)!important;background:var(--card)!important;box-shadow:none}
+#reqForm input:focus,#reqForm select:focus,#reqForm textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,#fff)!important}
+#reqForm button[type=submit],#reqForm .go{background:var(--accent);color:#fff;border:0;border-radius:var(--r-m);padding:15px;font-size:16px;font-weight:700;width:100%;margin-top:18px}
+#reqForm .x{border-radius:var(--r-pill);border:1px solid var(--line);background:var(--card);color:var(--ink)}
+
+/* ---------- 3D preview screen ---------- */
+
+/* ---------- designer ---------- */
+.wd-stage{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--shadow)}
+.wd-rail .pill{border-radius:var(--r-m);justify-content:flex-start;gap:8px;padding:10px 12px;font-size:13px}
+.wd-rail .pill.on{background:color-mix(in srgb,var(--accent) 12%,#fff);border-color:var(--accent);color:var(--accent)}
+.wd-canvas{border-radius:var(--r-m)}
+
+/* ---------- feed / posts ---------- */
+.pt-q{border-radius:var(--r-m);border:1px solid var(--line);box-shadow:var(--shadow);background:var(--card);padding:14px}
+.pt-q em{color:var(--accent)}
+.pt-h{font-size:15px;font-weight:700;margin:24px 4px 12px}
+.pt-p{border-radius:var(--r-pill);padding:8px 14px;font-size:13px;font-weight:600}
+.pt-p[aria-pressed=true],.pt-p.on{background:var(--accent);border-color:var(--accent);color:#fff}
+header.top{background:var(--card);border-bottom:1px solid var(--line)}
+#hzTabs button{font-weight:600;color:var(--ink-2)}
+#hzTabs button.on{color:var(--ink)}
+nav.bar{background:var(--card);border-top:1px solid var(--line);box-shadow:0 -1px 2px rgba(15,23,42,.04)}
+
+/* ---------- motion: one entrance, felt, not decorative ---------- */
+@keyframes hzs-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes hzs-sheet{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.modal:not([hidden]) .sheet{animation:hzs-sheet .26s var(--ease) both}
+.pt-q,.pt-pills>*{animation:hzs-in .26s var(--ease) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- feed card cover: real photo when the category has one ---------- */
+.post .pimg{position:relative}
+.post .pimg .pdemo{position:absolute;inset-inline-start:10px;bottom:10px;background:rgba(15,23,42,.62);color:#fff;font-size:11px;font-weight:600;padding:4px 9px;border-radius:999px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}

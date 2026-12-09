@@ -103,7 +103,9 @@ function mineHTML(){if(X.loading&&!X.mine)return skel();
  if(!m.reqs.length)return '<p class="empty">لسه ما طلبتش عرض سعر. افتح قسم UPVC أو موبيليا أو تمريض واضغط "طلب عرض سعر".</p>';
  return m.reqs.map(r=>{const offs=m.offers.filter(o=>o.request_id===r.id),deal=m.deals.find(d=>d.request_id===r.id&&d.stage!=='cancelled')||m.deals.find(d=>d.request_id===r.id);
   const st=RS[r.status]||RS.new,live=offs.filter(o=>o.status==='sent'),open=X.open===r.id;
+  const acc=offs.find(o=>o.status==='accepted')||(deal?offs.find(o=>o.provider_id===deal.provider_id):null);
   let h=`<div class="qx-r"><div class="qx-h"><b>${secName(r.section)}</b>${chip(st[0]+(live.length&&!deal?' ('+live.length+')':''),st[1])}</div><div class="qx-s">${ago(r.created_at)}${r.city?' · '+E(r.city):''}${r.budget?' · ميزانية '+fmc(r.budget):''}</div>
+   <div class="hzx-mount" data-req="${E(r.id)}" data-created="${E(r.created_at||'')}" data-status="${E(r.status||'')}" data-offers="${offs.length}" data-live="${live.length}" data-deal="${deal?E(deal.id):''}" data-dstage="${deal?E(deal.stage||''):''}" data-dcreated="${deal?E(deal.created_at||''):''}" data-days="${acc&&acc.days!=null?E(acc.days):''}" data-provider="${deal?E(deal.provider_id):''}"></div>
    <button type="button" class="pill" data-qx="open:${r.id}" style="margin-top:6px">${open?'إخفاء التفاصيل':'التفاصيل'}</button>`;
   if(open){h+=linesHTML(r.lines)+(r.custom?`<p class="qx-s">${E(r.custom)}</p>`:'');
    if(deal)h+=dealCust(deal,r);
@@ -151,6 +153,7 @@ async function loadProv(){X.loading=1;X.err='';X.slow=0;draw();
   const keys=new Set((pi.data||[]).map(x=>x.group_key));X.keys=[...keys];
   const rel=r=>{if(r.section!=='upvc'||!Array.isArray(r.lines)||!r.lines.length)return true;const cs=r.lines.filter(l=>l&&l.cat);return !cs.length||cs.some(l=>keys.has(l.cat))};
   await Promise.all([loadNames([...new Set((dl.data||[]).map(d=>d.customer_id))]),loadDisp((dl.data||[]).map(d=>d.id)),loadRate()]);
+     X.gates=null;X.reps={};try{const ids=(dl.data||[]).map(d=>d.id);if(ids.length){const [g,ir]=await Promise.all([sb.from('hzq_inspection_gates').select('deal_id,status').in('deal_id',ids),sb.from('hzq_inspections').select('deal_id,request_id').in('deal_id',ids)]);if(!g.error){X.gates={};g.data.forEach(x=>X.gates[x.deal_id]=x.status)}(ir.data||[]).forEach(x=>X.reps[x.deal_id]=1)}else X.gates={}}catch(_){}
   X.pdata={reqs:(rq.data||[]).filter(rel),offers:of.data||[],deals:dl.data||[],dreqs};
  }catch(e){X.err=errTxt(e);X.pdata=null}
  finally{clearTimeout(tm);X.loading=0;draw()}}
@@ -189,8 +192,11 @@ function provHTML(){if(X.loading&&!X.pdata)return skel();
    ${dl.stage!=='cancelled'?(c&&(c.phone||c.name)?`<p>📞 ${E(c.name||'')} ${c.phone?`<a href="tel:${E(c.phone)}">${E(c.phone)}</a> · ${waLink(c.phone)?`<a href="${waLink(c.phone)}" target="_blank" rel="noopener">واتساب</a>`:'<span class="qx-s">(الرقم غير صالح، كلّم الدعم)</span>'}`:''}</p>`:''):''}
    ${dl.stage==='accepted'?`<button type="button" class="btn" data-qx="stage:${dl.id}:in_progress">بدأت التنفيذ</button>`:''}${dl.stage==='accepted'||dl.stage==='in_progress'?`<button type="button" class="btn" data-qx="stage:${dl.id}:delivered" style="margin-top:6px">تم التسليم</button> <button type="button" class="pill" data-qx="stage:${dl.id}:cancelled">إلغاء</button>`:''}
    ${dl.stage==='delivered'?'<p class="qx-s">مستنيين العميل يأكّد الاستلام.</p>':''}${dl.rating?`<p>تقييم العميل: <span style="color:#F59E0B">${starsTxt(dl.rating)}</span>${dl.review?' · '+E(dl.review):''}</p>`:''}
-   ${dispHTML(dl)}
+   ${inspBtn(dl)}${dispHTML(dl)}
    ${dl.stage!=='cancelled'?`<button type="button" class="pill" data-qx="inv:${dl.id}" style="margin-top:6px">🧾 مستند الصفقة</button>`:''}</div>`}).join(''):'<p class="empty">لسه مفيش صفقات.</p>')}
+function inspBtn(d){if(!X.gates||(d.stage!=='delivered'&&d.stage!=='closed'))return '';
+ if(X.reps[d.id])return `<button type="button" class="pill" data-hzx="insp" data-req="${E(d.request_id)}">📋 تقرير الفحص</button>`;
+ const s=X.gates[d.id];return s?`<p class="qx-s">${s==='pending'?'طلب الفحص مستني موافقة الإدارة':s==='approved'?'الفحص اتفتح، العميل يقدر يسجل التقرير':'الإدارة رفضت طلب الفحص'}</p>`:`<button type="button" class="btn" data-qx="insreq:${d.id}">اطلب الفحص</button>`}
 function reqCard(r){const open=X.open===r.id;return `<div class="qx-r"><div class="qx-h"><b>${secName(r.section)}</b>${r.chosen_provider?chip('موجّه ليك','#2563EB'):chip('مفتوح','#0F766E')}${r.customer_verified?chip('عميل موثّق','#067647'):''}</div>
  <div class="qx-s">${ago(r.created_at)}${r.city?' · '+E(r.city):''}${r.budget?' · ميزانية '+fmc(r.budget):''}</div>${linesHTML(r.lines)}${attHTML(r.id)}${r.custom?`<p class="qx-s">${E(r.custom)}</p>`:''}
  ${open?offerForm(r,null):`<button type="button" class="btn" data-qx="open:${r.id}">قدّم عرض</button>`}</div>`}
@@ -257,6 +263,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-qx]'
  const [k,v,w]=a.dataset.qx.split(':');
  if(k==='close'){hide();return}
  if(k==='dep'){const n=+(($q('#qxDep')||{}).value);if(!(n>=0&&n<=100)){X.msg='النسبة لازم تكون من 0 لـ 100';X.ok=0;draw();return}await call('hzq_set_deposit',{p_pct:n},'اتحفظت نسبة العربون ✓',loadProv);return}
+ if(k==='open'&&X.tab==='prov'){try{sb.from('hzq_request_views').insert({request_id:v,provider_id:user.id}).then(()=>{},()=>{})}catch(_){}}
+ if(k==='insreq'){const d=((X.pdata&&X.pdata.deals)||[]).find(x=>x.id===v);if(!d)return;try{const r=await sb.from('hzq_inspection_gates').insert({deal_id:d.id,request_id:d.request_id,requested_by:user.id});if(r.error)throw r.error;X.gates[d.id]='pending';X.msg='اتبعت طلب الفحص للإدارة ✓';X.ok=1}catch(_){X.msg='مقدرناش نبعت الطلب، جرّب تاني';X.ok=0}draw();return}
  if(k==='retry'){X.tab==='mine'?loadMine():loadProv();return}
  if(k==='joinprov'){hide();if(typeof showStore==='function')showStore('prov');return}
  if(k==='tab'){X.tab=v;X.msg='';X.open=null;draw();v==='mine'?loadMine():loadProv();return}

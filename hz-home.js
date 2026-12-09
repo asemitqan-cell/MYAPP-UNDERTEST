@@ -96,7 +96,6 @@ body.hzo.hzg #home,body.hzo.hzc #home{animation:hzIn .35s both}
 .pt-q{width:100%;display:flex;align-items:center;gap:12px;text-align:start;border:1.5px solid color-mix(in srgb,var(--p) 38%,var(--line));background:var(--card);color:var(--ink);border-radius:20px;padding:12px 14px;font:inherit;cursor:pointer;box-shadow:0 8px 22px -16px rgba(15,23,42,.5)}
 .pt-q>i{font-style:normal;font-size:28px}.pt-q b{display:block;font-size:15px}.pt-q small{color:var(--mut);font-size:12px}.pt-q em{margin-inline-start:auto;font-style:normal;font-size:22px;color:var(--p)}
 .pt-h{margin:20px 4px 10px;font-size:15px;font-weight:800}
-#hzEmpty{text-align:center;color:var(--mut);font-size:14px;padding:26px 10px}
 
 .gd-app{display:block;margin:14px auto 0;background:none;border:0;color:var(--mut);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}
 .gd-app[hidden]{display:none!important}
@@ -155,11 +154,7 @@ function bgTick(){if(document.hidden||!document.body.classList.contains('hzg'))r
 
 /* ---- المنشورات حسب الصفحة ---- */
 if(typeof feedFilter==='function'){const _ff=feedFilter;feedFilter=function(){const a=_ff.apply(this,arguments),k=feedIds();return a.filter(it=>it.c&&k.includes(it.c.id))}}
-function feedRefresh(){try{if(typeof feedMore==='function'){if(window.ulWake)ulWake(feedIds());feedMore(true)}}catch(_){}emptyUI();panelSync()}
-function emptyUI(){const f=$q('#feed');if(!f)return;let p=$q('#hzEmpty');
- if(!p){p=document.createElement('p');p.id='hzEmpty';p.textContent=T('Nothing here yet, coming soon','لسه مفيش منشورات هنا، قريبًا');f.insertAdjacentElement('afterend',p);
-  if(!obs&&window.MutationObserver){obs=1;new MutationObserver(emptyUI).observe(f,{childList:true})}}
- p.hidden=!!f.children.length}
+function feedRefresh(){try{if(typeof feedMore==='function'){if(window.ulWake)ulWake(feedIds());feedMore(true)}}catch(_){}panelSync()}
 function syncMore(){const o=document.body.classList.contains('hzo');
  document.querySelectorAll('.hzm').forEach(m=>{m.setAttribute('aria-expanded',o?'true':'false');m.firstChild.textContent=o?T('Hide posts','إخفاء المنشورات'):T('Posts','المنشورات')})}
 function panelSync(){const pt=$q('#hzPT');if(!pt)return;const prod=isProd(),home=isHome();
@@ -216,7 +211,7 @@ function home(){document.documentElement.classList.add('hz-on');style();tabs();p
  const pt=$q('#hzPT');
  if(pt){panelSync();const ib=$q('#installBtn'),ab=pt.querySelector('[data-gd=app]');if(ab)ab.hidden=!ib||ib.hidden;
 }
- emptyUI();syncMore();hdrSync()}
+ syncMore();hdrSync()}
 
 /* ---- مشاركة التطبيق: دايماً الرابط الحالي، مش رابط قديم ولا اسم ثابت ---- */
 window.hzShare=window.hzShare||function(){
@@ -280,24 +275,22 @@ addEventListener('load',()=>{init();setTimeout(init,600)});
 
 /* تاب "المتاح الآن" لو مفيهوش منشورات: رسالة وأزرار بدل شاشة فاضية */
 (function(){const t=setInterval(()=>{const g=document.getElementById('grid');if(!g)return;clearInterval(t);
- const chk=()=>{if(!isHome())return;const ex=g.querySelector('.hz-empty'),has=[...g.children].some(c=>!c.classList.contains('hz-empty')&&!c.classList.contains('qt-card'));
-  if(has){if(ex)ex.remove();return}if(ex)return;
+ const chk=()=>{if(!isHome())return;const ex=g.querySelector('.hz-empty'),has=[...g.children].some(c=>!c.classList.contains('hz-empty')&&!c.classList.contains('qt-card')),fd=document.getElementById('feed'),feedHas=!!(fd&&fd.querySelector('.post'));
+  if(has||feedHas){if(ex)ex.remove();return}if(ex)return;
   g.insertAdjacentHTML('afterbegin','<div class="hz-empty" style="grid-column:1/-1;text-align:center;padding:26px 14px"><p style="margin:0 0 12px;font-weight:700">'+T('Nothing posted here yet.','لسه مفيش منشورات هنا.')+'</p><p style="margin:0 0 14px;opacity:.75">'+T('You can still request quotes from suppliers.','تقدر تطلب عرض سعر من الموردين دلوقتي.')+'</p><button type="button" class="pill" data-hzs="upvc">🪟 UPVC</button> <button type="button" class="pill" data-hzs="furniture">🛋️ '+T('Furniture','موبيليا')+'</button></div>');
   g.querySelectorAll('[data-hzs]').forEach(b=>b.onclick=()=>{if(window.hzQuote)hzQuote(b.dataset.hzs);else{const c=document.querySelector('.qt-card[data-qs="'+b.dataset.hzs+'"]');if(c)c.click()}})};
- new MutationObserver(chk).observe(g,{childList:true});chk()},400)})();
+ new MutationObserver(chk).observe(g,{childList:true});const fd0=document.getElementById('feed');if(fd0)new MutationObserver(chk).observe(fd0,{childList:true});chk()},400)})();
 
 /* البحث: لو مفيش نتيجة والكلمة تخص قسم (شباك/باب/UPVC/موبيليا...) نعرض اختصار للقسم */
 (function(){const KW=[['upvc',/upvc|يو ?بي ?في ?سي|شباك|شبابيك|باب|ابواب|أبواب|شتر|سلك|دبل|زجاج|كريت|سلم|شاور|هاندريل|window|door/i],['furniture',/موبيليا|غرفة|غرف|مطبخ|دولاب|ركنة|سفرة|سرير|furniture|kitchen|bedroom/i]];
- const feEmpty=()=>{const fe=document.getElementById('hzEmpty'),fd=document.getElementById('feed');if(fe&&fd)fe.hidden=!!fd.children.length};
  const t=setInterval(()=>{const g=document.getElementById('grid'),q=document.getElementById('q');if(!g||!q)return;clearInterval(t);
   const chk=()=>{const old=document.querySelector('.hz-sug'),v=(q.value||'').trim();
-   if(!v){if(old)old.remove();feEmpty();return}
-   const emp=document.getElementById('empty');const none=(!g.children.length)||(emp&&!emp.hidden)||/مفيش نتيج|لا توجد نتائج|No results|Nothing found/i.test(g.textContent||'');if(!none){if(old)old.remove();feEmpty();return}
+   if(!v){if(old)old.remove();return}
+   const emp=document.getElementById('empty');const none=(!g.children.length)||(emp&&!emp.hidden)||/مفيش نتيج|لا توجد نتائج|No results|Nothing found/i.test(g.textContent||'');if(!none){if(old)old.remove();return}
    const hit=KW.filter(k=>k[1].test(v));if(!hit.length||old)return;
    const host=emp||g;
    host.insertAdjacentHTML('afterend','<div class="hz-sug" style="display:block;position:static;width:100%;max-width:100%;box-sizing:border-box;text-align:center;padding:14px 12px;margin:10px 0 4px"><p style="margin:0 0 10px;font-weight:700">'+T('Looking for this? Request quotes from suppliers:','بتدوّر على ده؟ اطلب عرض سعر من الموردين:')+'</p>'+hit.map(k=>'<button type="button" class="pill" data-hzs="'+k[0]+'">'+(k[0]==='upvc'?'🪟 UPVC':'🛋️ '+T('Furniture','موبيليا'))+'</button>').join(' ')+'</div>');
    if(emp)emp.hidden=true;
-   const fe=document.getElementById('hzEmpty');if(fe)fe.hidden=true;
    document.querySelectorAll('.hz-sug [data-hzs]').forEach(b=>b.onclick=()=>{if(window.hzQuote)hzQuote(b.dataset.hzs);else{const c=document.querySelector('.qt-card[data-qs="'+b.dataset.hzs+'"]');if(c)c.click()}})};
   new MutationObserver(chk).observe(g,{childList:true,subtree:true});q.addEventListener('input',()=>setTimeout(chk,150));chk()},400)})();
 })();

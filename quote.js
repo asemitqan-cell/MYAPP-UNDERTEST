@@ -14,7 +14,7 @@ const PRICEW=/(بكام|بكم|كام\s*سعر|سعر|اسعار|أسعار|تك
 const SEC_WORDS=[['installment',/(قسط|تقسيط|بالقسط|installment)/i],['nursing',/(تمريض|ممرض|حقن|كانيولا|رعاية مسنين|nursing)/i],['accessories',/(مفصلة|كالون|ترباس|مقبض|عين سحرية|اكسسوار|إكسسوار)/i],['upvc',/(upvc|يو\s*بي\s*في\s*سي|قطاع|قطاعات|شباك|شبابيك|شتر|بلكونة|دبل جلاس|سيكوريت|زجاج)/i],['furniture',/(موبيليا|اثاث|أثاث|غرفة نوم|غرف نوم|أوضة|اوضة|سفرة|ركنة|انتريه|أنتريه|دولاب|دريسنج|مطبخ|سرير|تسريحة)/i],['wood',/(خشب|أبلكاش|ابلكاش|mdf)/i],['paints',/(بويات|بويه|بوية|دهان|دهانات|نقاش)/i],['iron',/(حديد|حدادة|درابزين|بوابة|سلم)/i]];
 const ORG_G='حسب المنشأ';
 const OR={belgian:['بلجيكي','الخامات عالية الجودة'],turkish:['تركي','عالي - متوسط'],egyptian:['مصري','متوسط - أقل']};
-const Q={sec:null,step:1,system:'',ftype:'',origin:'',stats:{},sent:0,lines:[],custom:'',intent:'',pay:'',att:0,mkt:0,d2:{},budget:'',city:'',contactName:'',contactPhone:'',prices:null,res:null,busy:0,msg:'',cmsg:''};
+const Q={sec:null,step:1,system:'',ftype:'',origin:'',stats:{},sent:0,lines:[],custom:'',intent:'',pay:'',att:0,mkt:0,d2:{},budget:'',city:'',contactName:'',contactPhone:'',contactCc:'+20',prices:null,res:null,busy:0,msg:'',cmsg:''};
 let AVAIL={};
 
 function ensureModal(){if($q('#qtModal'))return;
@@ -403,15 +403,15 @@ function calc(){
  res.sort((a,b)=>(b.full-a.full)||(a.full&&b.full?a.key-b.key:(b.hit-a.hit)||(a.gaps-b.gaps)||(a.key-b.key)));
  Q.res={res,lines};return Q.res}
 
-/* بيانات التواصل: بتتطلب عند "ابعت الطلب" بس. الموبايل لازم 11 رقم يبدأ بـ 01 */
+/* بيانات التواصل: بتتطلب عند "ابعت الطلب" بس. أي رقم دولي (كود الدولة جانب الحقل، ومصر هي الافتراضي) */
 const normPhone=s=>typeof hzNormPhone==='function'?hzNormPhone(s):String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s\-().]/g,'');
-const phoneOk=s=>/^01\d{9}$/.test(normPhone(s));
 function contactOk(){Q.cmsg='';
+ const intl=typeof hzIntlPhone==='function'?hzIntlPhone(Q.contactCc||'+20',Q.contactPhone):'';
  if(!Q.contactName.trim())Q.cmsg=T('Enter your name.','اكتب اسمك.');
- else if(!phoneOk(Q.contactPhone))Q.cmsg=T('Mobile number must be 11 digits starting with 01.','رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01.');
+ else if(!intl)Q.cmsg=T('Check the mobile number with its country code (for example +20 1012345678).','راجع رقم الموبايل مع كود الدولة (مثال +20 1012345678).');
  if(Q.cmsg){draw();const b=$q('#qtContact');if(b&&b.scrollIntoView)b.scrollIntoView({block:'center'});return false}
- Q.contactPhone=normPhone(Q.contactPhone);return true}
-function contactHTML(){return `<div class="qt-l" id="qtContact"><b>${T('Your contact details (only needed to send the request)','بياناتك (مطلوبة عند إرسال الطلب بس)')}</b><div class="qt-2"><label><span>الاسم</span><input data-qf="contactName" autocomplete="name" value="${E(Q.contactName)}" placeholder="اسم حضرتك"></label><label><span>رقم الموبايل / واتساب</span><input data-qf="contactPhone" type="tel" inputmode="tel" autocomplete="tel" value="${E(Q.contactPhone)}" placeholder="01xxxxxxxxx"></label></div>${Q.cmsg?`<p class="msg">${E(Q.cmsg)}</p>`:''}</div>`}
+ Q.contactPhone=intl;return true}
+function contactHTML(){return `<div class="qt-l" id="qtContact"><b>${T('Your contact details (only needed to send the request)','بياناتك (مطلوبة عند إرسال الطلب بس)')}</b><label><span>الاسم</span><input data-qf="contactName" autocomplete="name" value="${E(Q.contactName)}" placeholder="اسم حضرتك"></label><label><span>رقم الموبايل / واتساب</span><div style="display:flex;gap:8px">${hzCcSelect('cc',Q.contactCc||'+20','flex:0 0 132px;margin-top:4px;padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;color-scheme:light dark')}<input data-qf="contactPhone" type="tel" inputmode="tel" autocomplete="tel" style="flex:1 1 auto;min-width:0" value="${E(Q.contactPhone)}" placeholder="1012345678"></div></label>${Q.cmsg?`<p class="msg">${E(Q.cmsg)}</p>`:''}</div>`}
 
 function costsHTML(){const rs=(Q.res&&Q.res.res)||[],r=rs.find(x=>x.full)||rs[0];
  if(!r)return `<p class="hs-box">${T('No supplier has priced this yet. Send the request and the itemized offer will come back to you.','لسه مفيش مورد سعّر الطلب ده. ابعت الطلب وهيوصلك العرض مفصّل بند بند.')}</p>`;

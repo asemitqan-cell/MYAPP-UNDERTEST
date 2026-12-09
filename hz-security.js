@@ -20,6 +20,22 @@ if(!window.hzDevHost){try{localStorage.removeItem('hz_demo')}catch(_){}}
 /* ---- أدوات مشتركة: تحقق الموبايل (11 رقم يبدأ بـ01) + تنسيق الفلوس بأرقام إنجليزي وعملة ---- */
 window.hzNormPhone=function(s){return String(s==null?'':s).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[\s\-().]/g,'')};
 window.hzPhoneOk=function(s){return /^01\d{9}$/.test(window.hzNormPhone(s))};
+/* ---- أكواد الدول + تحويل أي رقم لأي دولة (الافتراضي مصر +20) ---- */
+window.HZ_CC=[['+20','مصر'],['+966','السعودية'],['+971','الإمارات'],['+965','الكويت'],['+974','قطر'],['+973','البحرين'],['+968','عُمان'],['+962','الأردن'],['+961','لبنان'],['+964','العراق'],['+212','المغرب'],['+213','الجزائر'],['+216','تونس'],['+218','ليبيا'],['+249','السودان'],['+90','تركيا'],['+1','أمريكا وكندا'],['+44','بريطانيا'],['+49','ألمانيا'],['+33','فرنسا'],['+39','إيطاليا'],['+34','إسبانيا'],['+31','هولندا'],['+7','روسيا'],['+91','الهند'],['+92','باكستان'],['+880','بنغلاديش'],['+63','الفلبين'],['+62','إندونيسيا'],['+60','ماليزيا'],['+86','الصين'],['+81','اليابان'],['+82','كوريا'],['+61','أستراليا'],['+27','جنوب أفريقيا'],['+234','نيجيريا'],['+254','كينيا']];
+/* بيرجّع الرقم بصيغة دولية +2010... أو سلسلة فاضية لو مش سليم */
+window.hzIntlPhone=function(cc,raw){
+  let s=window.hzNormPhone(raw);
+  if(!s)return '';
+  if(s.slice(0,2)==='00')s=s.slice(2);
+  if(s.charAt(0)==='+')return /^\+\d{8,15}$/.test(s)?s:'';
+  s=s.replace(/\D/g,'');
+  const c=String(cc||'+20').replace(/\D/g,'');
+  if(s.indexOf(c)===0&&s.length>=c.length+7)return '+'+s;
+  if(s.charAt(0)==='0'&&c!=='39')s=s.slice(1);
+  const full='+'+c+s;
+  return /^\+\d{8,15}$/.test(full)?full:'';
+};
+window.hzCcSelect=function(name,sel,style){return '<select name="'+(name||'cc')+'" aria-label="'+((typeof lang!=='undefined'&&lang!=='ar')?'Country code':'كود الدولة')+'" style="'+(style||'')+'">'+window.HZ_CC.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===(sel||'+20')?' selected':'')+'>'+x[0]+' '+x[1]+'</option>'}).join('')+'</select>'};
 window.hzNum=function(n){return Math.round(+n||0).toLocaleString('en-US')};
 window.hzMoney=function(n){return window.hzNum(n)+' '+((typeof lang==='undefined'||lang==='ar')?'جنيه':'EGP')};
 window.hzDate=function(d){try{return new Date(d).toLocaleDateString((typeof lang==='undefined'||lang==='ar')?'ar-EG-u-nu-latn':'en-GB')}catch(_){return ''}};

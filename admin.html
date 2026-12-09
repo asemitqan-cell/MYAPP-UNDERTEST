@@ -29,7 +29,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border:1px soli
 .nd{display:block;width:100%;max-width:360px;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;cursor:pointer;color:var(--ink)}.nd b{display:block}.nd small{color:var(--mut);font-size:12px}.nd.ceo{background:var(--p);color:#042F2E;cursor:default}.nd.ceo small{color:#042F2E}.nd.off{opacity:.45}
 .sdc{max-width:560px;margin-top:16px}.cks{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.ck{display:flex!important;gap:8px;align-items:center;color:var(--ink);margin:6px 0}.ck input{display:inline-block!important;width:auto!important;margin:0!important}
 </style>
-<script src="hz-security.js?v=f8c60e99"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous" data-sri="pending"></script>
+<script src="hz-security.js?v=fd05b1aa"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous" data-sri="pending"></script>
 <style>#toastHz{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:#0B2A2E;color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;z-index:9999;opacity:0;pointer-events:none;transition:.3s;max-width:88%;text-align:center}#toastHz.on{opacity:1;transform:translateX(-50%)}#toastHz.ok{background:#067647}</style><script>function toast(t,ok){var e=document.getElementById('toastHz');if(!e){e=document.createElement('div');e.id='toastHz';document.body.appendChild(e)}e.textContent=t;e.className='on'+(ok?' ok':'');clearTimeout(e._t);e._t=setTimeout(function(){e.className=''},3200)}function hzE(err){try{console.error(err)}catch(_){}toast('معرفناش نكمّل العملية. جرّب تاني، ولو اتكررت ابعتلنا.')}</script><style>
 html,body{max-width:100%;overflow-x:hidden}
 .nav{flex-wrap:wrap;overflow:visible}.nav .ic{margin-inline-end:6px}.nav .more,#more{display:none}
@@ -96,8 +96,8 @@ let SUPP=null,SUPP_ERR='',SP_EDIT=null,SP_LAST=null;
 const SECN2={upvc:'UPVC',furniture:'موبيليا',wood:'خشب',glass:'زجاج',iron:'حديد',paints:'دهانات',health:'تمريض',services:'خدمات',accessories:'إكسسوارات',installment:'تقسيط'};
 const normWa=p=>{let d=String(p==null?'':p).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);return d};
 const waLocal=p=>{let d=normWa(p);if(d.startsWith('20'))d='0'+d.slice(2);if(/^1\d{9}$/.test(d))d='0'+d;return d};
-const waOk=p=>/^01\d{9}$/.test(waLocal(p));
-const waIntl=p=>'20'+waLocal(p).replace(/^0/,'');
+const waIntl=p=>{const d=normWa(p);return String(p==null?'':p).trim().charAt(0)==='+'?d:'20'+waLocal(p).replace(/^0/,'')};
+const CCSTYLE='flex:0 0 150px;margin-top:4px;padding:12px 6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;color-scheme:light dark';
 async function loadSupp(force){if(SUPP&&!force)return SUPP;try{const r=await sb.from('hz_suppliers').select('*').order('created_at',{ascending:false});SUPP=r.error?[]:(r.data||[]);SUPP_ERR=r.error?String(r.error.message||r.error):''}catch(e){SUPP=[];SUPP_ERR=String((e&&e.message)||e)}return SUPP}
 const suppActive=()=>(SUPP||[]).filter(s=>s.status!=='archived');
 function suppOpts(sel){return suppActive().map(s=>`<option value="${s.id}"${sel===s.id?' selected':''}>${esc(s.name)}${s.section?' · '+(SECN2[s.section]||esc(s.section)):''}</option>`).join('')}
@@ -124,7 +124,7 @@ function inviteText(s){
 function inviteHref(s){return 'https://wa.me/'+waIntl(s.whatsapp)+'?text='+encodeURIComponent(inviteText(s))}
 function spCard(s){
  if(SP_EDIT===s.id){
-  return `<article class="card"><div class="body"><form data-spform="${s.id}"><label>الاسم<input name="name" value="${esc(s.name||'')}" required maxlength="60"></label><label>واتساب<input name="wa" value="${esc(s.whatsapp||'')}" required inputmode="tel"></label><label>القسم<select name="section">${[['upvc','UPVC'],['furniture','موبيليا'],['','—']].map(x=>`<option value="${x[0]}"${(s.section||'')===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label><label>نوع الموبيليا<select name="subtype">${[['','—'],['commission','عمولة'],['finished','متشطبة جاهزة'],['white','نجارة أبيض (قبل الدهان)']].map(x=>`<option value="${x[0]}"${(s.subtype||'')===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label><label>المنطقة<input name="area" value="${esc(s.area||'')}" maxlength="60"></label><label>ملاحظات<input name="notes" value="${esc(s.notes||'')}" maxlength="140"></label><div class="acts"><button class="btn sm" type="submit">حفظ</button><button class="btn sm gh" type="button" data-spcancel="1">إلغاء</button></div></form></div></article>`}
+  return `<article class="card"><div class="body"><form data-spform="${s.id}"><label>الاسم<input name="name" value="${esc(s.name||'')}" required maxlength="60"></label><label>واتساب<div style="display:flex;gap:8px">${hzCcSelect('cc','+20',CCSTYLE)}<input name="wa" value="${esc(s.whatsapp||'')}" required inputmode="tel" style="flex:1 1 auto;min-width:0"></div></label><label>القسم<select name="section">${[['upvc','UPVC'],['furniture','موبيليا'],['','—']].map(x=>`<option value="${x[0]}"${(s.section||'')===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label><label>نوع الموبيليا<select name="subtype">${[['','—'],['commission','عمولة'],['finished','متشطبة جاهزة'],['white','نجارة أبيض (قبل الدهان)']].map(x=>`<option value="${x[0]}"${(s.subtype||'')===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label><label>المنطقة<input name="area" value="${esc(s.area||'')}" maxlength="60"></label><label>ملاحظات<input name="notes" value="${esc(s.notes||'')}" maxlength="140"></label><div class="acts"><button class="btn sm" type="submit">حفظ</button><button class="btn sm gh" type="button" data-spcancel="1">إلغاء</button></div></form></div></article>`}
  const intl=waIntl(s.whatsapp);
  return `<article class="card"><div class="body"><div class="row1"><b>${esc(s.name)}</b><span class="tag ${s.status==='archived'?'rejected':'approved'}">${s.status==='archived'?'مؤرشف':'شغّال'}</span></div><p class="meta">${s.section?(SECN2[s.section]||esc(s.section)):'قسم مش محدد'}${s.subtype?' · '+({commission:'عمولة',finished:'متشطبة جاهزة',white:'نجارة أبيض'}[s.subtype]||''):''}${s.area?' · '+esc(s.area):''}${s.linked_user_id?' · عمل حساب ✓':''}</p>${s.notes?`<p class="desc">${esc(s.notes)}</p>`:''}<div class="who"><span dir="ltr">${esc(s.whatsapp)}</span>${intl?`<a target="_blank" href="https://wa.me/${intl}">واتساب</a>`:''}</div><div class="acts"><a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(inviteHref(s))}">📩 ابعتله دعوة واتساب</a><button class="btn sm gh" data-spedit="${s.id}">تعديل</button><button class="btn sm gh" data-sparch="${s.id}">${s.status==='archived'?'تنشيط':'أرشفة'}</button><button class="btn sm no" data-spdel="${s.id}">حذف</button></div></div></article>`}
 async function drawSupp(){const v=$('#v');v.innerHTML='<p class="empty">جاري التحميل…</p>';
@@ -134,7 +134,7 @@ async function drawSupp(){const v=$('#v');v.innerHTML='<p class="empty">جاري
  v.innerHTML='<h2 style="margin:0 0 4px">🏷️ الموردين (بدون حساب)</h2><p class="meta" style="margin:0 0 14px">تضيف المورد بالاسم ورقم الواتساب بس، من غير إيميل ولا تسجيل. طلبات العملاء بتوصلك إنت، وإنت اللي تبعت للمورد وتوصّل الاتنين ببعض لما الشغل يبدأ.</p>'
  +'<form id="spf" class="card" style="padding:14px;max-width:640px"><div class="body" style="padding:0">'
  +'<label>اسم المورد<input name="name" required maxlength="60" placeholder="مثال: ورشة النور للموبيليا"></label>'
- +'<label>رقم الواتساب<input name="wa" required inputmode="tel" placeholder="01XXXXXXXXX"></label>'
+ +'<label>رقم الواتساب<div style="display:flex;gap:8px">'+hzCcSelect('cc','+20',CCSTYLE)+'<input name="wa" required inputmode="tel" placeholder="1012345678" style="flex:1 1 auto;min-width:0"></div></label>'
  +'<label>القسم<select name="section"><option value="upvc">UPVC</option><option value="furniture">موبيليا</option><option value="">الاتنين / مش محدد</option></select></label>'
  +'<label>نوع الموبيليا (لو القسم موبيليا)<select name="subtype"><option value="">—</option><option value="commission">عمولة</option><option value="finished">متشطبة جاهزة</option><option value="white">نجارة أبيض (قبل الدهان)</option></select></label>'
  +'<label>المنطقة (اختياري)<input name="area" maxlength="60" placeholder="مثال: دمياط، شبرا الخيمة"></label>'
@@ -150,16 +150,16 @@ document.addEventListener('submit',async e=>{
  if(f.id==='spf'){e.preventDefault();const fd=new FormData(f),m=$('#spm');
   const name=String(fd.get('name')||'').trim(),raw=String(fd.get('wa')||'').trim();
   if(!name){m.textContent='اكتب اسم المورد.';return}
-  if(!waOk(raw)){m.textContent='رقم الواتساب لازم يكون مصري صح: 11 رقم ويبدأ بـ 01.';return}
+  const waF=hzIntlPhone(fd.get('cc'),raw);if(!waF){m.textContent='راجع رقم الواتساب مع كود الدولة (مثال +20 1012345678).';return}
   m.textContent='…';
-  const r=await sb.from('hz_suppliers').insert({owner_id:me.id,name,whatsapp:waLocal(raw),section:(String(fd.get('section')||'')||null),subtype:(String(fd.get('section')||'')==='furniture'?(String(fd.get('subtype')||'')||null):null),area:(String(fd.get('area')||'').trim()||null),notes:(String(fd.get('notes')||'').trim()||null)}).select('id');
+  const r=await sb.from('hz_suppliers').insert({owner_id:me.id,name,whatsapp:waF,section:(String(fd.get('section')||'')||null),subtype:(String(fd.get('section')||'')==='furniture'?(String(fd.get('subtype')||'')||null):null),area:(String(fd.get('area')||'').trim()||null),notes:(String(fd.get('notes')||'').trim()||null)}).select('id');
   if(r.error){m.textContent='مقدرناش نحفظ: '+r.error.message;return}
-  SP_LAST={id:r.data&&r.data[0]?r.data[0].id:null,name,whatsapp:waLocal(raw),section:(String(fd.get('section')||'')||null),subtype:(String(fd.get('section')||'')==='furniture'?(String(fd.get('subtype')||'')||null):null)};
+  SP_LAST={id:r.data&&r.data[0]?r.data[0].id:null,name,whatsapp:waF,section:(String(fd.get('section')||'')||null),subtype:(String(fd.get('section')||'')==='furniture'?(String(fd.get('subtype')||'')||null):null)};
   SUPP=null;toast('اتضاف ✓',1);drawSupp();return}
  if(f.dataset&&f.dataset.spform){e.preventDefault();const fd=new FormData(f),id=f.dataset.spform;
   const name=String(fd.get('name')||'').trim(),raw=String(fd.get('wa')||'').trim();
-  if(!name||!waOk(raw)){toast('راجع الاسم ورقم الواتساب');return}
-  const r=await sb.from('hz_suppliers').update({name,whatsapp:waLocal(raw),section:(String(fd.get('section')||'')||null),subtype:(String(fd.get('section')||'')==='furniture'?(String(fd.get('subtype')||'')||null):null),area:(String(fd.get('area')||'').trim()||null),notes:(String(fd.get('notes')||'').trim()||null),updated_at:new Date().toISOString()}).eq('id',id);
+  const waF=hzIntlPhone(fd.get('cc'),raw);if(!name||!waF){toast('راجع الاسم ورقم الواتساب');return}
+  const r=await sb.from('hz_suppliers').update({name,whatsapp:waF,section:(String(fd.get('section')||'')||null),subtype:(String(fd.get('section')||'')==='furniture'?(String(fd.get('subtype')||'')||null):null),area:(String(fd.get('area')||'').trim()||null),notes:(String(fd.get('notes')||'').trim()||null),updated_at:new Date().toISOString()}).eq('id',id);
   if(r.error){toast('مقدرناش نحفظ: '+r.error.message);return}
   SP_EDIT=null;SUPP=null;toast('اتحفظ ✓',1);drawSupp()}
 });

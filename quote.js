@@ -677,7 +677,7 @@ function hzMergeLines(cur,incoming){const out=(cur||[]).slice(),taken={};
  (incoming||[]).forEach(n=>{if(!n)return;const key=hzNormN(n.name);let at=-1;
   if(key)at=out.findIndex((l,i)=>!taken[i]&&hzPlainLine(l)&&hzNormN(l.name)===key);
   if(at<0)at=out.findIndex((l,i)=>!taken[i]&&hzPlainLine(l)&&!hzNormN(l.name));
-  if(at>=0){taken[at]=1;const o=out[at];if(!(+n.qty>1)&&+o.qty>1)n.qty=o.qty;if(!n.nt&&o.nt)n.nt=o.nt;out[at]=n}
+  if(at>=0){taken[at]=1;const o=out[at],nn=Object.assign({},n);if(!(+nn.qty>1)&&+o.qty>1)nn.qty=o.qty;if(o.nt){const _a=hzNormN(o.nt),_b=hzNormN(nn.nt);if(!_b)nn.nt=o.nt;else if(_a&&_b!==_a&&_b.indexOf(_a)<0)nn.nt=o.nt+' · '+nn.nt}out[at]=nn}
   else out.push(n)});
  return out.filter(l=>String(l.name||'').trim())}
 window.hzQuoteAdd=async(lines,sys,secId,g)=>{secId=secId||'upvc';const m=$q('#qtModal');

@@ -69,7 +69,11 @@ const CSS=`
 .hzx-cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .hzx-cmp .card{border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--bg)}
 .hzx-cmp .card b{display:block;font-size:13px;margin-bottom:6px}
-.hzx-cmp .card small{display:block;color:var(--mut);font-size:11.5px;line-height:1.6}
+.hzx-cmp .card small{display:block;color:var(--mut);font-size:11.5px;line-height:1.6;unicode-bidi:plaintext}
+.hzx-cmp .card svg{display:block;border-radius:10px;border:1px solid var(--line);overflow:hidden}
+.hzx-saverow{display:flex;gap:6px;align-items:center;width:100%;margin-top:6px;flex-wrap:wrap}
+.hzx-saverow input{flex:1;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+.hzx-saverow input:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 15%,transparent)}
 .hzx-toast{position:fixed;inset-inline:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:100001;background:#0f172a;color:#fff;border-radius:14px;padding:12px 14px;font:700 13.5px/1.6 inherit;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
 .hzx-toast.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.hzx-sh .hzx-dot{animation:none}.hzx-bar i{transition:none}}
@@ -307,7 +311,8 @@ function readDesign(){
  return {w:+w.value||0,h:+h.value||0,tr:tr?+tr.value||0:0,cols:parseInt(colsTxt,10)||1,cw:cw,
   color:col?col.getAttribute('data-wdcol'):'',glass:gl?gl.getAttribute('data-wdg'):'',sys:sys?sys.value:'',part:part?part.getAttribute('data-wdp'):''};
 }
-function designLabel(d){return `${ar(d.w)}×${ar(d.h)} سم · ${d.cols>1?ar(d.cols)+' أعمدة':'عمود واحد'}${d.tr?' · سوفاليس '+ar(d.tr):''}${d.color?' · '+d.color:''}${d.glass?' · '+d.glass:''}`}
+const COLN={white:'أبيض',anth:'أنثراسيت',oak:'بلوط ذهبي',gray:'رمادي',black:'أسود',brown:'بني',beige:'بيج'};
+function designLabel(d){const cn=COLN[d.color]||'';return `${ar(d.w)}×${ar(d.h)} سم · ${d.cols>1?ar(d.cols)+' أعمدة':'عمود واحد'}${d.tr?' · سوفاليس '+ar(d.tr):''}${cn?' · '+cn:''}${d.glass?' · '+d.glass:''}`}
 function setNum(sel,v){const el=$(sel);if(!el)return;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
 async function applyDesign(d){
  if(!d)return;
@@ -333,13 +338,19 @@ function versBarHTML(){
   <button type="button" class="hzx-v" data-hzxv="save">＋ احفظ نسخة</button>
   ${list.length>1?'<button type="button" class="hzx-v" data-hzxv="cmp">قارن</button>':''}`;
 }
+const COLC={white:'#F7F9FA',anth:'#3C4249',oak:'#B98B55',gray:'#9AA3AB',black:'#1D2125',brown:'#7B4B26',beige:'#D9C9A3'};
+const GLAC={'زجاج مفرد':'#CFE8F3','دبل جلاس':'#BFE0F0','سيكوريت':'#C6E6EE','عاكس':'#8FA6B3','ملون':'#C9B48A'};
 function miniSvg(d){
- const W=170,H=140,pad=10;const cols=Math.max(1,d.cols||1);
- const w=W-pad*2,hh=H-pad*2;const cwid=w/cols;
- let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="نسخة">`;
- s+=`<rect x="${pad}" y="${pad}" width="${w}" height="${hh}" fill="${d.color==='anth'?'#3C4249':d.color==='brown'?'#7B4B26':d.color==='oak'?'#B98B55':d.color==='black'?'#1D2125':d.color==='beige'?'#D9C9A3':'#F4F6F8'}" stroke="#0F172A" stroke-width="2"/>`;
- for(let i=1;i<cols;i++)s+=`<line x1="${pad+i*cwid}" y1="${pad}" x2="${pad+i*cwid}" y2="${pad+hh}" stroke="#0F172A" stroke-width="2"/>`;
- if(d.tr>0){const th=hh*0.18;s+=`<line x1="${pad}" y1="${pad+th}" x2="${pad+w}" y2="${pad+th}" stroke="#0F172A" stroke-width="2"/>`}
+ const W=180,H=140,pad=12,cols=Math.max(1,d.cols||1);
+ const w=W-pad*2,hh=H-pad*2,cw=w/cols;
+ const frame=COLC[d.color]||'#F7F9FA', glass=GLAC[d.glass]||'#CFE8F3';
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${E(designLabel(d))}">`;
+ s+=`<rect width="${W}" height="${H}" fill="#EDF1F4"/>`;
+ s+=`<rect x="${pad}" y="${pad}" width="${w}" height="${hh}" fill="${glass}"/>`;
+ if(d.tr>0){const th=hh*.18;s+=`<rect x="${pad}" y="${pad}" width="${w}" height="${th}" fill="${frame}" stroke="#0F172A" stroke-width=".8" stroke-opacity=".35"/>`}
+ for(let i=1;i<cols;i++)s+=`<rect x="${pad+i*cw-2.5}" y="${pad}" width="5" height="${hh}" fill="${frame}" stroke="#0F172A" stroke-width=".7" stroke-opacity=".45"/>`;
+ s+=`<rect x="${pad}" y="${pad}" width="${w}" height="${hh}" fill="none" stroke="${frame}" stroke-width="8"/>`;
+ s+=`<rect x="${pad}" y="${pad}" width="${w}" height="${hh}" fill="none" stroke="#0F172A" stroke-width="1.4" stroke-opacity=".6"/>`;
  s+='</svg>';return s;
 }
 function ensureVers(){
@@ -370,12 +381,29 @@ async function tryRandom(){
  await applyDesign(d);
  toast('دي نسخة مقترحة — عدّل فيها زي ما تحب');
 }
+/* حفظ نسخة: حقل جوه الصفحة بدل window.prompt (البرومبت الأصلي مش بيشتغل في التطبيق المثبّت) */
 function saveVersion(){
  const d=readDesign();if(!d)return;
- const name=prompt('اسم النسخة (مثال: تصميم العميل الأول)','V'+(LS.get(VK,[]).length+1));
- if(name===null)return;
+ const bar=$('#hzxVers');
+ if(!bar){doSaveVersion('V'+ar(LS.get(VK,[]).length+1),d);return}
+ if($('#hzxSaveRow')){const i=$('#hzxSaveName');if(i){i.focus();i.select()}return}
+ const row=document.createElement('div');row.id='hzxSaveRow';row.className='hzx-saverow';
+ row.innerHTML=`<input id="hzxSaveName" type="text" maxlength="48" inputmode="text" placeholder="اسم النسخة (مثال: تصميم العميل الأول)" value="V${ar(LS.get(VK,[]).length+1)}">
+  <button type="button" class="hzx-b pri" data-hzxv="savedo">حفظ</button><button type="button" class="hzx-b" data-hzxv="savecancel">إلغاء</button>`;
+ bar.appendChild(row);
+ const inp=$('#hzxSaveName');
+ if(inp){inp.focus();inp.select();inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commitVersion()}else if(e.key==='Escape'){cancelVersion()}})}
+}
+function cancelVersion(){const r=$('#hzxSaveRow');if(r)r.remove()}
+function commitVersion(){
+ const inp=$('#hzxSaveName');const d=readDesign();if(!d)return;
+ const name=(inp?String(inp.value||'').trim():'')||('V'+(LS.get(VK,[]).length+1));
+ doSaveVersion(name,d);
+}
+function doSaveVersion(name,d){
+ cancelVersion();
  const list=LS.get(VK,[]);
- const v={id:'v'+Date.now(),name:(name||'').trim()||('V'+(list.length+1)),d,at:new Date().toISOString()};
+ const v={id:'v'+Date.now(),name:String(name||'').trim()||('V'+(list.length+1)),d,at:new Date().toISOString()};
  list.push(v);LS.set(VK,list);LS.set(VK+':act',v.id);ensureVers();toast('اتحفظت '+v.name);
  syncVersion(v);
 }
@@ -404,7 +432,7 @@ function compareVersions(){
  const list=LS.get(VK,[]);if(list.length<2)return;
  const last=list.slice(-2);
  openModal('cmp',`<h3>مقارنة النسخ</h3><button type="button" class="hzx-x" data-hzx="close">✕</button>
-  <div class="hzx-cmp">${last.map((v,i)=>`<div class="card"><b>${E(v.name)}</b>${miniSvg(v.d)}<small>${E(designLabel(v.d))}</small>
+  <div class="hzx-cmp">${last.map((v,i)=>`<div class="card"><b>${E(v.name)}</b>${miniSvg(v.d)}<small dir="rtl">${E(designLabel(v.d))}</small>
    <div class="hzx-row"><button type="button" class="hzx-b" data-hzxv="${v.id}">افتح النسخة دي</button></div></div>`).join('')}</div>`);
 }
 
@@ -467,6 +495,8 @@ document.addEventListener('click',async e=>{
  const vv=t.closest('[data-hzxv]');
  if(vv){const id=vv.getAttribute('data-hzxv');
   if(id==='save'){saveVersion();return}
+  if(id==='savedo'){commitVersion();return}
+  if(id==='savecancel'){cancelVersion();return}
   if(id==='cmp'){compareVersions();return}
   const m=$('#hzxModal');if(m&&!m.hidden)m.hidden=true;
   switchVersion(id);return}
@@ -497,10 +527,26 @@ document.addEventListener('change',e=>{
 },true);
 
 /* ---------- التشغيل ---------- */
+/* المعاينة 3D بترث مقاس الكانفس من آخر مكان اتعرّض فيه، فبنعيد ضبطها على مقاس اللوحة الحقيقي */
+function fit3d(){
+ const cv=$('#wdModal .wd-canvas');if(!cv)return;
+ const host=cv.querySelector('.h3ev');if(!host)return;
+ const w=Math.round(host.clientWidth),h=Math.round(host.clientHeight);
+ if(!w||!h)return;
+ const sig=w+'x'+h;
+ if(host._hzxFit===sig)return;
+ host._hzxFit=sig;
+ // أول ضبط فورًا، وتاني مرة بعد ما اللوحة تستقر (المقاس ساعتها بيكون اللي الكاميرا بتحسب عليه)
+ const fire=()=>{try{window.dispatchEvent(new Event('resize'))}catch(_){}};
+ fire();
+ clearTimeout(host._hzxFitT);
+ host._hzxFitT=setTimeout(()=>{host._hzxFit='';fire();},320);
+}
 function boot(){
  css();
  mountCards();
  ensureVers();
+ fit3d();
  // بطاقات الطلبات: بترسم من جديد كل ما تفتح/تقفل التفاصيل
  const qx=$('#qxBody');
  if(qx&&!qx._hzxObs){

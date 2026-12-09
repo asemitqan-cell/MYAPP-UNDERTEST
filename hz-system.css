@@ -3,16 +3,21 @@
    Loaded last in <head> so it wins over the per-screen styles.
    Values are exactly the ones in DESIGN-BAR.md. Nothing else ships.
    ========================================================================== */
+/* قيم بتشتغل في الوضعين. الألوان نفسها مابتتعرّفش هنا: التطبيق هو اللي بيملك --bg و--card و--ink و--line
+   في الوضع الفاتح وفي [data-theme=dark]، ولو عرّفناها هنا تاني بنكسر الوضع الليلي. */
 :root{
-  --ink:#0f172a; --ink-2:#475569; --line:#e2e8f0; --bg:#f8fafc; --card:#ffffff;
   --accent:#0f766e;
+  --ink-2:#475569;
   --r-s:8px; --r-m:14px; --r-pill:999px;
   --sp:4px;
   --shadow:0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
   --ease:cubic-bezier(.2,.7,.2,1); --dur:.22s;
-  /* legacy aliases used by the older stylesheets, pointed at the same values */
-  --mut:var(--ink-2); --muted:var(--ink-2); --ink2:var(--ink-2);
 }
+/* لوحة الوضع الفاتح: نفس قيم التطبيق، مقصورة على الوضع الفاتح عشان ما تغلّبش الوضع الليلي */
+:root:not([data-theme="dark"]){
+  --ink:#0f172a; --ink-2:#475569; --line:#e2e8f0; --bg:#f8fafc; --card:#ffffff;
+}
+[data-theme="dark"]{--ink-2:#9DB3B1;--shadow:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.45)}
 /* ---------- type: Cairo for Arabic, Inter for numbers and Latin ---------- */
 html,body{background:var(--bg);color:var(--ink)}
 body,button,input,select,textarea{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -51,6 +56,23 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 #reqForm .x{border-radius:var(--r-pill);border:1px solid var(--line);background:var(--card);color:var(--ink)}
 
 /* ---------- 3D preview screen ---------- */
+/* المعاينة 3D جوه المصمم: الكانفس القديم بيفضل حامل مقاسه القديم (١٢٨٠ مثلاً) فبيمدّ اللوحة أوسع من الشاشة.
+   بنخلي الكانفس ياخد مقاس بيته بالظبط، والبيت ياخد ارتفاع اللوحة، وأي إعادة رسم بتظبط المقاس. */
+#wdModal .wd-canvas{align-self:stretch}
+#wdModal .wd-canvas #wd3d{position:absolute;inset:6px}
+#wdModal .wd-canvas .h3ev{height:100%!important;min-height:0;width:100%}
+#wdModal .wd-canvas .h3ev canvas{width:100%!important;height:100%!important;display:block}
+#wdModal .wd-stage{max-width:100%;min-width:0}
+#wdModal .h3eh{display:none}
+
+/* ---------- شريط «قريبًا»: أطراف ناعمة بدل القطع في نص الكلمة، والنص ما يعديش تحت زر الإغلاق ---------- */
+#hzTicker{overflow:hidden}
+#hzTicker::before{content:'';position:absolute;inset-block:0;left:0;width:44px;background:linear-gradient(90deg,#0F766E,rgba(15,118,110,0));z-index:2;pointer-events:none}
+#hzTicker::after{content:'';position:absolute;top:0;bottom:0;right:0;width:86px;background:linear-gradient(90deg,rgba(11,94,88,0),#0B5E58 48%);z-index:2;pointer-events:none}
+#hzTicker button{width:46px!important;background:#0B5E58!important;background-image:none!important;z-index:3}
+
+/* ---------- الهيدر: اللوجو بيظهر من أول شاشة، مش بعد ما يفتح المنشورات ---------- */
+body.hzg .top .bw{opacity:1!important;transform:none!important;pointer-events:auto!important}
 
 /* ---------- designer ---------- */
 .wd-stage{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--shadow)}
